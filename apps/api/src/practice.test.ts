@@ -139,6 +139,13 @@ test('finish returns the persisted review with an ISO timestamp and cleaned topi
   })
   assert.deepEqual(calls, ['text me', 'review', 'create me'])
 })
+test('a saved review retains the original coach without changing earlier feedback', async () => {
+  const { service } = setup()
+  const result = await service.finish('me', { ...sample, coach: 'Oliver' })
+  assert.deepEqual(result.review, { ...review, coach: 'Oliver' })
+  assert.deepEqual((await service.history('me'))[1].review, review)
+})
+
 test('history, recommendation and deletion use the verified owner and ignore incomplete reports', async () => {
   const { service, calls } = setup()
   const api = practiceResolvers('alice', service)

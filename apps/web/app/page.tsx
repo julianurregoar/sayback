@@ -133,6 +133,7 @@ export default function Page() {
       </header>
       {mode === 'warm' ? (
         <Warmup
+          coach={coach.name}
           initialGoal={initialGoal}
           back={() => change('home')}
           skip={() => change('up')}

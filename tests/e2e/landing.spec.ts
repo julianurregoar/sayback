@@ -108,6 +108,8 @@ test('coach selection carries into signup and survives a reload', async ({ page 
   await page.keyboard.press('ArrowLeft')
   await page.getByRole('button', { name: /^Oliver/, pressed: false }).click()
   await page.getByRole('button', { name: 'Start practicing with Oliver' }).click()
+  await expect(page.getByText('Oliver', { exact: true })).toBeVisible()
+  await expect(page.locator('main img')).toHaveAttribute('src', '/coaches/oliver.webp')
   await page.getByRole('button', { name: 'Skip warm-up' }).click()
   await expect(page.getByRole('heading', { name: 'Practice with Oliver' })).toBeVisible()
   await page.reload()

@@ -1,3 +1,4 @@
+import { CoachNote } from './coach-photo'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronRight, X, Stamp as StampIcon } from 'lucide-react'
 import { request, SessionError, auth } from './client'
@@ -87,9 +88,11 @@ function Stamp({ design, earned }: { design: Design; earned: boolean }) {
 }
 
 export function Passport({
+  coach,
   start,
   practiceId,
 }: {
+  coach: string
   start?: (topic: string) => void
   practiceId?: string
 }) {
@@ -302,6 +305,9 @@ export function Passport({
             </button>
           )}
         </div>
+        <CoachNote name={coach}>
+          {earned.size === designs.length ? ui.stampAll : ui.coachPassport}
+        </CoachNote>
         <div className={styles.note}>{ui.stampNote}</div>
       </dialog>
     </>

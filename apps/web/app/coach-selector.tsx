@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import { CoachPhoto } from './coach-photo'
 import { useRef, useState } from 'react'
 import { X, ArrowLeftRight } from 'lucide-react'
 import { auth } from './client'
@@ -30,14 +30,7 @@ export function CoachSelector({ coach }: { coach: Coach }) {
   return (
     <>
       <div className="flex items-center gap-3">
-        <Image
-          className="rounded-full ring-2 ring-white shadow-sm"
-          src={'/coaches/' + coach.name.toLowerCase() + '.webp'}
-          alt=""
-          width={48}
-          height={48}
-          unoptimized
-        />
+        <CoachPhoto name={coach.name} size={48} className="ring-2 ring-white shadow-sm" />
         <div className="flex-1">
           <div className="font-semibold">{coach.name}</div>
           <div className="text-sm text-stone-600">{translate(coach.style)}</div>

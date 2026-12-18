@@ -4,6 +4,8 @@
 
 My daughter moved to Toronto and started learning English. She often understands a question but needs a moment to find the words to answer. I built SayBack so she can rehearse those moments in private, with help in Spanish when she needs it.
 
+The selected coach guides the warm-up, practice, hints and passport. New reviews keep the coach’s name even after you change your preference. Older conversations without a saved coach use a neutral partner label.
+
 The five AI coach avatars are designed to make the first conversation less intimidating and give learners a familiar practice partner to return to. Learners can preview each voice, choose a coaching style and switch as their needs change. [The product guide](docs/product.md#why-we-use-ai-coach-avatars) explains how we would test whether this encourages repeat practice.
 
 ## Language and installation

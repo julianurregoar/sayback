@@ -95,7 +95,7 @@ export function Library({
           <Mic size={19} /> {ui.free}
         </button>
       </div>
-      <Passport start={start} />
+      <Passport coach={coach.name} start={start} />
       <FirstSteps stored={stored} start={start} />
       <ReviewPrompt start={start} />
       <h3>{ui.everyday}</h3>

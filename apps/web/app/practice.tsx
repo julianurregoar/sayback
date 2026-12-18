@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import { CoachPhoto } from './coach-photo'
 import { useLanguage } from './language'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -23,7 +23,7 @@ const nextLine = (topic: string, turns: Turn[], coach: string) =>
     input: { topic, turns, coach },
   })
 export const fields =
-  'id created topic turns{role text hints} review{strength next corrections{said better why}}'
+  'id created topic turns{role text hints} review{coach strength next corrections{said better why}}'
 
 export function Practice({
   coach,
@@ -174,7 +174,7 @@ export function Practice({
     run('Finding a hint', async () => {
       const tip = await request<Hint>(
         'mutation($input:Conversation!){result:help(input:$input){translation starter example}}',
-        { input: { topic, turns } },
+        { input: { topic, turns, coach } },
       )
       show(tip)
       reveal(1)
@@ -187,7 +187,7 @@ export function Practice({
     run('Reviewing your conversation', async () => {
       const entry = await request<Entry>(
         'mutation($input:Conversation!){result:finish(input:$input){' + fields + '}}',
-        { input: { topic, turns } },
+        { input: { topic, turns, coach } },
       )
       done(entry)
     })
@@ -210,16 +210,7 @@ export function Practice({
     const timer = setTimeout(() => void speak(), 0)
     return () => clearTimeout(timer)
   }, [free, speak])
-  const portrait = (
-    <Image
-      src={'/coaches/' + coach.toLowerCase() + '.webp'}
-      width={504}
-      height={504}
-      alt=""
-      unoptimized
-      className="coach-photo"
-    />
-  )
+  const portrait = <CoachPhoto name={coach} size={504} className="coach-photo" />
   if (mode === 'choose' && free)
     return (
       <div className="choose">
@@ -330,7 +321,12 @@ export function Practice({
             )}
             {help && (
               <section className="hint">
-                <small>En español</small>
+                <small>
+                  <span className="flex items-center gap-2">
+                    <CoachPhoto name={coach} size={28} />
+                    {coach} · En español
+                  </span>
+                </small>
                 <p lang="es">{help.translation}</p>
                 {depth >= 2 && (
                   <>

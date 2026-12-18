@@ -1,4 +1,6 @@
 'use client'
+import { CoachPhoto, CoachNote } from './coach-photo'
+import { coaches } from './landing'
 import { useLanguage } from './language'
 
 import { useEffect, useState } from 'react'
@@ -8,6 +10,7 @@ import { Passport } from './passport'
 import styles from './report.module.css'
 
 type Props = {
+  coach: string
   entry: Entry
   onRetry: () => void
   onClose: () => void
@@ -137,12 +140,13 @@ function Correction({ fix }: { fix: Review['corrections'][number] }) {
   )
 }
 
-export function Report({ entry, onRetry, onClose }: Props) {
+export function Report({ coach, entry, onRetry, onClose }: Props) {
   const { ui, locale, topicLabel } = useLanguage()
 
   const replies = entry.turns.filter((t) => t.role === 'me')
   const assisted = replies.filter((t) => t.hints).length
   const review = entry.review
+  const original = coaches.find((c) => c.name === review?.coach)?.name
   useEffect(() => () => window.speechSynthesis?.cancel(), [entry.id])
 
   return (
@@ -155,11 +159,12 @@ export function Report({ entry, onRetry, onClose }: Props) {
           {new Date(entry.created).toLocaleDateString(locale, { dateStyle: 'medium' })}
         </time>
       </div>
+      {original && <CoachNote name={original}>{ui.coachReview}</CoachNote>}
       <h2>
         {ui.notesPrefix} <em>{ui.notes}</em>
       </h2>
       <p>{topicLabel(entry.topic)}</p>
-      <Passport practiceId={entry.id} />
+      <Passport coach={coach} practiceId={entry.id} />
       <dl className={styles.counts}>
         {[
           [replies.length, ui.count],
@@ -199,14 +204,27 @@ export function Report({ entry, onRetry, onClose }: Props) {
         {entry.turns.map((t, i) => (
           <p key={i}>
             <span className="label">
-              {t.role === 'coach' ? ui.partner : t.hints ? ui.assisted : ui.you}
+              {t.role === 'coach' ? (
+                original ? (
+                  <>
+                    <CoachPhoto name={original} size={26} />
+                    {original}
+                  </>
+                ) : (
+                  ui.partner
+                )
+              ) : t.hints ? (
+                ui.assisted
+              ) : (
+                ui.you
+              )}
             </span>
             {t.text}
           </p>
         ))}
       </details>
       <button className="primary" onClick={onRetry}>
-        {ui.tryAgain} <RotateCcw size={17} />
+        {ui.coachAgain.replace('{name}', coach)} <RotateCcw size={17} />
       </button>
     </section>
   )

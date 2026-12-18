@@ -254,5 +254,14 @@
   "voicePaused": "Voz en pausa",
   "audioTip": "Toca para escuchar a tu coach.",
   "enableSound": "Activar audio",
-  "passportUnavailable": "Los sellos no están disponibles en este momento."
+  "passportUnavailable": "Los sellos no están disponibles en este momento.",
+  "coachWarmup": "Vamos a practicar dos respuestas cortas.",
+  "coachListen": "Tómate tu tiempo. Puedes volver a escuchar.",
+  "coachCorrect": "¡Muy bien! Intenta decirlo en voz alta.",
+  "coachRetry": "Puedes volver a escuchar antes de continuar.",
+  "coachComplete": "Ya practicaste dos respuestas. Vamos a usarlas en una conversación.",
+  "coachArchive": "Elige una conversación para volver a practicar juntos.",
+  "coachPassport": "Elige un sello para ver qué practicar después.",
+  "coachReview": "Veamos qué hiciste bien y qué puedes practicar ahora.",
+  "coachAgain": "Vuelve a practicar con {name}"
 }

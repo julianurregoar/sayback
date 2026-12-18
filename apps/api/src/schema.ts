@@ -12,7 +12,7 @@ const schema = buildSchema(`
  type Turn {role:String!,text:String!,hints:Int}
  type Tip {translation:String!, starter:String!, example:String!}
  type Fix {said:String!,better:String!,why:String!}
- type Review {strength:String!,next:String!,corrections:[Fix!]!}
+ type Review {coach:String,strength:String!,next:String!,corrections:[Fix!]!}
  type Practice {id:ID!,created:String!, topic:String!,turns:[Turn!]!,review:Review}
  type SuggestedPractice {topic:String!,focus:String!,assisted:Int!,replies:Int!}
  type Stamp {code:String!,earnedAt:String!,practiceId:ID!}
