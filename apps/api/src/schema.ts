@@ -1,11 +1,16 @@
-import { buildSchema, graphql, parse, Kind } from 'graphql'
+import { cityResolvers } from './resolvers/city.js'
+import { CityService } from './services/city.js'
+
+import { buildSchema, graphql } from 'graphql'
+import { allowed } from './operation.js'
 import { z } from 'zod'
-import { practices, reserve } from './storage/practice.js'
+import { practices, reserve, cityStamps } from './storage/practice.js'
 import { practiceResolvers } from './resolvers/practice.js'
 import { PracticeError, PracticeService } from './services/practice.js'
 import * as coach from './services/coach.js'
 
 const service = new PracticeService(practices, coach, reserve)
+const city = new CityService(cityStamps)
 const schema = buildSchema(`
  input Line {role:String!,text:String!,hints:Int}
  input Conversation {coach:String,topic:String!,turns:[Line!]!}
@@ -17,8 +22,13 @@ const schema = buildSchema(`
  type SuggestedPractice {topic:String!,focus:String!,assisted:Int!,replies:Int!}
  type Stamp {code:String!,earnedAt:String!,practiceId:ID!}
  type Passport {stamps:[Stamp!]!,latestTopic:String}
- type Query {passport:Passport!, history:[Practice!]!,suggestion:SuggestedPractice}
+ type Place {code:String!,name:String!,lat:Float!,lng:Float!,radius:Int!,visited:Boolean!}
+ input Position {code:String!,lat:Float!,lng:Float!,accuracy:Float!,timestamp:Float!}
+ type CheckIn {status:String!,meters:Int}
+ type Query {city:[Place!]!,passport:Passport!, history:[Practice!]!,suggestion:SuggestedPractice}
  type Mutation {
+  checkIn(input:Position!):CheckIn!
+  removeVisit(code:String!):Boolean!
   connect(topic:String!,sdp:String!,coach:String):String!
   answer(input:Conversation!):String!
   help(input:Conversation!):Tip!
@@ -26,20 +36,6 @@ const schema = buildSchema(`
   remove(id:ID!):Boolean!
  }
 `)
-export function allowed(query: string) {
-  try {
-    const doc = parse(query, { maxTokens: 350 })
-    if (doc.definitions.length !== 1) return false
-    const op = doc.definitions[0]
-    return (
-      op.kind === Kind.OPERATION_DEFINITION &&
-      op.selectionSet.selections.length === 1 &&
-      !query.includes('...')
-    )
-  } catch {
-    return false
-  }
-}
 export async function execute(owner: string, body: unknown) {
   const payload = z
     .object({
@@ -49,7 +45,7 @@ export async function execute(owner: string, body: unknown) {
     .safeParse(body)
   if (!payload.success || !allowed(payload.data.query))
     return { errors: [{ message: 'Invalid request.' }] }
-  const rootValue = practiceResolvers(owner, service)
+  const rootValue = { ...practiceResolvers(owner, service), ...cityResolvers(owner, city) }
   const result = await graphql({
     schema,
     source: payload.data.query,
@@ -68,7 +64,7 @@ export async function execute(owner: string, body: unknown) {
               /certificate|wasm|timeout|connect|schema|password|missing|module|denied|prepared statement|undefined|relation|tenant|fetch failed/gi,
             )
             ?.join(' ') || ''
-        console.warn('Operation failed', e.path?.[0], cause?.name, code, category)
+        console.warn('Operation failed', code, category)
         return {
           message: 'Could not complete this request. Try again or switch to text.',
           extensions: { code: 'REQUEST_FAILED' },

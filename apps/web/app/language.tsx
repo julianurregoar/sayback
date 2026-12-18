@@ -49,6 +49,7 @@ export function useLanguage() {
   }
   function topicLabel(value: string) {
     if (value === en.free) return ui.free
+    if (keys.get(value)?.startsWith('city')) return translate(value)
     const [name, goal] = value.split(' · ')
     if (
       !goal ||

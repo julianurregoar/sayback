@@ -1,4 +1,8 @@
 import { CoachNote } from './coach-photo'
+import type { Place } from './city-map'
+import dynamic from 'next/dynamic'
+import { MapPinned, BookOpen } from 'lucide-react'
+import { Stamp, type Design } from './stamp'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronRight, X, Stamp as StampIcon } from 'lucide-react'
 import { request, SessionError, auth } from '../../app/client'
@@ -6,6 +10,7 @@ import { useLanguage } from '../../app/language'
 import { scenes } from '../../app/scenes'
 import styles from './passport.module.css'
 
+const City = dynamic(() => import('./city').then((module) => module.City), { ssr: false })
 type Award = { code: string; earnedAt: string; practiceId: string }
 type Collection = { stamps: Award[]; latestTopic: string | null }
 const codes = ['coffee', 'apartment', 'job', 'neighbour', 'streetcar', 'counter']
@@ -18,75 +23,6 @@ const paths = {
   five: 'M21 68L12 47Q10 37 20 40L32 51L25 21Q26 11 34 18L44 40L42 10Q46 1 52 12L56 38L61 12Q68 4 70 17L68 42L79 25Q89 21 86 34L78 65Q66 88 41 83ZM36 53Q54 47 58 66',
   free: 'M40 22Q40 7 54 7Q68 7 68 23L67 46Q65 59 54 59Q40 59 40 45ZM28 41Q27 72 54 72Q80 71 80 40M54 72V86M40 87H69M41 25H50M41 35H51M17 21L24 29M86 27L94 18',
 }
-type Design = {
-  code: string
-  title: string
-  rule: string
-  topic: string
-  path: string
-  ink: string
-  paper: string
-}
-function Stamp({ design, earned }: { design: Design; earned: boolean }) {
-  const { ink, paper, path } = design
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 110 120"
-      fill="none"
-      stroke="currentColor"
-      style={{ color: earned ? ink : '#939087' }}
-      className={styles.stamp}
-    >
-      <rect x="6" y="6" width="98" height="108" fill={earned ? paper : '#f2f0ea'} stroke="none" />
-      <rect
-        x="6"
-        y="6"
-        width="98"
-        height="108"
-        stroke={earned ? paper : '#f2f0ea'}
-        strokeWidth="8"
-        strokeDasharray="1 9.3"
-        strokeLinecap="round"
-      />
-      <rect
-        x="11"
-        y="11"
-        width="88"
-        height="98"
-        rx="2"
-        strokeWidth="1.6"
-        strokeDasharray={earned ? undefined : '4 3'}
-      />
-      <path d="M18 24h13m48 0h13M18 96h16m42 0h16" />
-      <text
-        x="55"
-        y="27"
-        textAnchor="middle"
-        fontSize="10"
-        fontWeight="650"
-        letterSpacing="1"
-        stroke="none"
-        fill="currentColor"
-      >
-        TORONTO
-      </text>
-      <path
-        transform="translate(17 28) scale(.7)"
-        d={path}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="3.5"
-      />
-      <path
-        fill="currentColor"
-        stroke="none"
-        d="M55 88l2.4 5 5.6.7-4 4 .9 5.3-4.9-2.6-4.9 2.6.9-5.3-4-4 5.6-.7Z"
-      />
-    </svg>
-  )
-}
-
 export function Passport({
   coach,
   start,
@@ -97,6 +33,25 @@ export function Passport({
   practiceId?: string
 }) {
   const { ui, translate, locale } = useLanguage()
+  const [places, setPlaces] = useState<Place[]>()
+  const [visible, setVisible] = useState(false)
+  const [reload, refresh] = useState(0)
+  useEffect(() => {
+    if (!visible) return
+    let active = true
+    request<Place[]>('{result:city{code name lat lng radius visited}}')
+      .then((rows) => {
+        if (active) setPlaces(rows)
+      })
+      .catch(() => {
+        if (active) setPlaces([])
+      })
+    return () => {
+      active = false
+    }
+  }, [visible, reload])
+  const visited = new Set(places?.filter((p) => p.visited).map((p) => p.code))
+  const [city, showCity] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const [data, setData] = useState<Collection>()
   const [selected, pick] = useState('')
@@ -223,39 +178,69 @@ export function Passport({
       : designs.slice(0, 3)
   return (
     <>
-      <button
-        className={styles.strip}
-        onClick={() => dialog.current?.showModal()}
-        aria-haspopup="dialog"
-      >
-        <span className={styles.stack} data-earned={!!here.length}>
-          {preview.map((d) => (
-            <Stamp key={d.code} design={d} earned />
-          ))}
-        </span>
-        <span className="flex-1">
-          <strong>{here.length ? ui.stampHere : ui.passport}</strong>
-          <span className={styles.detail}>
-            {here.length
-              ? here.map((d) => d.title).join(' · ')
-              : !earned.size
-                ? ui.stampIntro
-                : !remaining.length
-                  ? ui.stampAll
-                  : ui.stampMore}
+      <div className={styles.route}>
+        <button
+          className={styles.strip}
+          onClick={() => {
+            setVisible(true)
+            dialog.current?.showModal()
+          }}
+          aria-haspopup="dialog"
+        >
+          <span className={styles.stack} data-earned={!!here.length}>
+            {preview.map((d) => (
+              <Stamp key={d.code} design={d} earned />
+            ))}
           </span>
-        </span>
-        <span className={styles.total}>
-          {count}
-          <ChevronRight size={16} />
-        </span>
-      </button>
-      <dialog ref={dialog} className={styles.book} aria-label={ui.passport}>
+          <span className="flex-1">
+            <strong>{here.length ? ui.stampHere : ui.passport}</strong>
+            <span className={styles.detail}>
+              {here.length
+                ? here.map((d) => d.title).join(' · ')
+                : !earned.size
+                  ? ui.stampIntro
+                  : !remaining.length
+                    ? ui.stampAll
+                    : ui.stampMore}
+            </span>
+          </span>
+          <span className={styles.total}>
+            {count}
+            <ChevronRight size={16} />
+          </span>
+        </button>
+        <button
+          className={styles.explore}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setVisible(true)
+            showCity(true)
+            dialog.current?.showModal()
+          }}
+        >
+          <MapPinned size={21} />
+          {ui.cityTitle}
+        </button>
+      </div>
+      <dialog
+        ref={dialog}
+        className={styles.book}
+        data-city={city}
+        aria-label={city ? ui.cityTitle : ui.passport}
+        onClose={() => {
+          setVisible(false)
+          showCity(false)
+        }}
+      >
         <div className="row">
           <span className="label">
             <StampIcon size={16} />
             {ui.stampTitle}
           </span>
+          <button className="quiet ml-auto" onClick={() => showCity(!city)}>
+            {city ? <BookOpen size={16} /> : <MapPinned size={16} />}
+            {city ? ui.cityAlbum : ui.cityTitle}
+          </button>
           <button
             className="quiet"
             aria-label={ui.closeDialog}
@@ -264,51 +249,92 @@ export function Passport({
             <X size={20} />
           </button>
         </div>
-        <div className={styles.title}>{ui.passport}</div>
-        <div className={styles.progress}>
-          <progress value={earned.size} max={designs.length} aria-label={ui.passport} />
-          {count}
-        </div>
-        <div className={styles.grid}>
-          {designs.map((d) => (
-            <button
-              key={d.code}
-              aria-pressed={d === current}
-              aria-label={d.title + ' · ' + (earned.has(d.code) ? ui.collected : ui.toCollect)}
-              onClick={() => pick(d.code)}
-            >
-              <Stamp design={d} earned={earned.has(d.code)} />
-              {d.title}
-            </button>
-          ))}
-        </div>
-        <div className={styles.info} aria-live="polite">
-          <div className="flex-1">
-            <strong>
-              {current.title} ·{' '}
-              {award
-                ? new Date(award.earnedAt).toLocaleDateString(locale, { dateStyle: 'medium' })
-                : ui.toCollect}
-            </strong>
-            <div>{current.rule}</div>
-          </div>
-          {start && (
-            <button
-              className="primary"
-              onClick={() => {
-                dialog.current?.close()
-                start(current.topic)
-              }}
-            >
-              {ui.stampStart}
-              <ArrowRight size={15} />
-            </button>
-          )}
-        </div>
-        <CoachNote name={coach}>
-          {earned.size === designs.length ? ui.stampAll : ui.coachPassport}
-        </CoachNote>
-        <div className={styles.note}>{ui.stampNote}</div>
+        <div className={styles.title}>{city ? ui.cityTitle : ui.passport}</div>
+        {city ? (
+          <City
+            designs={designs}
+            places={places}
+            retry={() => {
+              setPlaces(undefined)
+              refresh((n) => n + 1)
+            }}
+            update={(code, visited) =>
+              setPlaces((list) => list?.map((p) => (p.code === code ? { ...p, visited } : p)))
+            }
+            selected={selected || 'first'}
+            select={pick}
+            start={
+              start
+                ? (topic) => {
+                    dialog.current?.close()
+                    start(topic)
+                  }
+                : undefined
+            }
+          />
+        ) : (
+          <>
+            <div className={styles.progress}>
+              <progress value={earned.size} max={designs.length} aria-label={ui.passport} />
+              {count}
+            </div>
+            <div className={styles.grid}>
+              {designs.map((d) => (
+                <button
+                  key={d.code}
+                  aria-pressed={d === current}
+                  aria-label={
+                    d.title +
+                    ' · ' +
+                    (earned.has(d.code) ? ui.collected : ui.toCollect) +
+                    (visited.has(d.code) ? ' · ' + ui.cityCollected : '')
+                  }
+                  onClick={() => pick(d.code)}
+                >
+                  <Stamp design={d} earned={earned.has(d.code) || visited.has(d.code)} />
+                  {visited.has(d.code) && (
+                    <span className={styles.seal} title={ui.cityCollected}>
+                      <MapPinned size={15} />
+                    </span>
+                  )}
+                  {d.title}
+                </button>
+              ))}
+            </div>
+            <div className={styles.info} aria-live="polite">
+              <div className="flex-1">
+                <strong>
+                  {current.title} ·{' '}
+                  {award
+                    ? new Date(award.earnedAt).toLocaleDateString(locale, { dateStyle: 'medium' })
+                    : ui.toCollect}
+                </strong>
+                <div>{current.rule}</div>
+                {visited.has(current.code) && (
+                  <div className="mt-1 text-green-800">
+                    {ui.cityCollected} · {places?.find((p) => p.code === current.code)?.name}
+                  </div>
+                )}
+              </div>
+              {start && (
+                <button
+                  className="primary"
+                  onClick={() => {
+                    dialog.current?.close()
+                    start(current.topic)
+                  }}
+                >
+                  {ui.stampStart}
+                  <ArrowRight size={15} />
+                </button>
+              )}
+            </div>
+            <CoachNote name={coach}>
+              {earned.size === designs.length ? ui.stampAll : ui.coachPassport}
+            </CoachNote>
+            <div className={styles.note}>{ui.stampNote}</div>
+          </>
+        )}
       </dialog>
     </>
   )

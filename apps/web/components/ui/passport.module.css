@@ -232,3 +232,59 @@
     gap: 6px;
   }
 }
+.route {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+.route .strip {
+  margin: 0;
+  flex: 1;
+}
+.explore {
+  border: 1px solid #c8dbcd;
+  color: #2c5642;
+  background: #e5f1e8;
+  padding: 16px 22px;
+  border-radius: 20px;
+  font-weight: 550;
+}
+.explore:hover {
+  background: #d8ebdc;
+}
+.book[data-city='true'] {
+  width: min(96vw, 1000px);
+}
+@media (max-width: 720px) {
+  .route {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .explore {
+    padding: 11px;
+    border-radius: 15px;
+  }
+  .book[data-city='true'] {
+    padding: 12px;
+  }
+  .book :global(.row) {
+    gap: 4px;
+  }
+  .book :global(.row) button {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+}
+.grid button {
+  position: relative;
+}
+.seal {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  color: #fff;
+  background: #31674e;
+  border-radius: 50%;
+  padding: 5px;
+  box-shadow: 0 0 0 2px var(--paper);
+}

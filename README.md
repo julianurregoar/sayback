@@ -30,6 +30,12 @@ Listen to the five AI coaches and choose a voice and style. Your browser remembe
 
 Open **Practice passport** in the practice room to explore ten illustrated stamps. Pick the café stamp and select **Practice now**. Finish a coffee order to see your first two stamps on the review. Hints are welcome. [How stamps work](docs/product.md#a-toronto-passport-for-practice).
 
+## Explore Toronto
+
+After signing in, open **Explore Toronto** beside the passport. Each of the ten existing stamp designs has a public Toronto stop. Pick a marker or use the place list. You can rehearse from home. To earn the green city mark, visit the stop and select **Check in here** within 100 metres. You can then reflect with your coach. No visit is required to use the rest of SayBack.
+
+The device asks for location permission on check-in. The API uses a single reading to verify proximity. Only the account ID and stamp code are saved. The stamp identifies a public place, so it can reveal a visit. Use **Remove visit** to delete that mark. Location reports can be simulated and are not proof of a conversation. [See the product notes](docs/product.md#explore-toronto).
+
 ## What runs where
 
 - **Warm-up**. When you choose to save, the tab keeps the selected situation, answer choices and translation count for up to an hour to carry them through sign-in. They become part of your Supabase Auth profile. Existing saved warm-ups take priority. The exercise needs no microphone or AI calls.
@@ -50,10 +56,19 @@ pnpm install --frozen-lockfile
 cp .env.example .env.local
 ```
 
-1. Run [setup.sql](apps/api/prisma/setup.sql) once in the new project's Supabase SQL Editor. The script creates two tables, enables row-level security, and revokes browser access. Run [rls.sql](apps/api/prisma/rls.sql) once as the migration owner. Assign a strong, unique password to the new `sayback_api` login using an administrator session (for example, with the interactive psql command `\password sayback_api`). Use the restricted login for the application pooler URL, replacing `postgres.PROJECT` with `sayback_api.PROJECT`. The runtime checks for active row policies and sets the verified identity only inside a transaction. Prisma also filters by owner.
+1. Run [setup.sql](apps/api/prisma/setup.sql) once in the new project's Supabase SQL Editor. The script creates two tables, enables row-level security, and revokes browser access. Run [rls.sql](apps/api/prisma/rls.sql) and then [visits.sql](apps/api/prisma/visits.sql) once as the migration owner. Assign a strong, unique password to the new `sayback_api` login using an administrator session (for example, with the interactive psql command `\password sayback_api`). Use the restricted login for the application pooler URL, replacing `postgres.PROJECT` with `sayback_api.PROJECT`. The runtime checks for active row policies and sets the verified identity only inside a transaction. Prisma also filters by owner.
 2. Fill the root `.env.local` with the public Supabase URL and publishable key, a transaction pooler `DATABASE_URL` with a URL-encoded password, and server-only `OPENAI_API_KEY`. Use a hosted Supabase pooler compatible with the bundled Supabase CA.
 3. Enable email/password signup. Allow `http://localhost:3003/` under Auth redirect URLs. The assessment deployment allows immediate email signup. If email confirmation is enabled, confirm the account before signing in. Google is optional. Configure a Google web client with `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback` and store its credentials in Supabase Auth.
-4. Run `pnpm dev`. This generates Prisma and starts [Next.js](http://localhost:3003) and [NestJS](http://localhost:4000/graphql). Next.js proxies GraphQL locally. A GET checks API health. Send operations by authenticated POST.
+4. For the interactive map, enable Maps JavaScript API in a billing-enabled Google Cloud project. Set `NEXT_PUBLIC_GOOGLE_MAPS_KEY` to a browser key restricted to that API and the exact local website, such as `http://localhost:3003/*`. Use a separate restricted production key. Without a key, use the place list and external Maps links. Map loads can incur charges.
+5. Run `pnpm dev`. This generates Prisma and starts [Next.js](http://localhost:3003) and [NestJS](http://localhost:4000/graphql). Next.js proxies GraphQL locally. A GET checks API health. Send operations by authenticated POST.
+
+## Request security
+
+Send one GraphQL operation per POST with a Supabase bearer token and uncompressed `application/json` up to 100 KiB. The API accepts a single root field with an optional alias, at most 24 fields total and four levels including the root. Fragments, nested aliases, introspection and subscriptions are disabled. Keep conversation content in variables.
+
+Each API instance allows 600 identity checks per minute across callers and 60 operations per verified learner per minute. The counters reset on restart. A busy instance can return HTTP 429 to any caller, and separate instances have independent counters. Use an edge rate limit for deployment-wide protection. Database-backed AI allowances remain shared across instances.
+
+Run `pnpm audit` and `pnpm check` after dependency changes. Review the scoped overrides in `pnpm-workspace.yaml` when upgrading NestJS or Prisma. The offline HTTP tests use a local listener and a stub identity provider. The landing tests check browser headers on the running web app.
 
 ## Verification and deployment
 
@@ -61,7 +76,7 @@ cp .env.example .env.local
 - `pnpm test:rls` verifies real database isolation with two random identities inside a rolled-back transaction. Run it with the restricted connection.
 - `pnpm test` runs offline tests for practice logic, quotas, validation, and owner-scoped service calls.
 - `pnpm test:e2e` runs Playwright with a running server. See [test setup and live voice opt-in](tests/e2e/README.md). Live checks create real test accounts and consume API quota.
-- Deploy from the repository root using Vercel Services. [vercel.json](vercel.json) sends /graphql to the coach service and pages to the web service. Set the same four environment variables on Vercel, allow the deployed origin in Supabase Auth, and deploy with `vercel deploy --prod`.
+- Deploy from the repository root using Vercel Services. [vercel.json](vercel.json) sends /graphql to the coach service and pages to the web service. Set the four required environment variables and optional browser map key on Vercel, allow the deployed origin in Supabase Auth, and deploy with `vercel deploy --prod`.
 
 ## Boundaries and trade-offs
 

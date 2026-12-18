@@ -1,2 +1,6 @@
 packages: ['apps/*']
 onlyBuiltDependencies: ['@prisma/engines', '@prisma/client', 'prisma', 'sharp', 'esbuild']
+overrides:
+  '@nestjs/platform-express>multer': 2.5.0
+  '@prisma/config>effect': ^3.22.1
+  '@prisma/config>deepmerge-ts': 8.0.2

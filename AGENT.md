@@ -27,10 +27,10 @@ Tailwind CSS 4, React Hook Form and Playwright are installed. See the authentica
 
 ## Data and identity
 
-1. For a new database, run `apps/api/prisma/setup.sql` then `rls.sql` once as migration owner. Set the separate login password securely, for example with `\password sayback_api` in an administrative psql session.
-2. Use the non-owner `sayback_api.PROJECT_REF` in the Supabase transaction pooler URL. The runtime checks the role and active row-level security on both tables. Keep migration credentials out of the app.
+1. For a new database, run `apps/api/prisma/setup.sql` then `rls.sql` and `visits.sql` once as migration owner. Set the separate login password securely, for example with `\password sayback_api` in an administrative psql session.
+2. Use the non-owner `sayback_api.PROJECT_REF` in the Supabase transaction pooler URL. The runtime checks the role and active row-level security on all three tables. Keep migration credentials out of the app.
 3. Derive ownership from the verified Supabase session. Keep explicit owner filters and transaction-local `sayback.owner` inside `scoped`. A connection-wide setting can leak identity across pooled requests. Only quota reservations set `sayback.bucket`. Update personal and shared counters atomically.
-4. Store transcripts and feedback on completion. Keep microphone audio out of storage, and keep private conversations, tokens and credentials out of logs and commits. Only the Supabase URL and publishable key belong in public client configuration.
+4. Store transcripts and feedback on completion. Keep microphone audio out of storage, and keep private conversations, tokens and credentials out of logs and commits. Only the Supabase URL, publishable key and website-restricted Maps JavaScript key belong in public client configuration. Do not log or store GPS readings. Test simulated visits with disposable accounts.
 
 ## Run and verify
 
