@@ -67,6 +67,7 @@ test('concurrent voice reservations enforce the cap and roll back both counters'
     (await counters()).map((r) => r.count).sort((a, b) => a - b),
     [5, 35],
   )
+  await admin.query(`DELETE FROM "Allowance" WHERE id LIKE '%:call'`)
   await reserve(owner, false)
 })
 
@@ -103,6 +104,17 @@ test('GraphQL binds ownership to the verified user and masks execution errors', 
     JSON.stringify(warnings.mock.calls.map((c) => c.arguments)),
     /private-sample|PRIVATE_SAMPLE|privateAlias/,
   )
+  fetcher.mock.mockImplementation(async () => {
+    throw Object.assign(new Error('timeout'), { code: 'ETIMEDOUT' })
+  })
+  for (const operation of ['answer(input:$input)', 'help(input:$input){example}']) {
+    assert.deepEqual(
+      await run(a, 'mutation($input:Conversation!){result:' + operation + '}', { input }),
+      failed,
+    )
+  }
+  assert.ok(warnings.mock.calls.some((c) => c.arguments.includes('ETIMEDOUT')))
+  assert.deepEqual(await run(a, 'mutation{result:connect(topic:"Coffee",sdp:"v=0")}'), failed)
   const feedback = { strength: 'Bien', next: 'Practica', corrections: [] }
   fetcher.mock.mockImplementation(async () =>
     Response.json({ output: [{ type: 'message', content: [{ text: JSON.stringify(feedback) }] }] }),
