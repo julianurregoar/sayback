@@ -1,8 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { coaches, defaultCoach } from './coaches'
-import { HowItWorks, Landing } from '../components/ui/landing'
-import { LanguageSwitch } from '../components/ui/language-switch'
+import { Landing } from '../components/ui/landing'
 import { useLanguage } from './language'
 import { Warmup, keepWarmup, readWarmup, type Progress } from './warmup'
 import { Workspace } from './workspace'
@@ -12,7 +11,7 @@ import { auth } from './client'
 import { AuthCoach } from '../components/ui/auth-coach'
 import { useForm } from 'react-hook-form'
 import type { Session } from '@supabase/supabase-js'
-import { Logo } from '../components/ui/logo'
+import { Navbar } from '../components/ui/navbar'
 
 export default function Page() {
   const { ui, message } = useLanguage()
@@ -77,6 +76,7 @@ export default function Page() {
       const savedCoach = coaches.find((c) => c.name === session?.user.user_metadata.coach)
       if (savedCoach) remember(savedCoach)
       if (event === 'SIGNED_OUT') {
+        window.scrollTo(0, 0)
         keepWarmup()
         setDraft(undefined)
         wait(false)
@@ -102,6 +102,7 @@ export default function Page() {
     alert('')
     reset()
     remember(coach)
+    window.scrollTo(0, 0)
     set(next)
   }
   if (session)
@@ -113,163 +114,158 @@ export default function Page() {
       />
     )
   return (
-    <main className="shell">
-      <header>
-        <button aria-label={ui.home} onClick={() => change('home')}>
-          <span className="logo">
-            <Logo strokeWidth={2.6} />
-          </span>
-        </button>
-        {mode === 'home' && <HowItWorks />}
-        <LanguageSwitch />
-        <button className="ghost" onClick={() => change(mode === 'in' ? 'up' : 'in')}>
-          {mode === 'in' ? ui.create : ui.signIn} <ArrowRight size={16} />
-        </button>
-      </header>
-      {mode === 'warm' ? (
-        <Warmup
-          coach={coach.name}
-          initialGoal={initialGoal}
-          back={() => change('home')}
-          skip={() => change('up')}
-          complete={(value) => {
-            keepWarmup(value)
-            setDraft(value)
-            change('up')
-          }}
-        />
-      ) : mode === 'home' ? (
-        <Landing
-          coach={coach}
-          select={select}
-          start={(goal) => {
-            setGoal(goal)
-            change('warm')
-            window.scrollTo(0, 0)
-          }}
-        />
-      ) : (
-        <section className="hero">
-          <form
-            key={mode}
-            className="auth"
-            aria-busy={busy}
-            onSubmit={handleSubmit(async ({ email, password }) => {
-              const credentials = { email: email.trim(), password }
-              wait(true)
-              alert('')
-              try {
-                const { data, error } =
-                  mode === 'in'
-                    ? await auth.signInWithPassword(credentials)
-                    : await auth.signUp({
-                        ...credentials,
-                        options: {
-                          data: { coach: coach.name, ...(draft ? { warmup: draft } : {}) },
-                        },
-                      })
-                if (error) throw error
-                if (!data.session) alert('Check your email to confirm your account.')
-                else {
-                  reset()
-                  set('home')
-                }
-              } catch (e) {
-                alert((e as Error).message)
-              } finally {
-                wait(false)
-              }
-            })}
-          >
-            <button type="button" className="quiet" onClick={() => change('home')}>
-              <ChevronLeft size={15} /> {ui.back}
-            </button>
-            <h2>
-              {mode === 'in'
-                ? ui.welcome
-                : draft
-                  ? ui.saveTitle
-                  : ui.practiceWith + ' ' + coach.name}
-            </h2>
-            <p className="auth-context">
-              {mode === 'in'
-                ? ui.resumeCoach
-                : (draft ? ui.keepCoach : ui.createCoach).replace('{name}', coach.name)}
-            </p>
-            {google && (
-              <>
-                <button
-                  type="button"
-                  className="ghost bg-white"
-                  disabled={busy}
-                  onClick={async () => {
-                    wait(true)
-                    alert('')
-                    try {
-                      const { error } = await auth.signInWithOAuth({
-                        provider: 'google',
-                        options: { redirectTo: location.origin + '/' },
-                      })
-                      if (error) throw error
-                    } catch {
-                      alert('Could not open Google. Try email instead.')
-                      wait(false)
-                    }
-                  }}
-                >
-                  <Image src="/icons/google.svg" width={20} height={20} alt="" unoptimized />
-                  {ui.google}
-                </button>
-                <span className="text-center text-sm text-stone-500">{ui.orEmail}</span>
-              </>
-            )}
-            <label>
-              {ui.email}
-              <input
-                type="email"
-                {...register('email')}
-                autoComplete="email"
-                placeholder="you@example.com"
-                required
-              />
-            </label>
-            <label>
-              {ui.password}
-              <input
-                type="password"
-                minLength={mode === 'up' ? 8 : 1}
-                {...register('password')}
-                autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-                placeholder={mode === 'up' ? ui.minPassword : ui.yourPassword}
-                required
-              />
-            </label>
-            {error && <p role="alert">{message(error)}</p>}
-            <button className="primary" disabled={busy}>
-              {busy ? (
-                <LoaderCircle className="animate-spin" />
-              ) : mode === 'in' ? (
-                ui.signIn
-              ) : (
-                ui.create
-              )}{' '}
-              <ArrowRight size={18} />
-            </button>
-            <button
-              type="button"
-              className="quiet"
-              onClick={() => change(mode === 'in' ? 'up' : 'in')}
-            >
-              {mode === 'in' ? ui.newHere : ui.registered}
-            </button>
-          </form>
-          <AuthCoach
-            key={mode + coach.name}
-            coach={coach}
-            select={mode === 'up' && !busy ? remember : undefined}
+    <>
+      <Navbar
+        guest
+        mode={mode}
+        onHome={() => change('home')}
+        onAuth={() => change(mode === 'in' ? 'up' : 'in')}
+      />
+      <main className="shell">
+        {mode === 'warm' ? (
+          <Warmup
+            coach={coach.name}
+            initialGoal={initialGoal}
+            back={() => change('home')}
+            skip={() => change('up')}
+            complete={(value) => {
+              keepWarmup(value)
+              setDraft(value)
+              change('up')
+            }}
           />
-        </section>
-      )}
-    </main>
+        ) : mode === 'home' ? (
+          <Landing
+            coach={coach}
+            select={select}
+            start={(goal) => {
+              setGoal(goal)
+              change('warm')
+            }}
+          />
+        ) : (
+          <section className="hero">
+            <form
+              key={mode}
+              className="auth"
+              aria-busy={busy}
+              onSubmit={handleSubmit(async ({ email, password }) => {
+                const credentials = { email: email.trim(), password }
+                wait(true)
+                alert('')
+                try {
+                  const { data, error } =
+                    mode === 'in'
+                      ? await auth.signInWithPassword(credentials)
+                      : await auth.signUp({
+                          ...credentials,
+                          options: {
+                            data: { coach: coach.name, ...(draft ? { warmup: draft } : {}) },
+                          },
+                        })
+                  if (error) throw error
+                  if (!data.session) alert('Check your email to confirm your account.')
+                  else {
+                    reset()
+                    set('home')
+                  }
+                } catch (e) {
+                  alert((e as Error).message)
+                } finally {
+                  wait(false)
+                }
+              })}
+            >
+              <button type="button" className="quiet" onClick={() => change('home')}>
+                <ChevronLeft size={15} /> {ui.back}
+              </button>
+              <h2>
+                {mode === 'in'
+                  ? ui.welcome
+                  : draft
+                    ? ui.saveTitle
+                    : ui.practiceWith + ' ' + coach.name}
+              </h2>
+              <p className="auth-context">
+                {mode === 'in'
+                  ? ui.resumeCoach
+                  : (draft ? ui.keepCoach : ui.createCoach).replace('{name}', coach.name)}
+              </p>
+              {google && (
+                <>
+                  <button
+                    type="button"
+                    className="ghost bg-white"
+                    disabled={busy}
+                    onClick={async () => {
+                      wait(true)
+                      alert('')
+                      try {
+                        const { error } = await auth.signInWithOAuth({
+                          provider: 'google',
+                          options: { redirectTo: location.origin + '/' },
+                        })
+                        if (error) throw error
+                      } catch {
+                        alert('Could not open Google. Try email instead.')
+                        wait(false)
+                      }
+                    }}
+                  >
+                    <Image src="/icons/google.svg" width={20} height={20} alt="" unoptimized />
+                    {ui.google}
+                  </button>
+                  <span className="text-center text-sm text-stone-500">{ui.orEmail}</span>
+                </>
+              )}
+              <label>
+                {ui.email}
+                <input
+                  type="email"
+                  {...register('email')}
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  required
+                />
+              </label>
+              <label>
+                {ui.password}
+                <input
+                  type="password"
+                  minLength={mode === 'up' ? 8 : 1}
+                  {...register('password')}
+                  autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+                  placeholder={mode === 'up' ? ui.minPassword : ui.yourPassword}
+                  required
+                />
+              </label>
+              {error && <p role="alert">{message(error)}</p>}
+              <button className="primary" disabled={busy}>
+                {busy ? (
+                  <LoaderCircle className="animate-spin" />
+                ) : mode === 'in' ? (
+                  ui.signIn
+                ) : (
+                  ui.create
+                )}{' '}
+                <ArrowRight size={18} />
+              </button>
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => change(mode === 'in' ? 'up' : 'in')}
+              >
+                {mode === 'in' ? ui.newHere : ui.registered}
+              </button>
+            </form>
+            <AuthCoach
+              key={mode + coach.name}
+              coach={coach}
+              select={mode === 'up' && !busy ? remember : undefined}
+            />
+          </section>
+        )}
+      </main>
+    </>
   )
 }

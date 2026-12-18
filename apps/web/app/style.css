@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+html {
+  scroll-padding-top: calc(var(--navbar-height, 92px) + 8px);
+}
 body {
   background: #faf9f5;
   color: #20211e;
@@ -51,7 +54,7 @@ textarea:focus-visible {
   width: min(1220px, 90%);
   margin: auto;
 }
-header,
+.navbar,
 footer,
 .row {
   display: flex;
@@ -59,7 +62,7 @@ footer,
   justify-content: space-between;
   gap: 16px;
 }
-header {
+.navbar {
   height: 92px;
   border-bottom: 1px solid var(--line);
 }
@@ -243,7 +246,7 @@ textarea {
   color: #983621;
 }
 @media (max-width: 760px) {
-  header {
+  .navbar {
     height: 72px;
   }
   .hero {
@@ -483,7 +486,7 @@ h3 {
   row-gap: 2px;
 }
 @media (max-width: 760px) {
-  .shell:has(.practice) header {
+  .navbar[data-practicing='true'] {
     height: 58px;
     min-height: 58px;
     padding: 0;
@@ -720,30 +723,30 @@ h3 {
   color: white;
 }
 @media (max-width: 540px) {
-  header {
+  .navbar {
     gap: 6px;
   }
-  header .ghost {
+  .navbar .ghost {
     font-size: 13px;
     padding: 9px;
   }
-  header .ghost svg {
+  .navbar .ghost svg {
     display: none;
   }
-  header nav .quiet {
+  .navbar .quiet {
     padding: 9px;
   }
-  header .logo {
+  .navbar .logo {
     font-size: 19px;
     gap: 4px;
   }
-  header .logo svg {
+  .navbar .logo svg {
     width: 22px;
   }
-  header .language button {
+  .navbar .language button {
     min-width: 32px;
   }
-  header nav .history-label {
+  .navbar .history-label {
     position: absolute;
     clip-path: inset(50%);
     width: 1px;
@@ -752,7 +755,7 @@ h3 {
   }
 }
 @media (max-width: 370px) {
-  header {
+  .navbar {
     flex-wrap: wrap;
     height: auto;
     min-height: 72px;
@@ -780,16 +783,16 @@ h3 {
   }
 }
 
-.shell:has(h1) header .logo svg {
+.navbar[data-landing='true'] .logo svg {
   color: #6846c8;
 }
 @media (max-width: 600px) {
-  .shell:has(h1) header {
+  .navbar[data-landing='true'] {
     flex-wrap: wrap;
     height: auto;
     padding: 12px 0;
   }
-  .shell:has(h1) header > button:nth-child(2) {
+  .navbar[data-landing='true'] > button:nth-child(2) {
     order: 4;
     width: 100%;
     font-size: 13px;

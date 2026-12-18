@@ -177,3 +177,18 @@ test('the authentication preview follows the selected coach and preserves form i
   await expect(page.getByText('Relajada y amable')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test('navigation stays pinned to the viewport and opens sign-in at the top', async ({ page }) => {
+  await page.goto('/')
+  const nav = page.getByRole('navigation')
+  const signIn = nav.getByRole('button', { name: 'Sign in', exact: true })
+  await expect(signIn).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  await expect.poll(() => nav.evaluate((element) => element.getBoundingClientRect().top)).toBe(0)
+  await expect(signIn).toBeInViewport({ ratio: 1 })
+  await signIn.click()
+  await expect(page.getByLabel('Email', { exact: true })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  await expect(nav.getByRole('button', { name: 'Create account' })).toBeVisible()
+})

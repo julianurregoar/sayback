@@ -1,10 +1,9 @@
-import { Logo } from '../components/ui/logo'
+import { Navbar } from '../components/ui/navbar'
 import { CoachNote, CoachPhoto } from '../components/ui/coach-photo'
 import { coaches, type Coach } from './coaches'
-import { LanguageSwitch } from '../components/ui/language-switch'
 import { useLanguage } from './language'
 import { useState, useEffect } from 'react'
-import { History, LogOut, Trash2, ChevronRight } from 'lucide-react'
+import { Trash2, ChevronRight } from 'lucide-react'
 import { Library } from './library'
 import { auth, type Entry, request } from './client'
 import { Practice, fields } from './practice'
@@ -89,71 +88,55 @@ function Archive({
   )
 }
 export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) {
-  const { ui } = useLanguage()
-
   const [topic, start] = useState(''),
     [entry, open] = useState<Entry>(),
     [archive, show] = useState(false)
   function home() {
+    window.scrollTo(0, 0)
     start('')
     open(undefined)
     show(false)
   }
   return (
-    <main className="shell">
-      <header>
-        <button className="logo" disabled={!!topic} onClick={home}>
-          <Logo />
-        </button>
-        <LanguageSwitch />
-        {!topic && (
-          <nav className="flex items-center">
-            <button
-              className="quiet"
-              onClick={() => {
-                home()
-                show(!archive)
-              }}
-            >
-              <History size={17} />
-              <span className="history-label">{archive ? ui.practice : ui.history}</span>
-            </button>
-            <button
-              className="quiet"
-              aria-label={ui.signOut}
-              title={ui.signOut}
-              onClick={() => auth.signOut()}
-            >
-              <LogOut size={17} />
-            </button>
-          </nav>
+    <>
+      <Navbar
+        guest={false}
+        practicing={!!topic}
+        archive={archive}
+        onHome={home}
+        onToggleHistory={() => {
+          home()
+          show(!archive)
+        }}
+        onSignOut={() => auth.signOut()}
+      />
+      <main className="shell">
+        {topic ? (
+          <Practice
+            coach={coach.name}
+            topic={topic}
+            close={home}
+            done={(value) => {
+              start('')
+              open(value)
+            }}
+          />
+        ) : entry ? (
+          <Report
+            coach={coach.name}
+            entry={entry}
+            onClose={() => open(undefined)}
+            onRetry={() => {
+              start(entry.topic)
+              open(undefined)
+            }}
+          />
+        ) : archive ? (
+          <Archive coach={coach.name} open={open} start={home} />
+        ) : (
+          <Library coach={coach} stored={stored} start={start} />
         )}
-      </header>
-      {topic ? (
-        <Practice
-          coach={coach.name}
-          topic={topic}
-          close={home}
-          done={(value) => {
-            start('')
-            open(value)
-          }}
-        />
-      ) : entry ? (
-        <Report
-          coach={coach.name}
-          entry={entry}
-          onClose={() => open(undefined)}
-          onRetry={() => {
-            start(entry.topic)
-            open(undefined)
-          }}
-        />
-      ) : archive ? (
-        <Archive coach={coach.name} open={open} start={home} />
-      ) : (
-        <Library coach={coach} stored={stored} start={start} />
-      )}
-    </main>
+      </main>
+    </>
   )
 }
