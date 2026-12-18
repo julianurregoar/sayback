@@ -1,3 +1,4 @@
+import type { Coach } from './landing'
 import { useLanguage, LanguageSwitch } from './language'
 import { useState, useEffect } from 'react'
 import { History, LogOut, Trash2, ChevronRight, AudioLines } from 'lucide-react'
@@ -71,7 +72,7 @@ function Archive({ open, start }: { open: (entry: Entry) => void; start: () => v
     </section>
   )
 }
-export function Workspace({ coach, stored }: { coach: string; stored: unknown }) {
+export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) {
   const { ui } = useLanguage()
 
   const [topic, start] = useState(''),
@@ -100,7 +101,7 @@ export function Workspace({ coach, stored }: { coach: string; stored: unknown })
               }}
             >
               <History size={17} />
-              <span className="history-label">{archive ? ui.notesPrefix : ui.history}</span>
+              <span className="history-label">{archive ? ui.practice : ui.history}</span>
             </button>
             <button
               className="quiet"
@@ -115,7 +116,7 @@ export function Workspace({ coach, stored }: { coach: string; stored: unknown })
       </header>
       {topic ? (
         <Practice
-          coach={coach}
+          coach={coach.name}
           topic={topic}
           close={home}
           done={(value) => {

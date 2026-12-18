@@ -96,7 +96,7 @@ export default function Page() {
   if (session)
     return (
       <Workspace
-        coach={coach.name}
+        coach={coaches.find((c) => c.name === session.user.user_metadata.coach) ?? coach}
         key={session.user.id}
         stored={session.user.user_metadata.warmup}
       />
@@ -146,7 +146,9 @@ export default function Page() {
                     ? await auth.signInWithPassword(credentials)
                     : await auth.signUp({
                         ...credentials,
-                        options: { data: draft ? { warmup: draft } : {} },
+                        options: {
+                          data: { coach: coach.name, ...(draft ? { warmup: draft } : {}) },
+                        },
                       })
                 if (error) throw error
                 if (!data.session) alert('Check your email to confirm your account.')

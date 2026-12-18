@@ -214,5 +214,9 @@
   "coachDetail7": "Help in Spanish",
   "coachDetail8": "Stuck on a question? See it in Spanish or get the first few words of your reply.",
   "coachDetail9": "Gentle feedback",
-  "coachDetail10": "After practice, see what went well and try a more natural way to say something."
+  "coachDetail10": "After practice, see what went well and try a more natural way to say something.",
+  "changeCoach": "Change coach",
+  "previewCoach": "Listen to a preview, then choose who you want to practice with. You can switch anytime between conversations.",
+  "savingCoach": "Saving",
+  "coachFailed": "Couldn’t save your coach. Please try again."
 }

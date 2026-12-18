@@ -1,3 +1,5 @@
+import { CoachSelector } from './coach-selector'
+import type { Coach } from './landing'
 import { useLanguage } from './language'
 import { FirstSteps } from './warmup'
 import { useState, useEffect } from 'react'
@@ -91,7 +93,7 @@ export function Library({
   stored,
   start,
 }: {
-  coach: string
+  coach: Coach
   stored: unknown
   start: (topic: string) => void
 }) {
@@ -100,9 +102,7 @@ export function Library({
   const [custom, write] = useState('')
   return (
     <section className="library">
-      <div className="label">
-        <i /> {ui.room} · {coach}
-      </div>
+      <CoachSelector coach={coach} />
       <h2>
         {ui.what} <em>{ui.rehearse}</em>
       </h2>

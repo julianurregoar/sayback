@@ -219,6 +219,9 @@ export function Practice({
           <ArrowLeft size={16} /> {ui.all}
         </button>
         <Orb />
+        <div className="label justify-center">
+          {ui.practiceWith} {coach}
+        </div>
         <h2>{topicLabel(topic).split(' · ')[0]}</h2>
         <p>{topicLabel(topic).split(' · ')[1] || ui.rehearseTip}</p>
         <div className="flex gap-3 justify-center flex-wrap">
@@ -286,7 +289,7 @@ export function Practice({
             )}
             {turns.map((t, i) => (
               <div key={i} className={'turn ' + t.role}>
-                <small>{t.role === 'me' ? ui.you : 'SayBack'}</small>
+                <small>{t.role === 'me' ? ui.you : coach + ' · SayBack'}</small>
                 <p lang="en">{t.text}</p>
                 {t.role === 'coach' && (
                   <button className="quiet" onClick={() => replay(t.text)}>

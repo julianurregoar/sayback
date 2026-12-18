@@ -396,3 +396,28 @@
     }
   }
 }
+.selector {
+  margin: auto;
+  width: min(96vw, 1160px);
+  max-height: 94dvh;
+  border-radius: 28px;
+  padding: clamp(16px, 3vw, 36px);
+  background: var(--paper);
+  color: var(--ink);
+  --purple: #6846c8;
+}
+.selector::backdrop {
+  background: rgba(25, 22, 32, 0.42);
+}
+.selector h2 {
+  font-size: clamp(32px, 4vw, 54px);
+  margin: 0;
+}
+.selector p {
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.selector .panel {
+  margin-top: 22px;
+  text-align: center;
+}

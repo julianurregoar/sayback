@@ -214,5 +214,9 @@
   "coachDetail7": "Ayuda en español",
   "coachDetail8": "¿No entiendes una pregunta? Léela en español o pide las primeras palabras de tu respuesta.",
   "coachDetail9": "Consejos amables",
-  "coachDetail10": "Al terminar, descubre qué hiciste bien y cómo expresarte con más naturalidad."
+  "coachDetail10": "Al terminar, descubre qué hiciste bien y cómo expresarte con más naturalidad.",
+  "changeCoach": "Cambiar coach",
+  "previewCoach": "Escucha las voces y elige con quién practicar. Puedes cambiar de coach entre conversaciones.",
+  "savingCoach": "Guardando a",
+  "coachFailed": "No se pudo guardar tu elección. Inténtalo de nuevo."
 }
