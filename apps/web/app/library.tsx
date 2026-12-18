@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {ArrowUpRight,ArrowRight} from 'lucide-react'
+import {Mic,ArrowUpRight,ArrowRight} from 'lucide-react'
 const scenes=[
  ['Coffee run','Order your usual and ask for a change.','Café • Beginner','#f7deca','M27 45Q52 51 82 42L78 70Q56 93 33 74ZM82 50Q104 43 91 62L79 67M18 80Q50 95 94 77M42 35C51 28 34 24 48 15M58 33C73 23 52 18 64 8M37 51L42 71M43 53L48 76'],
  ['Apartment viewing','Ask a landlord what the rent includes.','Housing • Beginner','#dde9d9','M16 83L21 35L52 14L87 33L88 83ZM10 42L52 9L96 34M32 82V55L48 54L49 82M59 49V32L75 33L76 49ZM67 33V48M59 41H75M60 60L77 59L77 74H60ZM70 60V73M9 84H98'],
@@ -13,10 +13,13 @@ export function Library({start}:{start:(topic:string)=>void}){
  return <section className="library">
  <div className="label"><i/> Your practice room</div>
  <h2>What would you like to <em>rehearse?</em></h2>
+ <div className="launch">
  <form onSubmit={e=>{e.preventDefault();if(custom.trim().length>=2)start(custom.trim())}}>
  <input maxLength={280} minLength={2} required value={custom} onChange={e=>write(e.target.value)} aria-label="Custom situation" placeholder="Describe a situation in English or Spanish…"/>
  <button className="primary" disabled={custom.trim().length<2} aria-label="Start custom practice"><ArrowRight size={20}/></button>
  </form>
+ <button className="primary free" onClick={()=>start('Free speech')}><Mic size={19}/> Free speech</button>
+ </div>
  <h3>Everyday conversations</h3>
  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
  {scenes.map(([name,goal,tag,color,path])=><button key={name} style={{backgroundColor:color}} className="tile" onClick={()=>start(name+' · '+goal)}>

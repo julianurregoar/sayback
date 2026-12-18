@@ -13,6 +13,7 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  const [text,write]=useState(''),[busy,task]=useState(''),[error,warn]=useState('')
  const [help,show]=useState<Hint|null>(null),[depth,reveal]=useState(0)
  const scroll=useRef<HTMLDivElement>(null)
+ const free=topic==='Free speech'
  const [mode,choose]=useState<'choose'|'voice'|'text'>('choose')
  const [status,state]=useState(''),[muted,pause]=useState(false)
  const [remaining,clock]=useState(300)
@@ -101,6 +102,13 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  voice.lang='en-CA';voice.rate=0.85
  speechSynthesis.speak(voice)
  }
+ useEffect(()=>{
+ if(!free)return
+ // Delay one tick so Strict Mode's setup/cleanup cycle cannot create a second call.
+ const timer=setTimeout(()=>void speak(),0)
+ return ()=>clearTimeout(timer)
+ },[free])
+ if(mode==='choose'&&free)return <div className="choose"><Orb/>Starting free speech…</div>
  if(mode==='choose')return <section className="choose">
  <button className="quiet" onClick={close}><ArrowLeft size={16}/> All situations</button>
  <Orb/>
@@ -123,7 +131,7 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  <Orb level={power}/>
  <div role="status" className="label"><i/>{busy||(mode==='voice'?status:'Text practice')}{liveCall&&<span className="tabular-nums">· {Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')} left</span>}</div>
  <h2>{topic.split(' · ')[0]}</h2>
- <p>{topic.split(' · ')[1]}</p>
+ <p>{free?'Talk about anything. Your partner will follow your lead.':topic.split(' · ')[1]}</p>
  {mode==='voice'&&<div className="mt-4 flex items-center gap-2">
  <button className="primary" disabled={!voice.current&&status==='Connecting'} onClick={toggleMute}>{muted?<Mic size={17}/>:<MicOff size={17}/>}{muted?'Resume mic':'Mute mic'}</button>
  <button className="quiet" onClick={useText}><Keyboard size={17}/> Use text</button>
