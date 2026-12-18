@@ -17,19 +17,21 @@ import { startVoice } from './voice'
 import { Orb } from './orb'
 
 type Hint = { translation: string; starter: string; example: string }
-const nextLine = (topic: string, turns: Turn[]) =>
+const nextLine = (topic: string, turns: Turn[], coach: string) =>
   request<string>('mutation($input:Conversation!){result:answer(input:$input)}', {
-    input: { topic, turns },
+    input: { topic, turns, coach },
   })
 export const fields =
   'id created topic turns{role text hints} review{strength next corrections{said better why}}'
 
 export function Practice({
+  coach,
   topic,
   close,
   done,
 }: {
   topic: string
+  coach: string
   close: () => void
   done: (entry: Entry) => void
 }) {
@@ -105,12 +107,13 @@ export function Practice({
           },
         },
         handle.signal,
+        coach,
       )
       if (!handle.signal.aborted) voice.current = live
     } catch (e) {
       fallback((e as Error).message)
     }
-  }, [topic])
+  }, [topic, coach])
   function toggleMute() {
     voice.current?.mute(!muted)
     pause(!muted)
@@ -148,7 +151,7 @@ export function Practice({
     if (!line && turns.length) return
     const updated: Turn[] = line ? [...turns, { role: 'me', text: line, hints: depth }] : []
     run('Thinking', async () => {
-      const next = await nextLine(topic, updated)
+      const next = await nextLine(topic, updated, coach)
       setTurns([...updated, { role: 'coach', text: next }])
       write('')
       show(null)

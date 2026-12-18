@@ -1,4 +1,5 @@
 'use client'
+import { coaches, defaultCoach, HowItWorks, Landing } from './landing'
 import { useLanguage, LanguageSwitch } from './language'
 
 import { Warmup, keepWarmup, readWarmup, type Progress } from './warmup'
@@ -21,6 +22,16 @@ export function Logo() {
 export default function Page() {
   const { ui, message } = useLanguage()
 
+  const [coach, select] = useState(defaultCoach)
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('sayback.coach')
+      const match = coaches.find((c) => c.name === saved)
+      if (match) queueMicrotask(() => select(match))
+    } catch {
+      /* Storage can be blocked by browser settings. */
+    }
+  }, [])
   const [google, enableGoogle] = useState(false)
   const [session, user] = useState<Session | null | undefined>()
   const [mode, set] = useState<'in' | 'up' | 'warm' | 'home'>('home')
@@ -75,15 +86,28 @@ export default function Page() {
       setDraft(undefined)
     }
     alert('')
+    try {
+      localStorage.setItem('sayback.coach', coach.name)
+    } catch {
+      /* Keep the selection in memory. */
+    }
     set(next)
   }
-  if (session) return <Workspace key={session.user.id} stored={session.user.user_metadata.warmup} />
+  if (session)
+    return (
+      <Workspace
+        coach={coach.name}
+        key={session.user.id}
+        stored={session.user.user_metadata.warmup}
+      />
+    )
   return (
     <main className="shell">
       <header>
         <button aria-label={ui.home} onClick={() => change('home')}>
           <Logo />
         </button>
+        {mode === 'home' && <HowItWorks />}
         <LanguageSwitch />
         <button className="ghost" onClick={() => change(mode === 'in' ? 'up' : 'in')}>
           {mode === 'in' ? ui.create : ui.signIn} <ArrowRight size={16} />
@@ -99,126 +123,117 @@ export default function Page() {
             change('up')
           }}
         />
+      ) : mode === 'home' ? (
+        <Landing coach={coach} select={select} start={() => change('warm')} />
       ) : (
         <section className="hero">
-          {mode === 'home' ? (
-            <article>
-              <div className="label">
-                <i /> {ui.tagline}
-              </div>
-              <h1>
-                {ui.words}
-                <br />
-                <em>{ui.confidence}</em>
-              </h1>
-              <p>{ui.intro}</p>
-              <button className="primary" onClick={() => change('warm')}>
-                {ui.start} <ArrowRight size={19} />
-              </button>
-            </article>
-          ) : (
-            <form
-              key={mode}
-              className="auth"
-              aria-busy={busy}
-              onSubmit={async (e) => {
-                e.preventDefault()
-                const form = new FormData(e.currentTarget)
-                const credentials = {
-                  email: String(form.get('email')).trim(),
-                  password: String(form.get('password')),
-                }
-                wait(true)
-                alert('')
-                try {
-                  const { data, error } =
-                    mode === 'in'
-                      ? await auth.signInWithPassword(credentials)
-                      : await auth.signUp({
-                          ...credentials,
-                          options: { data: draft ? { warmup: draft } : {} },
-                        })
-                  if (error) throw error
-                  if (!data.session) alert('Check your email to confirm your account.')
-                  else set('home')
-                } catch (e) {
-                  alert((e as Error).message)
-                } finally {
-                  wait(false)
-                }
-              }}
+          <form
+            key={mode}
+            className="auth"
+            aria-busy={busy}
+            onSubmit={async (e) => {
+              e.preventDefault()
+              const form = new FormData(e.currentTarget)
+              const credentials = {
+                email: String(form.get('email')).trim(),
+                password: String(form.get('password')),
+              }
+              wait(true)
+              alert('')
+              try {
+                const { data, error } =
+                  mode === 'in'
+                    ? await auth.signInWithPassword(credentials)
+                    : await auth.signUp({
+                        ...credentials,
+                        options: { data: draft ? { warmup: draft } : {} },
+                      })
+                if (error) throw error
+                if (!data.session) alert('Check your email to confirm your account.')
+                else set('home')
+              } catch (e) {
+                alert((e as Error).message)
+              } finally {
+                wait(false)
+              }
+            }}
+          >
+            <button type="button" className="quiet" onClick={() => change('home')}>
+              <ChevronLeft size={15} /> {ui.back}
+            </button>
+            <h2>
+              {mode === 'in'
+                ? ui.welcome
+                : draft
+                  ? ui.saveTitle
+                  : ui.practiceWith + ' ' + coach.name}
+            </h2>
+            {google && (
+              <>
+                <button
+                  type="button"
+                  className="ghost bg-white"
+                  disabled={busy}
+                  onClick={async () => {
+                    wait(true)
+                    alert('')
+                    try {
+                      const { error } = await auth.signInWithOAuth({
+                        provider: 'google',
+                        options: { redirectTo: location.origin + '/' },
+                      })
+                      if (error) throw error
+                    } catch {
+                      alert('Could not open Google. Try email instead.')
+                      wait(false)
+                    }
+                  }}
+                >
+                  {ui.google}
+                </button>
+                <span className="text-center text-sm text-stone-500">{ui.orEmail}</span>
+              </>
+            )}
+            <label>
+              {ui.email}
+              <input
+                type="email"
+                name="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                required
+              />
+            </label>
+            <label>
+              {ui.password}
+              <input
+                type="password"
+                minLength={mode === 'up' ? 8 : 1}
+                name="password"
+                autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+                placeholder={mode === 'up' ? ui.minPassword : ui.yourPassword}
+                required
+              />
+            </label>
+            {error && <p role="alert">{message(error)}</p>}
+            <button className="primary" disabled={busy}>
+              {busy ? (
+                <LoaderCircle className="animate-spin" />
+              ) : mode === 'in' ? (
+                ui.signIn
+              ) : (
+                ui.create
+              )}{' '}
+              <ArrowRight size={18} />
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => change(mode === 'in' ? 'up' : 'in')}
             >
-              <button type="button" className="quiet" onClick={() => change('home')}>
-                <ChevronLeft size={15} /> {ui.back}
-              </button>
-              <h2>{mode === 'in' ? ui.welcome : draft ? ui.saveTitle : ui.talk}</h2>
-              {google && (
-                <>
-                  <button
-                    type="button"
-                    className="ghost bg-white"
-                    disabled={busy}
-                    onClick={async () => {
-                      wait(true)
-                      alert('')
-                      try {
-                        const { error } = await auth.signInWithOAuth({
-                          provider: 'google',
-                          options: { redirectTo: location.origin + '/' },
-                        })
-                        if (error) throw error
-                      } catch {
-                        alert('Could not open Google. Try email instead.')
-                        wait(false)
-                      }
-                    }}
-                  >
-                    {ui.google}
-                  </button>
-                  <span className="text-center text-sm text-stone-500">{ui.orEmail}</span>
-                </>
-              )}
-              <label>
-                {ui.email}
-                <input
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  required
-                />
-              </label>
-              <label>
-                {ui.password}
-                <input
-                  type="password"
-                  minLength={mode === 'up' ? 8 : 1}
-                  name="password"
-                  autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-                  placeholder={mode === 'up' ? ui.minPassword : ui.yourPassword}
-                  required
-                />
-              </label>
-              {error && <p role="alert">{message(error)}</p>}
-              <button className="primary" disabled={busy}>
-                {busy ? (
-                  <LoaderCircle className="animate-spin" />
-                ) : mode === 'in' ? (
-                  ui.signIn
-                ) : (
-                  ui.create
-                )}{' '}
-                <ArrowRight size={18} />
-              </button>
-              <button
-                type="button"
-                className="quiet"
-                onClick={() => change(mode === 'in' ? 'up' : 'in')}
-              >
-                {mode === 'in' ? ui.newHere : ui.registered}
-              </button>
-            </form>
-          )}
+              {mode === 'in' ? ui.newHere : ui.registered}
+            </button>
+          </form>
           <aside>
             <Orb />
           </aside>

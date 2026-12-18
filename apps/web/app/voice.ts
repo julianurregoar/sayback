@@ -9,8 +9,8 @@ type Handlers = {
   onError: (message: string) => void
 }
 
-const connect = `mutation OpenVoice($topic: String!, $sdp: String!) {
-  result: connect(topic: $topic, sdp: $sdp)
+const connect = `mutation OpenVoice($topic: String!, $sdp: String!, $coach:String) {
+  result: connect(topic: $topic, sdp: $sdp,coach:$coach)
 }`
 
 // Realtime may finish a coach reply before the preceding microphone
@@ -36,7 +36,12 @@ function transcript(emit: Handlers['onTurn']) {
   return { reserve, fill }
 }
 
-export async function startVoice(topic: string, handlers: Handlers, signal: AbortSignal) {
+export async function startVoice(
+  topic: string,
+  handlers: Handlers,
+  signal: AbortSignal,
+  coach?: string,
+) {
   signal.throwIfAborted()
   if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
     throw Error('Live audio is unavailable in this browser. Try text practice.')
@@ -198,7 +203,7 @@ export async function startVoice(topic: string, handlers: Handlers, signal: Abor
     const offer = await pc.createOffer()
     await pc.setLocalDescription(offer)
     if (stopped) return
-    const sdp = await request<string>(connect, { topic, sdp: offer.sdp })
+    const sdp = await request<string>(connect, { topic, sdp: offer.sdp, coach })
     if (!stopped) await pc.setRemoteDescription({ type: 'answer', sdp })
   }
 
