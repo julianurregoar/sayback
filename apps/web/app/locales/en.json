@@ -230,5 +230,10 @@
   "interviewLesson": "Mateo uses the past tense to describe his work experience.",
   "neighbourLesson": "Elena asks a follow-up question to keep the conversation going.",
   "tryCoffee": "Order a coffee",
-  "tryInterview": "Try an interview"
+  "tryInterview": "Try an interview",
+  "coachProfile": "Coach preview",
+  "pausePreview": "Pause",
+  "resumeCoach": "Sign in to continue with your saved coach and review your progress.",
+  "createCoach": "Create an account to start your first conversation with {name}.",
+  "keepCoach": "Save your two replies and keep practicing with {name}."
 }
