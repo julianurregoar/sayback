@@ -1,3 +1,4 @@
+import { usePlaces } from '../components/ui/use-places'
 import { QuickCard } from '../components/ui/quick-card'
 import { CoachNote } from '../components/ui/coach-photo'
 import { useLanguage } from './language'
@@ -12,7 +13,7 @@ import {
   Languages,
   Volume2,
 } from 'lucide-react'
-import { auth } from './client'
+import { auth, request } from './client'
 import styles from './warmup.module.css'
 
 export const paths = [
@@ -314,33 +315,33 @@ export function FirstSteps({
   const [failed, fail] = useState(false)
   const [attempt, retry] = useState(0)
   const progress = valid(stored) ? stored : pending
+  const { refreshActivity } = usePlaces()
   useEffect(() => {
     if (!pending) return
-    if (valid(stored)) {
-      keepWarmup()
-      return
-    }
     let active = true
-    const timer = setTimeout(() => {
-      auth
-        .updateUser({ data: { warmup: pending } })
-        .then(({ error }) => {
-          if (!active) return
-          if (error) fail(true)
-          else {
-            keepWarmup()
-            setPending(undefined)
-          }
+    const timer = setTimeout(async () => {
+      try {
+        if (!valid(stored)) {
+          const { error } = await auth.updateUser({ data: { warmup: pending } })
+          if (error) throw error
+        }
+        if (!active) return
+        await request<boolean>('mutation($input:Warmup!){result:finishWarmup(input:$input)}', {
+          input: pending,
         })
-        .catch(() => {
-          if (active) fail(true)
-        })
+        if (!active) return
+        refreshActivity()
+        keepWarmup()
+        setPending(undefined)
+      } catch {
+        if (active) fail(true)
+      }
     }, 0)
     return () => {
       active = false
       clearTimeout(timer)
     }
-  }, [pending, stored, attempt])
+  }, [pending, stored, attempt, refreshActivity])
   if (!progress)
     return (
       <QuickCard
@@ -377,7 +378,7 @@ export function FirstSteps({
                 </p>
               ))}
             </details>
-            {failed && !valid(stored) && (
+            {failed && (
               <button
                 className="quiet"
                 onClick={() => {

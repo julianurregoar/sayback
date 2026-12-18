@@ -1,4 +1,4 @@
-import { CityCollection, Streak } from './city-collection'
+import { CityCollection } from './city-collection'
 import { BookOpen } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -36,7 +36,7 @@ type Start = (topic: string) => void
 export function City({ start }: { start: Start }) {
   const { ui, locale, translate } = useLanguage()
   const designs = useStampDesigns()
-  const { places, streak, collectedToday, retry, update } = usePlaces()
+  const { places, collectedToday, retry, update } = usePlaces()
   const [selected, pick] = useState(() => new URLSearchParams(location.search).get('stamp') ?? '')
   function select(code: string) {
     warn('')
@@ -150,13 +150,6 @@ export function City({ start }: { start: Start }) {
             .replace('{count}', String(count))
             .replace('{total}', String(places.length))}
         </button>
-      </div>
-      <div
-        className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600"
-        aria-live="polite"
-      >
-        <Streak days={streak} />
-        {collectedToday ? ui.streakSaved : streak ? ui.streakDue : ui.streakStart}
       </div>
       <div className={styles.intro}>
         <div>

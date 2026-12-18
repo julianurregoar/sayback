@@ -1,4 +1,3 @@
-import { Streak } from './city-collection'
 import { usePlaces } from './use-places'
 import Link from 'next/link'
 import { ArrowUpRight, MapPinned } from 'lucide-react'
@@ -9,7 +8,7 @@ import styles from './explore-banner.module.css'
 
 export function ExploreBanner() {
   const { ui } = useLanguage()
-  const { places, streak } = usePlaces()
+  const { places } = usePlaces()
   const count = places?.filter((p) => p.visited).length ?? 0
   const designs = useStampDesigns()
   return (
@@ -25,12 +24,11 @@ export function ExploreBanner() {
           {ui.cityTitle}
         </div>
         <p id="city-summary" className="flex flex-wrap items-center gap-x-3">
-          {(count || streak) && places
+          {count && places
             ? ui.cityProgress
                 .replace('{count}', String(count))
                 .replace('{total}', String(places.length))
             : ui.cityTeaser}
-          {(count > 0 || streak > 0) && <Streak days={streak} />}
         </p>
       </div>
       <div className={styles.art} aria-hidden>

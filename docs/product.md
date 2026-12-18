@@ -90,13 +90,17 @@ Completed sessions save the transcript and review to the learner’s account. Le
 
 The recall exercise runs locally. The app does not track long-term recall, verify what happened outside the app or assess pronunciation. The learner stories on the landing page are fictional examples.
 
+## Daily streak
+
+The flame in the signed-in navbar tracks consecutive days across the product. Tap it to check today’s status. Saving the initial warm-up, finishing a reviewed voice or text conversation, or checking in at any Toronto stop counts once per Toronto calendar day. Multiple activities share the same day. Missing an entire day resets the streak. Opening the app or reading a past review gives no credit. A learner can keep practicing at home without location access.
+
 ## Explore Toronto
 
 Can practice help someone try English outside the app? Give the learner a familiar stamp, a nearby place and one phrase they can try. A learner might rehearse ordering a coffee, go to Harbourfront Centre and check in, then tell their coach what happened. They can also talk about what made them hesitate. No purchase, entry ticket or conversation with a stranger is required.
 
 The practice room opens with **Explore Toronto**. Its dedicated map at `/explore` lets learners pick a place to rehearse or tap **Collect nearby** without picking a pin. The browser finds the nearest stop from one reading. Once today’s check-in is complete it prioritizes unvisited stops. If the learner is too far away, the map selects that stop and shows the remaining distance. The server verifies every award.
 
-**My Toronto stamps** shows the collected count and all ten locations. Each stamp links back to its map pin. Check in at any stop, including one already collected, on consecutive Toronto calendar days to grow the streak. Extra stamps on the same day do not increase it. A full day without a check-in resets the streak without affecting the collection. Finishing a practice at home never requires location permission.
+**My Toronto stamps** shows the collected count and all ten locations. Each stamp links back to its map pin. A repeat visit can keep the daily streak going. Practice at home leaves all stops available for the first check-in of the day.
 
 The ten practice stamps stay available from anywhere. Each has a second, independent city mark earned by checking in near its pin. The passport shows a green map icon for that visit. Removing the mark leaves conversation reviews alone. Deleting a review leaves the city mark alone.
 
@@ -113,7 +117,7 @@ The ten practice stamps stay available from anywhere. Each has a second, indepen
 | Second take       | Royal Ontario Museum      |
 | Keep it going     | Grange Park               |
 
-The [city service](../apps/api/src/services/city.ts) accepts a recent browser reading within 100 metres with reported accuracy of 50 metres or better. Readings are approximate and can be simulated. The app requests location only on a deliberate check-in. Google Maps displays fixed public pins. The location reading goes to SayBack for validation and is excluded from the database and coach prompts. The stored account and stamp code still imply a visit to a specific place. Learners can delete visits individually. The streak is a separate record containing the latest Toronto check-in date and the number of consecutive days. Removing a stamp leaves that record intact. A check-in measures reported proximity. Any conversation outside the app is self-reported.
+The [city service](../apps/api/src/services/city.ts) accepts a recent browser reading within 100 metres with reported accuracy of 50 metres or better. Readings are approximate and can be simulated. The app requests location only on a deliberate check-in. Google Maps displays fixed public pins. The location reading goes to SayBack for validation and is excluded from the database and coach prompts. The stored account and stamp code still imply a visit to a specific place. Learners can delete visits individually. The streak is a separate record containing the last active Toronto date, the number of consecutive days, whether that day included a visit and whether the warm-up has already counted. Removing a stamp leaves that record intact. A check-in measures reported proximity. Any conversation outside the app is self-reported.
 
 ## What to test next
 

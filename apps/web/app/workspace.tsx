@@ -1,3 +1,4 @@
+import { ActivityContext, useActivity } from '../components/ui/use-places'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { Navbar } from '../components/ui/navbar'
@@ -100,6 +101,7 @@ export function Workspace({
   stored: unknown
 }) {
   const router = useRouter()
+  const activity = useActivity()
   const [topic, start] = useState(''),
     [entry, open] = useState<Entry>(),
     [archive, show] = useState(false)
@@ -110,7 +112,7 @@ export function Workspace({
     show(false)
   }
   return (
-    <>
+    <ActivityContext.Provider value={activity}>
       <Navbar
         guest={false}
         practicing={!!topic}
@@ -130,6 +132,7 @@ export function Workspace({
             topic={topic}
             close={home}
             done={(value) => {
+              activity.refreshActivity()
               start('')
               open(value)
             }}
@@ -152,6 +155,6 @@ export function Workspace({
           <Library history={() => show(true)} coach={coach} stored={stored} start={start} />
         )}
       </main>
-    </>
+    </ActivityContext.Provider>
   )
 }

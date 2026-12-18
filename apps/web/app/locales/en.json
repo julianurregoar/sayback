@@ -276,7 +276,7 @@
   "cityCollected": "Collected in Toronto",
   "cityDelete": "Remove visit",
   "cityConfirm": "Remove this city mark? Your practice stamps will stay.",
-  "cityPrivacy": "One location reading. We save the stamp, streak and last check-in day.",
+  "cityPrivacy": "One location reading. We save your stamp and update your daily activity.",
   "cityNoGPS": "Location is unavailable. Try a phone with location enabled.",
   "cityPermission": "Location is off. Allow location for this site in your browser settings, then try again.",
   "cityWeak": "We need a more accurate location. Try again outdoors with precise location enabled.",
@@ -309,10 +309,10 @@
   "cityFarNew": "Your nearest unvisited stop is {distance} away. Get within {radius} m to collect.",
   "collection": "My Toronto stamps",
   "streak": "{n}-day streak",
-  "streakStart": "Check in to start your streak.",
-  "streakDue": "Check in before midnight to keep it.",
+  "streakStart": "Start your streak today.",
+  "streakDue": "Practice before midnight to keep your streak.",
   "streakSaved": "Done for today. See you tomorrow!",
-  "streakRule": "Visit any stop each day, even one you’ve collected. Miss a full day in Toronto and your streak resets. Your stamps stay.",
+  "streakRule": "Finish a conversation, save your warm-up, or check in at a Toronto stop. Each day counts once. Miss a full day in Toronto time and your streak resets. You keep your stamps.",
   "allStops": "All stamps collected. Return to any stop tomorrow.",
   "streakOne": "1-day streak",
   "cityAlbum": "Practice stamps",
@@ -333,5 +333,7 @@
   "firstQuestion": "Your first question",
   "aiSoon": "Coming soon",
   "aiTitle": "SayBack meets you where you are",
-  "aiIntro": "We’re working on ways to connect SayBack to your favorite AI assistant so you can practice English in the chats you already use."
+  "aiIntro": "We’re working on ways to connect SayBack to your favorite AI assistant so you can practice English in the chats you already use.",
+  "collectionHint": "Pick a stamp to find its stop on the map.",
+  "cityRetryStreak": "Streak unavailable"
 }

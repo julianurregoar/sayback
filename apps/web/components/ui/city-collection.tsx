@@ -1,17 +1,7 @@
-import { Check, Flame } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useLanguage } from '../../app/language'
 import type { Place } from './city-map'
 import { Stamp, type Design } from './stamp'
-
-export function Streak({ days }: { days: number }) {
-  const { ui } = useLanguage()
-  return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-orange-900">
-      <Flame size={17} fill={days ? '#ffb06d' : 'none'} aria-hidden />
-      {days === 1 ? ui.streakOne : ui.streak.replace('{n}', String(days))}
-    </span>
-  )
-}
 
 export function CityCollection({
   places,
@@ -36,7 +26,7 @@ export function CityCollection({
           {count} / {places.length}
         </strong>
       </div>
-      <p className="mt-3 mb-5 max-w-2xl text-sm text-stone-600">{ui.streakRule}</p>
+      <p className="mt-3 mb-5 max-w-2xl text-sm text-stone-600">{ui.collectionHint}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {places.map((place) => {
           const design = designs.find((d) => d.code === place.code)

@@ -1,5 +1,6 @@
+import { usePlaces } from './use-places'
 import Link from 'next/link'
-import { ArrowRight, History, LogOut } from 'lucide-react'
+import { ArrowRight, History, LogOut, Flame, House, Check } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useLanguage } from '../../app/language'
 import { HowItWorks } from './landing'
@@ -17,6 +18,46 @@ type Props = { onHome: () => void } & (
       onSignOut: () => void
     }
 )
+
+function DailyStreak() {
+  const { ui } = useLanguage()
+  const { places, streak, activeToday, retry } = usePlaces()
+  const ready = !!places?.length
+  const label = ready
+    ? streak === 1
+      ? ui.streakOne
+      : ui.streak.replace('{n}', String(streak))
+    : places
+      ? ui.cityRetryStreak
+      : ui.loading
+  return (
+    <>
+      <button className="daily" popoverTarget="streak-info" aria-label={label} title={label}>
+        <Flame size={19} strokeWidth={1.9} fill={activeToday ? '#f48335' : '#ffcf91'} aria-hidden />
+        <span className="daily-label">{label}</span>
+        <span className="daily-number" aria-hidden>
+          {ready ? streak : '–'}
+        </span>
+        {activeToday && <Check className="daily-check" size={15} aria-hidden />}
+      </button>
+      <div id="streak-info" popover="auto">
+        <strong>{label}</strong>
+        {ready ? (
+          <>
+            <p className="my-2 font-medium">
+              {activeToday ? ui.streakSaved : streak ? ui.streakDue : ui.streakStart}
+            </p>
+            <p>{ui.streakRule}</p>
+          </>
+        ) : places ? (
+          <button className="quiet" onClick={retry}>
+            {ui.retry}
+          </button>
+        ) : null}
+      </div>
+    </>
+  )
+}
 
 export function Navbar(props: Props) {
   const { ui } = useLanguage()
@@ -49,6 +90,7 @@ export function Navbar(props: Props) {
           <Logo strokeWidth={props.guest ? 2.6 : 2} />
         </button>
         {landing && <HowItWorks />}
+        {!props.guest && <DailyStreak />}
         <LanguageSwitch />
         {props.guest ? (
           <button className="ghost" onClick={props.onAuth}>
@@ -59,7 +101,8 @@ export function Navbar(props: Props) {
             <div className="flex items-center">
               {props.exploring ? (
                 <Link className="text-sm px-2" href="/">
-                  {ui.practice}
+                  <House size={17} className="min-[541px]:hidden" aria-hidden />
+                  <span className="history-label">{ui.practice}</span>
                 </Link>
               ) : (
                 <button className="quiet" onClick={props.onToggleHistory}>

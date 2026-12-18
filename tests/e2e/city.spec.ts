@@ -24,7 +24,9 @@ test('city stamps require a nearby check-in and remain separate from practice pr
   const select = city.getByRole('combobox', { name: 'Choose a place' })
   const library = page.getByRole('region', { name: 'My Toronto stamps' })
   await expect(library.getByRole('button')).toHaveCount(10)
-  await expect(city).toContainText('0-day streak')
+  await expect(
+    page.getByRole('navigation').getByRole('button', { name: '0-day streak' }),
+  ).toBeVisible()
   await expect(select.locator('option')).toHaveCount(10)
   await expect(city).toContainText('0 of 10 places')
   if (process.env.SAYBACK_E2E_TARGET === 'production' || process.env.SAYBACK_LIVE_MAP === '1') {
@@ -48,7 +50,9 @@ test('city stamps require a nearby check-in and remain separate from practice pr
   await expect(city).toContainText('Collected in Toronto')
   await expect(city).toContainText('1 of 10 places')
   await expect(select).toHaveValue('coffee')
-  await expect(city).toContainText('1-day streak')
+  await expect(
+    page.getByRole('navigation').getByRole('button', { name: '1-day streak' }),
+  ).toBeVisible()
   await expect(library).toContainText('1 / 10')
   await click('My Toronto stamps')
   await library.getByRole('button', { name: /First interview/ }).click()
@@ -59,7 +63,9 @@ test('city stamps require a nearby check-in and remain separate from practice pr
   await expect(city).toContainText('1 of 10 places')
   await page.goBack()
   await expect(explore).toContainText('1 of 10 places')
-  await expect(explore).toContainText('1-day streak')
+  await expect(
+    page.getByRole('navigation').getByRole('button', { name: '1-day streak' }),
+  ).toBeVisible()
   await click(/Practice passport/)
   await click(/^Coffee run/)
   await expect(page.getByRole('dialog')).toContainText('Collected in Toronto · Harbourfront Centre')
@@ -75,10 +81,14 @@ test('city stamps require a nearby check-in and remain separate from practice pr
   page.once('dialog', (notice) => notice.accept())
   await click('Remove visit')
   await expect(city).toContainText('0 of 10 places')
-  await expect(city).toContainText('1-day streak')
+  await expect(
+    page.getByRole('navigation').getByRole('button', { name: '1-day streak' }),
+  ).toBeVisible()
   await click('Collect nearby')
   await expect(library).toContainText('1 / 10')
-  await expect(city).toContainText('1-day streak')
+  await expect(
+    page.getByRole('navigation').getByRole('button', { name: '1-day streak' }),
+  ).toBeVisible()
   await select.selectOption('job')
   await click('Rehearse first')
   await expect(page.getByRole('button', { name: 'Start speaking' })).toBeVisible()

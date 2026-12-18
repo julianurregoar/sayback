@@ -25,8 +25,7 @@ export function Passport({
   compact?: boolean
 }) {
   const { ui, locale } = useLanguage()
-  const [visible, setVisible] = useState(false)
-  const { places } = usePlaces(visible)
+  const { places } = usePlaces()
   const visited = new Set(places?.filter((p) => p.visited).map((p) => p.code))
 
   const dialog = useRef<HTMLDialogElement>(null)
@@ -119,7 +118,6 @@ export function Passport({
       ? data.stamps.slice(-3).flatMap((s) => designs.filter((d) => d.code === s.code))
       : designs.slice(0, 3)
   function showPassport() {
-    setVisible(true)
     dialog.current?.showModal()
   }
   return (
@@ -158,12 +156,7 @@ export function Passport({
           </span>
         </button>
       )}
-      <dialog
-        ref={dialog}
-        className={styles.book}
-        aria-label={ui.passport}
-        onClose={() => setVisible(false)}
-      >
+      <dialog ref={dialog} className={styles.book} aria-label={ui.passport}>
         <div className="row">
           <span className="label">
             <StampIcon size={16} />

@@ -276,7 +276,7 @@
   "cityCollected": "Conseguido en Toronto",
   "cityDelete": "Borrar visita",
   "cityConfirm": "¿Borrar esta visita? Conservarás tus sellos de práctica.",
-  "cityPrivacy": "Una lectura de ubicación. Guardamos el sello, la racha y el último día de visita.",
+  "cityPrivacy": "Una lectura de ubicación. Guardamos tu sello y actualizamos tu actividad diaria.",
   "cityNoGPS": "Ubicación no disponible. Prueba con un teléfono con ubicación activada.",
   "cityPermission": "Activa la ubicación para este sitio en tu navegador y vuelve a intentarlo.",
   "cityWeak": "Necesitamos una ubicación más precisa. Inténtalo al aire libre con la ubicación precisa activada.",
@@ -309,10 +309,10 @@
   "cityFarNew": "El lugar pendiente más cercano está a {distance}. Acércate a {radius} m para recoger el sello.",
   "collection": "Mis sellos de Toronto",
   "streak": "Racha de {n} días",
-  "streakStart": "Registra una visita para empezar.",
-  "streakDue": "Registra una visita antes de medianoche para mantenerla.",
+  "streakStart": "Empieza tu racha hoy.",
+  "streakDue": "Practica antes de medianoche para mantener tu racha.",
   "streakSaved": "¡Listo por hoy! Nos vemos mañana.",
-  "streakRule": "Visita un lugar cada día, aunque ya tengas su sello. Si pasa un día entero sin visitas en Toronto, tu racha vuelve a cero. Conservas tus sellos.",
+  "streakRule": "Termina una conversación, guarda tu práctica inicial o registra una visita en Toronto. Cada día cuenta una vez. Si dejas pasar un día entero según la hora de Toronto, tu racha vuelve a cero. Conservas tus sellos.",
   "allStops": "Ya tienes todos los sellos. Vuelve mañana a cualquier lugar.",
   "streakOne": "Racha de 1 día",
   "cityAlbum": "Sellos de práctica",
@@ -333,5 +333,7 @@
   "firstQuestion": "Tu primera pregunta",
   "aiSoon": "Próximamente",
   "aiTitle": "SayBack te acompaña donde estés",
-  "aiIntro": "Estamos preparando nuevas formas de conectar SayBack con tu asistente de IA favorito para que practiques inglés en los chats que ya usas."
+  "aiIntro": "Estamos preparando nuevas formas de conectar SayBack con tu asistente de IA favorito para que practiques inglés en los chats que ya usas.",
+  "collectionHint": "Elige un sello para ver su ubicación en el mapa.",
+  "cityRetryStreak": "Racha no disponible"
 }
