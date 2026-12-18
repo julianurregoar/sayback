@@ -1,3 +1,4 @@
+import { useLanguage } from './language'
 import { useState, useEffect } from 'react'
 import {
   ArrowRight,
@@ -124,6 +125,8 @@ export function Warmup({
   skip: () => void
   back: () => void
 }) {
+  const { ui, translate } = useLanguage()
+
   const [goal, pick] = useState(-1)
   const [answers, answer] = useState<number[]>([])
   const [hints, hint] = useState<boolean[]>([])
@@ -164,10 +167,10 @@ export function Warmup({
     <section className={styles.warm}>
       <div className="row">
         <button className="quiet" onClick={previous}>
-          <ChevronLeft size={16} /> Back
+          <ChevronLeft size={16} /> {ui.back}
         </button>
         <span className="label">
-          {!path ? 'Quick warm-up' : step ? 'Reply ' + (index + 1) + ' of 2' : 'Warm-up complete'}
+          {!path ? ui.warm : step ? ui.step.replace('{n}', String(index + 1)) : ui.complete}
         </span>
       </div>
       <div className={styles.meter}>
@@ -176,41 +179,41 @@ export function Warmup({
       {!path ? (
         <>
           <h2>
-            Where do you need <em>English?</em>
+            {ui.where} <em>{ui.english}</em>
           </h2>
-          <p>Pick a situation and try two quick replies. No account needed yet.</p>
+          <p>{ui.pick}</p>
           {paths.map(({ icon: Icon, goal, es }, i) => (
             <button key={goal} className={styles.option} onClick={() => pick(i)}>
               <Icon size={24} />
               <span>
-                {goal}
+                {translate(goal)}
                 <small lang="es">{es}</small>
               </span>
               <ArrowRight size={18} />
             </button>
           ))}
           <button className="quiet mt-4" onClick={skip}>
-            Skip warm-up
+            {ui.skip}
           </button>
         </>
       ) : step ? (
         <div key={index}>
           <div className="label">
             <i />
-            {path.goal}
+            {translate(path.goal)}
           </div>
-          <h2>{step.question}</h2>
+          <h2 lang="en">{step.question}</h2>
           <div className="flex gap-2">
             <button className="quiet" onClick={listen}>
-              <Volume2 size={16} /> Listen
+              <Volume2 size={16} /> {ui.listen}
             </button>
             <button className="quiet" onClick={() => hint([...hints.slice(0, index), true])}>
               <Languages size={16} /> En español
             </button>
           </div>
-          {audioError && <small>Audio unavailable. Read the question above.</small>}
+          {audioError && <small>{ui.noAudio}</small>}
           {hints[index] && <p lang="es">{step.spanish}</p>}
-          <p>Which reply sounds more natural?</p>
+          <p>{ui.which}</p>
           {step.answers.map((text, i) => (
             <button
               key={text}
@@ -221,15 +224,13 @@ export function Warmup({
               }
               onClick={() => select(i)}
             >
-              <span>{text}</span>
+              <span lang="en">{text}</span>
               {solved && i === step.correct && <CheckCircle2 size={22} />}
             </button>
           ))}
           {solved && (
             <div role="status" className={styles.note}>
-              <strong>
-                {choice === step.correct ? 'That’s right.' : 'Try the highlighted reply.'}
-              </strong>{' '}
+              <strong>{choice === step.correct ? ui.right : ui.highlight}</strong>{' '}
               <span lang="es">{step.why}</span>
             </div>
           )}
@@ -243,30 +244,32 @@ export function Warmup({
                 hint([!!hints[0], !!hints[1]])
               }}
             >
-              {index ? 'See my progress' : 'Next question'} <ArrowRight size={17} />
+              {index ? ui.seeProgress : ui.next} <ArrowRight size={17} />
             </button>
           )}
         </div>
       ) : (
         <>
           <h2>
-            Two replies <em>practiced.</em>
+            {ui.two} <em>{ui.practiced}</em>
           </h2>
           <p>
-            {score(progress)} of 2 correct · {progress.hints}{' '}
-            {progress.hints === 1 ? 'translation' : 'translations'} used
+            {ui.score.replace('{n}', String(score(progress)))} ·{' '}
+            {progress.hints === 1
+              ? ui.oneHint
+              : ui.manyHints.replace('{n}', String(progress.hints))}
           </p>
           <div className={styles.note}>
-            <strong>{path.goal}</strong>
+            <strong>{translate(path.goal)}</strong>
             {path.steps.map((s) => (
-              <p key={s.question}>{s.answers[s.correct]}</p>
+              <p lang="en" key={s.question}>
+                {s.answers[s.correct]}
+              </p>
             ))}
           </div>
-          <p>
-            Save these phrases to your account and try the same situation in a live conversation.
-          </p>
+          <p>{ui.saveNote}</p>
           <button className="primary" onClick={() => complete(progress)}>
-            Save my progress <ArrowRight size={18} />
+            {ui.save} <ArrowRight size={18} />
           </button>
         </>
       )}
@@ -276,6 +279,8 @@ export function Warmup({
 
 // Only fixed choices and hint counts are stored. Never use profile metadata for authorization.
 export function FirstSteps({ stored, start }: { stored: unknown; start: (topic: string) => void }) {
+  const { ui, translate } = useLanguage()
+
   const [pending, setPending] = useState(readWarmup)
   const [failed, fail] = useState(false)
   const [attempt, retry] = useState(0)
@@ -313,13 +318,17 @@ export function FirstSteps({ stored, start }: { stored: unknown; start: (topic: 
     <aside className="recommend">
       <div>
         <div className="label">
-          <CheckCircle2 size={17} /> Warm-up complete · {path.goal}
+          <CheckCircle2 size={17} /> {ui.complete} · {translate(path.goal)}
         </div>
-        <p>2 replies practiced · {score(progress)} of 2 correct</p>
+        <p>
+          {ui.twoDone} · {ui.score.replace('{n}', String(score(progress)))}
+        </p>
         <details>
-          <summary className="cursor-pointer text-sm mt-2">Review phrases</summary>
+          <summary className="cursor-pointer text-sm mt-2">{ui.reviewPhrases}</summary>
           {path.steps.map((s) => (
-            <p key={s.question}>{s.answers[s.correct]}</p>
+            <p lang="en" key={s.question}>
+              {s.answers[s.correct]}
+            </p>
           ))}
         </details>
         {failed && !valid(stored) && (
@@ -330,12 +339,12 @@ export function FirstSteps({ stored, start }: { stored: unknown; start: (topic: 
               retry(attempt + 1)
             }}
           >
-            Couldn’t save. Retry
+            {ui.saveFailed}
           </button>
         )}
       </div>
       <button className="ghost" onClick={() => start(path.scene)}>
-        Practice out loud <ArrowRight size={16} />
+        {ui.outLoud} <ArrowRight size={16} />
       </button>
     </aside>
   )

@@ -1,3 +1,4 @@
+import { useLanguage, LanguageSwitch } from './language'
 import { useState, useEffect } from 'react'
 import { History, LogOut, Trash2, ChevronRight, AudioLines } from 'lucide-react'
 import { Library } from './library'
@@ -6,6 +7,8 @@ import { Practice, fields } from './practice'
 import { Report } from './report'
 
 function Archive({ open, start }: { open: (entry: Entry) => void; start: () => void }) {
+  const { ui, locale, topicLabel, message } = useLanguage()
+
   const [list, set] = useState<Entry[]>(),
     [error, warn] = useState('')
   useEffect(() => {
@@ -14,7 +17,7 @@ function Archive({ open, start }: { open: (entry: Entry) => void; start: () => v
       .catch((e) => warn(e.message))
   }, [])
   async function remove(id: string) {
-    if (!confirm('Permanently delete this conversation and its feedback?')) return
+    if (!confirm(ui.deleteConfirm)) return
     try {
       if (await request<boolean>('mutation($id:ID!){result:remove(id:$id)}', { id }))
         set((prev) => prev?.filter((entry) => entry.id !== id))
@@ -24,17 +27,17 @@ function Archive({ open, start }: { open: (entry: Entry) => void; start: () => v
   }
   return (
     <section className="content">
-      <h2>Your conversations</h2>
-      <p className="subtle my-5">Revisit your last 30 reviews and practice a phrase again.</p>
+      <h2>{ui.archive}</h2>
+      <p className="subtle my-5">{ui.last30}</p>
       {error ? (
-        <p role="alert">{error}</p>
+        <p role="alert">{message(error)}</p>
       ) : !list ? (
-        <p>Loading…</p>
+        <p>{ui.loading}</p>
       ) : !list.length ? (
         <div className="py-10">
-          <h3>Your first review will appear here.</h3>
+          <h3>{ui.empty}</h3>
           <button className="primary" onClick={start}>
-            Choose a situation
+            {ui.choose}
           </button>
         </div>
       ) : null}
@@ -42,20 +45,23 @@ function Archive({ open, start }: { open: (entry: Entry) => void; start: () => v
         <div key={entry.id} className="row border-b border-stone-300 py-4">
           <button className="flex-1 min-w-0 text-left" onClick={() => open(entry)}>
             <span className="flex-1 min-w-0">
-              <span className="block truncate text-lg">{entry.topic.split(' · ')[0]}</span>
+              <span className="block truncate text-lg">
+                {topicLabel(entry.topic).split(' · ')[0]}
+              </span>
               <span className="subtle">
-                {new Date(entry.created).toLocaleDateString(undefined, {
+                {new Date(entry.created).toLocaleDateString(locale, {
                   month: 'short',
                   day: 'numeric',
                 })}{' '}
-                · {entry.turns.filter((t) => t.role === 'me').length} replies
+                · {entry.turns.filter((t) => t.role === 'me').length}{' '}
+                {entry.turns.filter((t) => t.role === 'me').length === 1 ? ui.reply : ui.replies}
               </span>
             </span>
             <ChevronRight size={19} />
           </button>
           <button
             className="quiet"
-            aria-label={'Delete ' + entry.topic}
+            aria-label={ui.deleteLabel + ' ' + topicLabel(entry.topic)}
             onClick={() => remove(entry.id)}
           >
             <Trash2 size={16} />
@@ -66,6 +72,8 @@ function Archive({ open, start }: { open: (entry: Entry) => void; start: () => v
   )
 }
 export function Workspace({ stored }: { stored: unknown }) {
+  const { ui } = useLanguage()
+
   const [topic, start] = useState(''),
     [entry, open] = useState<Entry>(),
     [archive, show] = useState(false)
@@ -81,6 +89,7 @@ export function Workspace({ stored }: { stored: unknown }) {
           <AudioLines size={29} />
           SayBack
         </button>
+        <LanguageSwitch />
         {!topic && (
           <nav className="flex items-center">
             <button
@@ -91,12 +100,12 @@ export function Workspace({ stored }: { stored: unknown }) {
               }}
             >
               <History size={17} />
-              {archive ? 'Practice' : 'History'}
+              <span className="history-label">{archive ? ui.notesPrefix : ui.history}</span>
             </button>
             <button
               className="quiet"
-              aria-label="Sign out"
-              title="Sign out"
+              aria-label={ui.signOut}
+              title={ui.signOut}
               onClick={() => auth.signOut()}
             >
               <LogOut size={17} />

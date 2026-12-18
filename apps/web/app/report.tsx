@@ -1,4 +1,5 @@
 'use client'
+import { useLanguage } from './language'
 
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, ChevronDown, RotateCcw, Volume2 } from 'lucide-react'
@@ -22,6 +23,8 @@ function words(text: string) {
 }
 
 function Correction({ fix }: { fix: Review['corrections'][number] }) {
+  const { ui } = useLanguage()
+
   const [practice, setPractice] = useState(false)
   const [draft, setDraft] = useState('')
   const [checked, setChecked] = useState(false)
@@ -47,15 +50,15 @@ function Correction({ fix }: { fix: Review['corrections'][number] }) {
 
   return (
     <article className={styles.card}>
-      <span className="label">You said</span>
+      <span className="label">{ui.said}</span>
       <p className={styles.original}>{fix.said}</p>
       <div className="row">
-        <span className="label">{practice ? 'Write the example from memory' : 'Try saying'}</span>
+        <span className="label">{practice ? ui.memory : ui.trySaying}</span>
         <button className="quiet" onClick={play}>
-          <Volume2 size={16} /> Listen
+          <Volume2 size={16} /> {ui.listen}
         </button>
       </div>
-      {audioError && <p role="alert">Audio unavailable. You can still read the example.</p>}
+      {audioError && <p role="alert">{ui.audioRead}</p>}
       {(!practice || reveal || correct) && <p className={styles.improved}>{fix.better}</p>}
       {!practice && (
         <p className={styles.why} lang="es">
@@ -72,8 +75,8 @@ function Correction({ fix }: { fix: Review['corrections'][number] }) {
           <textarea
             rows={2}
             autoFocus
-            aria-label="Repeat the English example"
-            placeholder="Type the sentence…"
+            aria-label={ui.repeat}
+            placeholder={ui.typeSentence}
             autoComplete="off"
             value={draft}
             onChange={(e) => {
@@ -84,15 +87,17 @@ function Correction({ fix }: { fix: Review['corrections'][number] }) {
           <div aria-live="polite" className={styles.feedback}>
             {correct ? (
               <>
-                <Check size={16} /> You remembered it.
+                <Check size={16} /> {ui.remember}
               </>
             ) : (
               checked &&
               (mismatch < 0 ? (
-                'The example ends a little earlier.'
+                ui.earlier
               ) : (
                 <>
-                  Listen again. Check word {mismatch + 1}, starting with “{expected[mismatch][0]}”.
+                  {ui.mismatch
+                    .replace('{n}', String(mismatch + 1))
+                    .replace('{letter}', expected[mismatch][0])}
                 </>
               ))
             )}
@@ -100,16 +105,16 @@ function Correction({ fix }: { fix: Review['corrections'][number] }) {
           <div className={styles.actions}>
             {!correct && (
               <button disabled={!draft.trim()} className="ghost">
-                Check sentence
+                {ui.check}
               </button>
             )}
             {!correct && (
               <button type="button" className="quiet" onClick={() => setReveal(!reveal)}>
-                {reveal ? 'Hide' : 'Show'} example
+                {reveal ? ui.hide : ui.show}
               </button>
             )}
             <button type="button" className="quiet" onClick={() => setPractice(false)}>
-              {correct ? 'Done' : 'Back to notes'}
+              {correct ? ui.done : ui.backNotes}
             </button>
           </div>
         </form>
@@ -124,7 +129,7 @@ function Correction({ fix }: { fix: Review['corrections'][number] }) {
             setDraft('')
           }}
         >
-          <RotateCcw size={15} /> Practice sentence
+          <RotateCcw size={15} /> {ui.practiceSentence}
         </button>
       )}
     </article>
@@ -132,30 +137,32 @@ function Correction({ fix }: { fix: Review['corrections'][number] }) {
 }
 
 export function Report({ entry, onRetry, onClose }: Props) {
+  const { ui, locale, topicLabel } = useLanguage()
+
   const replies = entry.turns.filter((t) => t.role === 'me')
   const assisted = replies.filter((t) => t.hints).length
   const review = entry.review
   useEffect(() => () => window.speechSynthesis?.cancel(), [entry.id])
 
   return (
-    <section className={styles.report} aria-label="Conversation review">
+    <section className={styles.report} aria-label={ui.review}>
       <div className="row">
         <button onClick={onClose} className="quiet">
-          <ArrowLeft size={16} /> Back
+          <ArrowLeft size={16} /> {ui.back}
         </button>
         <time dateTime={entry.created}>
-          {new Date(entry.created).toLocaleDateString('en-CA', { dateStyle: 'medium' })}
+          {new Date(entry.created).toLocaleDateString(locale, { dateStyle: 'medium' })}
         </time>
       </div>
       <h2>
-        Practice <em>notes</em>
+        {ui.notesPrefix} <em>{ui.notes}</em>
       </h2>
-      <p>{entry.topic}</p>
+      <p>{topicLabel(entry.topic)}</p>
       <dl className={styles.counts}>
         {[
-          [replies.length, 'Replies'],
-          [replies.length - assisted, 'On your own'],
-          [assisted, 'With help'],
+          [replies.length, ui.count],
+          [replies.length - assisted, ui.yourOwn],
+          [assisted, ui.help],
         ].map(([value, label]) => (
           <div key={label}>
             <dt>{label}</dt>
@@ -167,17 +174,17 @@ export function Report({ entry, onRetry, onClose }: Props) {
         <>
           <div className={styles.strength}>
             <span className="label">
-              <Check size={16} /> What worked
+              <Check size={16} /> {ui.worked}
             </span>
             <p lang="es">{review.strength}</p>
           </div>
-          {!!review.corrections.length && <h3>Sentences to revisit</h3>}
+          {!!review.corrections.length && <h3>{ui.revisit}</h3>}
           {review.corrections.map((fix, i) => (
             <Correction key={entry.id + i} fix={fix} />
           ))}
           <div className={styles.next}>
             <span className="label">
-              <ArrowUpRight size={16} /> Next time
+              <ArrowUpRight size={16} /> {ui.nextTime}
             </span>
             <p lang="es">{review.next}</p>
           </div>
@@ -185,19 +192,19 @@ export function Report({ entry, onRetry, onClose }: Props) {
       )}
       <details className={styles.transcript}>
         <summary>
-          Full transcript <ChevronDown size={18} />
+          {ui.full} <ChevronDown size={18} />
         </summary>
         {entry.turns.map((t, i) => (
           <p key={i}>
             <span className="label">
-              {t.role === 'coach' ? 'Partner' : t.hints ? 'You · with help' : 'You'}
+              {t.role === 'coach' ? ui.partner : t.hints ? ui.assisted : ui.you}
             </span>
             {t.text}
           </p>
         ))}
       </details>
       <button className="primary" onClick={onRetry}>
-        Try this conversation again <RotateCcw size={17} />
+        {ui.tryAgain} <RotateCcw size={17} />
       </button>
     </section>
   )

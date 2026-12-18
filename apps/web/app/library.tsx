@@ -1,3 +1,4 @@
+import { useLanguage } from './language'
 import { FirstSteps } from './warmup'
 import { useState, useEffect } from 'react'
 import { request } from './client'
@@ -48,6 +49,8 @@ const scenes = [
 ]
 type Suggestion = { topic: string; focus: string; assisted: number; replies: number }
 function ReviewPrompt({ start }: { start: (topic: string) => void }) {
+  const { ui, topicLabel } = useLanguage()
+
   const [tip, setTip] = useState<Suggestion | null>(null)
   useEffect(() => {
     let active = true
@@ -65,31 +68,35 @@ function ReviewPrompt({ start }: { start: (topic: string) => void }) {
     <aside className="recommend">
       <div>
         <div className="label">
-          <i /> Try again · {tip.topic.split(' · ')[0]}
+          <i /> {ui.again} · {topicLabel(tip.topic).split(' · ')[0]}
         </div>
         <p lang="es">{tip.focus}</p>
         {tip.assisted > 0 && (
           <small>
-            Last time you used hints on {tip.assisted} of {tip.replies}{' '}
-            {tip.replies === 1 ? 'reply' : 'replies'}.
+            {ui.lastHints
+              .replace('{n}', String(tip.assisted))
+              .replace('{total}', String(tip.replies))
+              .replace('{unit}', tip.replies === 1 ? ui.reply : ui.replies)}
           </small>
         )}
       </div>
       <button className="ghost" onClick={() => start(tip.topic)}>
-        Rehearse again <ArrowRight size={16} />
+        {ui.rehearseAgain} <ArrowRight size={16} />
       </button>
     </aside>
   )
 }
 export function Library({ stored, start }: { stored: unknown; start: (topic: string) => void }) {
+  const { ui, translate } = useLanguage()
+
   const [custom, write] = useState('')
   return (
     <section className="library">
       <div className="label">
-        <i /> Your practice room
+        <i /> {ui.room}
       </div>
       <h2>
-        What would you like to <em>rehearse?</em>
+        {ui.what} <em>{ui.rehearse}</em>
       </h2>
       <div className="launch">
         <form
@@ -104,24 +111,24 @@ export function Library({ stored, start }: { stored: unknown; start: (topic: str
             required
             value={custom}
             onChange={(e) => write(e.target.value)}
-            aria-label="Custom situation"
-            placeholder="Describe a situation in English or Spanish…"
+            aria-label={ui.custom}
+            placeholder={ui.describe}
           />
           <button
             className="primary"
             disabled={custom.trim().length < 2}
-            aria-label="Start custom practice"
+            aria-label={ui.startCustom}
           >
             <ArrowRight size={20} />
           </button>
         </form>
         <button className="primary free" onClick={() => start('Free speech')}>
-          <Mic size={19} /> Free speech
+          <Mic size={19} /> {ui.free}
         </button>
       </div>
       <FirstSteps stored={stored} start={start} />
       <ReviewPrompt start={start} />
-      <h3>Everyday conversations</h3>
+      <h3>{ui.everyday}</h3>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {scenes.map(([name, goal, tag, color, path]) => (
           <button
@@ -131,7 +138,7 @@ export function Library({ stored, start }: { stored: unknown; start: (topic: str
             onClick={() => start(name + ' · ' + goal)}
           >
             <div className="row">
-              <span className="label">{tag}</span>
+              <span className="label">{translate(tag)}</span>
               <ArrowUpRight size={19} />
             </div>
             <svg viewBox="0 0 108 96" width="114" aria-hidden>
@@ -144,8 +151,8 @@ export function Library({ stored, start }: { stored: unknown; start: (topic: str
                 strokeLinecap="round"
               />
             </svg>
-            <strong>{name}</strong>
-            <span>{goal}</span>
+            <strong>{translate(name)}</strong>
+            <span>{translate(goal)}</span>
           </button>
         ))}
       </div>

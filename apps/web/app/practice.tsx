@@ -1,3 +1,4 @@
+import { useLanguage } from './language'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Mic,
@@ -32,6 +33,8 @@ export function Practice({
   close: () => void
   done: (entry: Entry) => void
 }) {
+  const { ui, translate, topicLabel, message } = useLanguage()
+
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, write] = useState(''),
     [busy, task] = useState(''),
@@ -114,14 +117,14 @@ export function Practice({
   }
   const question = turns.at(-1)
   const cue = muted
-    ? 'Tap Resume mic when you’re ready.'
+    ? ui.resumeTip
     : status === 'Connecting'
-      ? 'Allow microphone access in your browser.'
+      ? ui.allow
       : status === 'Speaking'
-        ? 'Listen to your partner.'
+        ? ui.listenTip
         : status === 'Thinking'
-          ? 'Waiting for your partner…'
-          : 'Your turn. Speak, then pause for a reply.'
+          ? ui.waiting
+          : ui.yourTurn
   const replies = turns.filter((t) => t.role === 'me').length
   const locked = !!busy
   useEffect(() => {
@@ -203,37 +206,31 @@ export function Practice({
     return (
       <div className="choose">
         <Orb />
-        Starting free speech…
+        {ui.starting}
       </div>
     )
   if (mode === 'choose')
     return (
       <section className="choose">
         <button className="quiet" onClick={close}>
-          <ArrowLeft size={16} /> All situations
+          <ArrowLeft size={16} /> {ui.all}
         </button>
         <Orb />
-        <h2>{topic.split(' · ')[0]}</h2>
-        <p>{topic.split(' · ')[1] || 'Rehearse this situation in English.'}</p>
+        <h2>{topicLabel(topic).split(' · ')[0]}</h2>
+        <p>{topicLabel(topic).split(' · ')[1] || ui.rehearseTip}</p>
         <div className="flex gap-3 justify-center flex-wrap">
           <button className="primary" onClick={speak}>
-            <Mic size={18} /> Start speaking
+            <Mic size={18} /> {ui.speak}
           </button>
           <button className="ghost" onClick={useText}>
-            <Keyboard size={18} /> Use text
+            <Keyboard size={18} /> {ui.text}
           </button>
         </div>
         <div className="voice-tip">
           <Mic size={18} />
-          <span>
-            Allow your mic, wait for the first question, then answer out loud. No need to press a
-            button.
-          </span>
+          <span>{ui.micTip}</span>
         </div>
-        <small>
-          Up to five minutes of live voice. OpenAI processes your conversation. SayBack saves the
-          transcript and feedback when you finish. Avoid sharing private details.
-        </small>
+        <small>{ui.privacy}</small>
       </section>
     )
   return (
@@ -243,13 +240,13 @@ export function Practice({
           className="quiet"
           disabled={locked}
           onClick={() => {
-            if (!replies || confirm('Leave without saving this practice?')) close()
+            if (!replies || confirm(ui.leaveConfirm)) close()
           }}
         >
-          <ArrowLeft size={16} /> Leave
+          <ArrowLeft size={16} /> {ui.leave}
         </button>
         <button className="ghost" disabled={!replies || locked} onClick={finish}>
-          Finish & review <ArrowRight size={16} />
+          {ui.finish} <ArrowRight size={16} />
         </button>
       </div>
       <div className="studio">
@@ -257,47 +254,40 @@ export function Practice({
           <Orb level={power} />
           <div role="status" className="label">
             <i />
-            {busy || (mode === 'voice' ? status : 'Text practice')}
+            {translate(busy || (mode === 'voice' ? status : ui.textPractice))}
             {liveCall && (
               <span className="tabular-nums">
-                · {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')} left
+                · {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}{' '}
+                {ui.remaining}
               </span>
             )}
           </div>
-          <h2>{topic.split(' · ')[0]}</h2>
-          <p>
-            {free
-              ? 'Talk about anything. Your partner will follow your lead.'
-              : topic.split(' · ')[1]}
-          </p>
+          <h2>{topicLabel(topic).split(' · ')[0]}</h2>
+          <p>{free ? ui.anything : topicLabel(topic).split(' · ')[1]}</p>
           {mode === 'voice' && (
             <div className="mt-4 flex items-center gap-2">
               <button className="primary" disabled={status === 'Connecting'} onClick={toggleMute}>
                 {muted ? <Mic size={17} /> : <MicOff size={17} />}
-                {muted ? 'Resume mic' : 'Mute mic'}
+                {muted ? ui.resume : ui.mute}
               </button>
               <button className="quiet" onClick={useText}>
-                <Keyboard size={17} /> Use text
+                <Keyboard size={17} /> {ui.text}
               </button>
             </div>
           )}
         </div>
         <div className="dialogue">
-          <div className="lines" role="log" aria-label="Transcript" ref={scroll}>
+          <div className="lines" role="log" aria-label={ui.transcript} ref={scroll}>
             {mode === 'voice' && !turns.length && (
-              <p className="subtle">
-                {status === 'Connecting'
-                  ? 'Connecting your microphone…'
-                  : 'Your partner will speak first. The transcript will appear here.'}
-              </p>
+              <p className="subtle">{status === 'Connecting' ? ui.connectingMic : ui.first}</p>
             )}
             {turns.map((t, i) => (
               <div key={i} className={'turn ' + t.role}>
-                <small>{t.role === 'me' ? 'You' : 'SayBack'}</small>
-                <p>{t.text}</p>
+                <small>{t.role === 'me' ? ui.you : 'SayBack'}</small>
+                <p lang="en">{t.text}</p>
                 {t.role === 'coach' && (
                   <button className="quiet" onClick={() => replay(t.text)}>
-                    <Volume2 size={15} /> Listen
+                    <Volume2 size={15} /> {ui.listen}
                   </button>
                 )}
               </div>
@@ -305,7 +295,7 @@ export function Practice({
             {busy && (
               <div role="status" className="label">
                 <LoaderCircle size={16} className="animate-spin" />
-                {busy}…
+                {translate(busy)}…
               </div>
             )}
             {help && (
@@ -314,30 +304,30 @@ export function Practice({
                 <p lang="es">{help.translation}</p>
                 {depth >= 2 && (
                   <>
-                    <small>Start with</small>
-                    <p>{help.starter}</p>
+                    <small>{ui.starter}</small>
+                    <p lang="en">{help.starter}</p>
                   </>
                 )}
                 {depth === 3 && (
                   <>
-                    <small>One possible answer</small>
-                    <p>{help.example}</p>
+                    <small>{ui.example}</small>
+                    <p lang="en">{help.example}</p>
                     <button onClick={() => replay(help.example)}>
-                      <Volume2 size={16} /> Listen
+                      <Volume2 size={16} /> {ui.listen}
                     </button>
                   </>
                 )}
               </section>
             )}
           </div>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{message(error)}</p>}
           {mode === 'text' && !turns.length && !busy && (
             <div className="row">
               <button onClick={answer} className="ghost">
-                <Keyboard size={15} /> Start text
+                <Keyboard size={15} /> {ui.startText}
               </button>
               <button onClick={speak} className="ghost">
-                <Mic size={15} /> Retry voice
+                <Mic size={15} /> {ui.retryVoice}
               </button>
             </div>
           )}
@@ -348,11 +338,7 @@ export function Practice({
               onClick={stuck}
             >
               <Lightbulb size={17} />
-              {
-                ['I’m stuck', 'Give me a start', 'Show an example', 'Try it in your own words'][
-                  depth
-                ]
-              }
+              {[ui.stuck, ui.giveStart, ui.showExample, ui.ownWords][depth]}
             </button>
             {mode === 'text' && turns.length >= 3 && question?.role === 'coach' && (
               <button
@@ -365,7 +351,7 @@ export function Practice({
                   reveal(0)
                 }}
               >
-                <RotateCcw size={15} /> Retry
+                <RotateCcw size={15} /> {ui.retry}
               </button>
             )}
           </div>
@@ -380,15 +366,15 @@ export function Practice({
               }}
             >
               <input
-                aria-label="Your response"
+                aria-label={ui.response}
                 maxLength={600}
                 value={text}
                 disabled={locked || !turns.length || turns.length >= 59}
                 onChange={(e) => write(e.target.value)}
-                placeholder={turns.length >= 59 ? 'Finish to see your review' : 'Type your reply…'}
+                placeholder={turns.length >= 59 ? ui.finishTip : ui.type}
               />
               <button
-                aria-label="Send"
+                aria-label={ui.send}
                 disabled={locked || !text.trim() || !turns.length}
                 className="primary"
               >
