@@ -1,7 +1,11 @@
 import { test, expect } from '@playwright/test'
 
 test('visitors can reach signup without horizontal scrolling', async ({ page }) => {
-  await page.goto('/')
+  const response = await page.goto('/')
+  const headers = response!.headers()
+  expect(headers['content-security-policy']).toContain("frame-ancestors 'none'")
+  expect(headers['permissions-policy']).toContain('microphone=(self)')
+  expect(headers['x-content-type-options']).toBe('nosniff')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start practicing' })).toBeVisible()
