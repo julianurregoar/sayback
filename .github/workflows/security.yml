@@ -1,0 +1,37 @@
+name: Security and coverage
+on:
+  push:
+  pull_request:
+  merge_group:
+permissions:
+  contents: read
+jobs:
+  security:
+    name: API security and browser checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54329
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: offline-test
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --global pnpm@10.33.4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level high
+      - run: pnpm check
+      - run: pnpm test:coverage
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Check browser security headers and anonymous flows
+        run: |
+          pnpm --filter web exec next start -H 127.0.0.1 -p 3003 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 20 --retry-delay 1 --retry-connrefused --fail --silent --show-error http://127.0.0.1:3003/ > /dev/null
+          pnpm test:e2e landing.spec.ts
