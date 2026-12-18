@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
-import { useLanguage } from './language'
-import { paths } from './warmup'
+import { useLanguage } from '../../app/language'
+import { paths } from '../../app/warmup'
 import styles from './learner-stories.module.css'
 
 export function LearnerStories({ start }: { start: (goal: number) => void }) {

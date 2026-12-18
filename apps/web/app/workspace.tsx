@@ -1,8 +1,10 @@
-import { CoachNote, CoachPhoto } from './coach-photo'
-import { coaches, type Coach } from './landing'
-import { useLanguage, LanguageSwitch } from './language'
+import { Logo } from '../components/ui/logo'
+import { CoachNote, CoachPhoto } from '../components/ui/coach-photo'
+import { coaches, type Coach } from './coaches'
+import { LanguageSwitch } from '../components/ui/language-switch'
+import { useLanguage } from './language'
 import { useState, useEffect } from 'react'
-import { History, LogOut, Trash2, ChevronRight, AudioLines } from 'lucide-react'
+import { History, LogOut, Trash2, ChevronRight } from 'lucide-react'
 import { Library } from './library'
 import { auth, type Entry, request } from './client'
 import { Practice, fields } from './practice'
@@ -101,8 +103,7 @@ export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) 
     <main className="shell">
       <header>
         <button className="logo" disabled={!!topic} onClick={home}>
-          <AudioLines size={29} />
-          SayBack
+          <Logo />
         </button>
         <LanguageSwitch />
         {!topic && (

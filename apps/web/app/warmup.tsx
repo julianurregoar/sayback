@@ -1,4 +1,4 @@
-import { CoachNote } from './coach-photo'
+import { CoachNote } from '../components/ui/coach-photo'
 import { useLanguage } from './language'
 import { useState, useEffect } from 'react'
 import {

@@ -1,9 +1,10 @@
 import { CoachPhoto } from './coach-photo'
 import { useRef, useState } from 'react'
 import { X, ArrowLeftRight } from 'lucide-react'
-import { auth } from './client'
-import { CoachPicker, type Coach } from './landing'
-import { useLanguage } from './language'
+import { auth } from '../../app/client'
+import type { Coach } from '../../app/coaches'
+import { CoachPicker } from './coach-picker'
+import { useLanguage } from '../../app/language'
 import styles from './landing.module.css'
 
 export function CoachSelector({ coach }: { coach: Coach }) {

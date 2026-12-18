@@ -1,12 +1,12 @@
-import { CoachSelector } from './coach-selector'
-import type { Coach } from './landing'
+import { CoachSelector } from '../components/ui/coach-selector'
+import type { Coach } from './coaches'
 import { useLanguage } from './language'
 import { FirstSteps } from './warmup'
 import { useState, useEffect } from 'react'
 import { request } from './client'
 import { Mic, ArrowUpRight, ArrowRight } from 'lucide-react'
 import { scenes } from './scenes'
-import { Passport } from './passport'
+import { Passport } from '../components/ui/passport'
 type Suggestion = { topic: string; focus: string; assisted: number; replies: number }
 function ReviewPrompt({ start }: { start: (topic: string) => void }) {
   const { ui, topicLabel } = useLanguage()

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { Download } from 'lucide-react'
-import { useLanguage } from './language'
+import { useLanguage } from '../../app/language'
 
 interface InstallPrompt extends Event {
   prompt(): Promise<unknown>

@@ -1,12 +1,12 @@
 'use client'
-import { CoachPhoto, CoachNote } from './coach-photo'
-import { coaches } from './landing'
+import { CoachPhoto, CoachNote } from '../components/ui/coach-photo'
+import { coaches } from './coaches'
 import { useLanguage } from './language'
 
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, ChevronDown, RotateCcw, Volume2 } from 'lucide-react'
 import type { Entry, Review } from './client'
-import { Passport } from './passport'
+import { Passport } from '../components/ui/passport'
 import styles from './report.module.css'
 
 type Props = {

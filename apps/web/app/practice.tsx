@@ -1,4 +1,4 @@
-import { CoachPhoto } from './coach-photo'
+import { CoachPhoto } from '../components/ui/coach-photo'
 import { useLanguage } from './language'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { type Turn, type Entry, request } from './client'
 import { startVoice } from './voice'
-import { Orb } from './orb'
+import { Orb } from '../components/ui/orb'
 
 type Hint = { translation: string; starter: string; example: string }
 const nextLine = (topic: string, turns: Turn[], coach: string) =>

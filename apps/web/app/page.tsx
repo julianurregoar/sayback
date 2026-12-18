@@ -1,25 +1,18 @@
 'use client'
 import Image from 'next/image'
-import { coaches, defaultCoach, HowItWorks, Landing } from './landing'
-import { useLanguage, LanguageSwitch } from './language'
-
+import { coaches, defaultCoach } from './coaches'
+import { HowItWorks, Landing } from '../components/ui/landing'
+import { LanguageSwitch } from '../components/ui/language-switch'
+import { useLanguage } from './language'
 import { Warmup, keepWarmup, readWarmup, type Progress } from './warmup'
 import { Workspace } from './workspace'
 import { useState, useEffect } from 'react'
-import { ArrowRight, AudioLines, ChevronLeft, LoaderCircle } from 'lucide-react'
+import { ArrowRight, ChevronLeft, LoaderCircle } from 'lucide-react'
 import { auth } from './client'
-import { AuthCoach } from './auth-coach'
+import { AuthCoach } from '../components/ui/auth-coach'
 import { useForm } from 'react-hook-form'
 import type { Session } from '@supabase/supabase-js'
-
-export function Logo() {
-  return (
-    <span className="logo">
-      <AudioLines size={29} strokeWidth={2.6} />
-      SayBack
-    </span>
-  )
-}
+import { Logo } from '../components/ui/logo'
 
 export default function Page() {
   const { ui, message } = useLanguage()
@@ -123,7 +116,9 @@ export default function Page() {
     <main className="shell">
       <header>
         <button aria-label={ui.home} onClick={() => change('home')}>
-          <Logo />
+          <span className="logo">
+            <Logo strokeWidth={2.6} />
+          </span>
         </button>
         {mode === 'home' && <HowItWorks />}
         <LanguageSwitch />

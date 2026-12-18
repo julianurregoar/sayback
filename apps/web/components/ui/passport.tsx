@@ -1,9 +1,9 @@
 import { CoachNote } from './coach-photo'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronRight, X, Stamp as StampIcon } from 'lucide-react'
-import { request, SessionError, auth } from './client'
-import { useLanguage } from './language'
-import { scenes } from './scenes'
+import { request, SessionError, auth } from '../../app/client'
+import { useLanguage } from '../../app/language'
+import { scenes } from '../../app/scenes'
 import styles from './passport.module.css'
 
 type Award = { code: string; earnedAt: string; practiceId: string }

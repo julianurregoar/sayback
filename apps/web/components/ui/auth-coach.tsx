@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react'
-import { coaches, type Coach } from './landing'
-import { useLanguage } from './language'
+import { coaches, type Coach } from '../../app/coaches'
+import { useLanguage } from '../../app/language'
 import styles from './auth-coach.module.css'
 
 export function AuthCoach({ coach, select }: { coach: Coach; select?: (person: Coach) => void }) {
