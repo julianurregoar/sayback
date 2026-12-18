@@ -183,5 +183,11 @@
   "unconfirmed": "Correo sin confirmar",
   "network": "No se pudo conectar. Inténtalo de nuevo.",
   "unknown": "Algo salió mal. Inténtalo de nuevo.",
-  "remaining": "restantes"
+  "remaining": "restantes",
+  "install": "Instalar SayBack",
+  "appleInstall": "Abre SayBack en Safari, pulsa Compartir y luego Agregar a inicio. Si aparece la opción, activa Abrir como app web y pulsa Agregar.",
+  "chromeInstall": "Abre el menú del navegador y elige Instalar SayBack o Agregar a la pantalla de inicio si está disponible.",
+  "online": "Necesitas conexión a internet para iniciar sesión y practicar en vivo.",
+  "offline": "No tienes conexión. Vuelve a conectarte para continuar practicando.",
+  "reconnect": "Reintentar"
 }

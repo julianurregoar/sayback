@@ -621,3 +621,23 @@ h3 {
     padding: 10px 0;
   }
 }
+
+@media (display-mode: standalone) {
+  .install-button {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  footer.shell {
+    gap: 8px;
+  }
+  footer.shell span {
+    text-align: right;
+    font-size: 11px;
+  }
+  .install-button {
+    padding: 8px 0;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+}
