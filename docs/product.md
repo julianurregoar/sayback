@@ -90,6 +90,27 @@ Completed sessions save the transcript and review to the learner’s account. Le
 
 The recall exercise runs locally. The app does not track long-term recall, verify what happened outside the app or assess pronunciation. The learner stories on the landing page are fictional examples.
 
+## Explore Toronto
+
+Can practice help someone try English outside the app? Give the learner a familiar stamp, a nearby place and one phrase they can try. A learner might rehearse ordering a coffee, go to Harbourfront Centre and check in, then tell their coach what happened. They can also talk about what made them hesitate. No purchase, entry ticket or conversation with a stranger is required.
+
+The ten practice stamps stay available from anywhere. Each has a second, independent city mark earned by checking in near its pin. The passport shows a green map icon for that visit. Removing the mark leaves conversation reviews alone. Deleting a review leaves the city mark alone.
+
+| Existing stamp    | Toronto stop              |
+| ----------------- | ------------------------- |
+| First words       | Nathan Phillips Square    |
+| Coffee run        | Harbourfront Centre       |
+| Apartment viewing | Berczy Park               |
+| First interview   | Toronto Reference Library |
+| Meet a neighbour  | Toronto Music Garden      |
+| On the streetcar  | Union Station             |
+| At the counter    | St. Lawrence Market       |
+| Open mic          | CN Tower                  |
+| Second take       | Royal Ontario Museum      |
+| Keep it going     | Grange Park               |
+
+The [city service](../apps/api/src/services/city.ts) accepts a recent browser reading within 100 metres with reported accuracy of 50 metres or better. Readings are approximate and can be simulated. The app requests location only on a deliberate check-in. Google Maps displays fixed public pins. The location reading goes to SayBack for validation and is excluded from the database and coach prompts. The stored account and stamp code still imply a visit to a specific place. Learners can delete visits individually. A check-in measures reported proximity. Any conversation outside the app is self-reported.
+
 ## What to test next
 
 These are product hypotheses for future work.
