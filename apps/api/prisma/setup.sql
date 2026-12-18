@@ -1,3 +1,4 @@
+BEGIN;
 -- CreateTable
 CREATE TABLE "Practice" (
     "id" TEXT NOT NULL,
@@ -24,3 +25,4 @@ CREATE INDEX "Practice_owner_created_idx" ON "Practice"("owner", "created");
 ALTER TABLE "Practice" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Allowance" ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON "Practice", "Allowance" FROM anon, authenticated;
+COMMIT;

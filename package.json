@@ -14,7 +14,8 @@
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "format:check": "prettier . --check",
-    "check": "pnpm lint && pnpm format:check && pnpm test && pnpm build"
+    "check": "pnpm lint && pnpm format:check && pnpm test && pnpm build",
+    "test:rls": "cd apps/api && node --env-file=../../.env.local --import tsx --test tests/rls.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
