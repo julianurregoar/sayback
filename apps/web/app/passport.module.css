@@ -1,0 +1,234 @@
+.strip {
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  padding: 16px 21px;
+  margin-top: 22px;
+  text-align: left;
+  border: 1px solid #dcd5e9;
+  border-radius: 20px;
+  background: linear-gradient(100deg, #f1ebfc, #f8f5fc);
+  color: #34294e;
+}
+.strip:hover {
+  border-color: #9781cd;
+}
+.strip strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.detail {
+  display: block;
+  color: #625a6e;
+  font-weight: 400;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.total,
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #604398;
+  font-weight: 550;
+}
+.stack {
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+}
+.stamp {
+  width: 100%;
+  max-width: 94px;
+  flex-shrink: 0;
+}
+.stack .stamp {
+  width: 52px;
+  margin-left: -16px;
+  filter: drop-shadow(0 2px 2px #40276221);
+  rotate: -9deg;
+}
+.stack .stamp:nth-child(even) {
+  rotate: 9deg;
+}
+.stack .stamp:nth-child(3) {
+  rotate: -4deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stack[data-earned='true'] .stamp {
+    animation: press 0.45s backwards;
+  }
+  .stack[data-earned='true'] .stamp:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .stack[data-earned='true'] .stamp:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+}
+@keyframes press {
+  0% {
+    scale: 1.6;
+    opacity: 0;
+  }
+  70% {
+    scale: 0.93;
+    opacity: 1;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.book {
+  width: min(94vw, 820px);
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  margin: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 26px;
+  padding: 22px clamp(16px, 3vw, 38px) 24px;
+}
+.book::backdrop {
+  background: #231d315e;
+}
+.title {
+  font:
+    clamp(36px, 5vw, 56px)/1.1 'Instrument Serif',
+    serif;
+  letter-spacing: -0.035em;
+  margin: 5px 0 10px;
+}
+.progress {
+  font-size: 14px;
+  gap: 16px;
+}
+.progress progress {
+  appearance: none;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e8e3f1;
+  accent-color: var(--accent);
+  flex: 1;
+  height: 10px;
+  min-width: 0;
+}
+.progress progress::-webkit-progress-bar {
+  background: #e8e3f1;
+}
+.progress progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 6px;
+}
+.progress progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.grid button {
+  flex-direction: column;
+  justify-content: start;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  padding: 9px 4px;
+  overflow-wrap: anywhere;
+}
+.grid button:hover {
+  background: #efede9;
+}
+.grid button[aria-pressed='true'] {
+  border-color: #9176d0;
+  background: #f0ebfa;
+}
+.grid button:nth-child(odd) svg {
+  rotate: -4deg;
+}
+.grid button:nth-child(even) svg {
+  rotate: 4deg;
+}
+.info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  padding: 16px;
+  background: white;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+.info strong {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 13px;
+}
+@media (max-width: 650px) {
+  .strip {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 5px 14px;
+    padding: 14px;
+  }
+  .strip strong {
+    font-size: 15px;
+  }
+  .stack {
+    grid-row: span 2;
+  }
+  .stack .stamp {
+    width: 38px;
+  }
+  .stack .stamp:nth-child(n + 3) {
+    display: none;
+  }
+  .stack[data-earned='true'] .stamp:nth-child(3) {
+    display: block;
+  }
+  .detail,
+  .total {
+    font-size: 13px;
+  }
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4px;
+    margin: 12px 0;
+  }
+  .grid button:nth-child(n + 7) {
+    grid-column: span 3;
+  }
+  .grid button {
+    grid-column: span 4;
+    padding: 6px 2px;
+    font-size: 12px;
+  }
+  .grid .stamp {
+    max-width: 62px;
+  }
+  .book {
+    padding: 10px 13px 17px;
+  }
+  .info {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px;
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 3px 14px #3924520f;
+  }
+  .info button {
+    padding: 9px 12px;
+    gap: 6px;
+  }
+}

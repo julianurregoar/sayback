@@ -17,6 +17,10 @@ const hint = {
 function setup() {
   const calls: string[] = []
   const repo: PracticeRepository = {
+    async completions(owner) {
+      calls.push('completions ' + owner)
+      return []
+    },
     async recent(owner) {
       calls.push('recent ' + owner)
       return [
@@ -162,4 +166,13 @@ test('coach selection is limited to known profiles and preserves the scenario', 
       instructions('Free speech', c.coach).includes('What would you like to talk about today?'),
     )
   }
+})
+
+test('passport reads only the verified account and does not spend AI quota', async () => {
+  const { service, calls } = setup()
+  assert.deepEqual(await practiceResolvers('owner', service).passport(), {
+    stamps: [],
+    latestTopic: null,
+  })
+  assert.deepEqual(calls, ['completions owner'])
 })

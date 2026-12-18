@@ -24,6 +24,10 @@ Listen to the five AI coaches and choose a voice and style. Your browser remembe
 4. Select **I’m stuck** to see the question in Spanish. Reveal a sentence starter and then a sample answer if needed. Voice input pauses while you read. Resume your mic to answer. In text mode, **Retry** replaces the last exchange.
 5. After at least one reply, select **Finish & review**. Listen to a suggested phrase, try writing it from memory, then revisit the report in **History**. You can delete individual reports.
 
+## Collect Toronto stamps
+
+Open **Practice passport** in the practice room to explore ten illustrated stamps. Pick the café stamp and select **Practice now**. Finish a coffee order to see your first two stamps on the review. Hints are welcome. [How stamps work](docs/product.md#a-toronto-passport-for-practice).
+
 ## What runs where
 
 - **Warm-up**. When you choose to save, the tab keeps the selected situation, answer choices and translation count for up to an hour to carry them through sign-in. They become part of your Supabase Auth profile. Existing saved warm-ups take priority. The exercise needs no microphone or AI calls.

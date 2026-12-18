@@ -4,6 +4,7 @@ import { useLanguage } from './language'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, ChevronDown, RotateCcw, Volume2 } from 'lucide-react'
 import type { Entry, Review } from './client'
+import { Passport } from './passport'
 import styles from './report.module.css'
 
 type Props = {
@@ -158,6 +159,7 @@ export function Report({ entry, onRetry, onClose }: Props) {
         {ui.notesPrefix} <em>{ui.notes}</em>
       </h2>
       <p>{topicLabel(entry.topic)}</p>
+      <Passport practiceId={entry.id} />
       <dl className={styles.counts}>
         {[
           [replies.length, ui.count],

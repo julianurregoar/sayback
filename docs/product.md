@@ -51,6 +51,22 @@ The last step is the product bet. Remembering one example is useful. Being able 
 
 The choice changes the voice and conversation instructions. All five coaches use the same review criteria. Learners can preview another voice between sessions and save their preference without losing their practice history.
 
+## A Toronto passport for practice
+
+The [Practice Passport](../apps/api/src/services/passport.ts) gives learners a souvenir of a conversation they finished. Selecting a stamp shows its goal and, from the practice room, opens a way to try it. A completed review shows which stamps that conversation earned.
+
+| Stamp                  | What earns it                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| First words            | Finish a conversation with at least one learner reply.                                                    |
+| Six Toronto situations | Finish the café, apartment, interview, neighbour, streetcar or shopping scenario. Each has its own stamp. |
+| Open mic               | Finish a free speech conversation.                                                                        |
+| Second take            | Finish the same topic twice.                                                                              |
+| Keep it going          | Give at least five replies in a single finished conversation.                                             |
+
+Voice and text count equally. Asking for help never costs a stamp. A single coffee run can earn both First words and the café stamp. Each stamp appears once with the date of the earliest qualifying saved review. The collection uses the entire saved history. Deleting a review can move the date or remove a stamp if no other review qualifies.
+
+The collection rewards showing up and trying something. It does not measure fluency. We want to learn whether seeing an uncollected stamp encourages someone to try a new situation or revisit a difficult one. Missing a day has no penalty.
+
 ## What counts as progress
 
 **The question we care about is whether a learner can handle a familiar situation with less help while still saying what they mean.** Asking for help is a normal part of practice. A learner who uses a hint to ask a harder question may be making progress too.

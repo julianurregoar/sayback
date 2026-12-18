@@ -5,6 +5,7 @@ type Input = { input: unknown }
 // Bind the verified account once per request. No field takes an owner argument.
 export function practiceResolvers(owner: string, service: PracticeService) {
   return {
+    passport: () => service.passport(owner),
     history: () => service.history(owner),
     suggestion: () => service.suggestion(owner),
     remove: ({ id }: { id: string }) => service.remove(owner, id),

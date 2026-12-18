@@ -15,7 +15,9 @@ const schema = buildSchema(`
  type Review {strength:String!,next:String!,corrections:[Fix!]!}
  type Practice {id:ID!,created:String!, topic:String!,turns:[Turn!]!,review:Review}
  type SuggestedPractice {topic:String!,focus:String!,assisted:Int!,replies:Int!}
- type Query {history:[Practice!]!,suggestion:SuggestedPractice}
+ type Stamp {code:String!,earnedAt:String!,practiceId:ID!}
+ type Passport {stamps:[Stamp!]!,latestTopic:String}
+ type Query {passport:Passport!, history:[Practice!]!,suggestion:SuggestedPractice}
  type Mutation {
   connect(topic:String!,sdp:String!,coach:String):String!
   answer(input:Conversation!):String!
