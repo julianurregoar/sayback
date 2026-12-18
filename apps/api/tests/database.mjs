@@ -177,3 +177,26 @@ test('uncapped practice ignores exhausted personal and shared daily counters', a
     [500, 500, 500, 500],
   )
 })
+
+test('Toronto days count once, continue yesterday, expire after a missed day and restart at one', async () => {
+  const owner = randomUUID()
+  const empty = { streak: 0, collectedToday: false }
+  assert.deepEqual(await cityStamps.progress(owner), empty)
+  await Promise.all(['coffee', 'coffee', 'job'].map((code) => cityStamps.add(owner, code)))
+  assert.deepEqual(await cityStamps.progress(owner), { streak: 1, collectedToday: true })
+  assert.deepEqual(await cityStamps.progress(randomUUID()), empty)
+  const age = (days) =>
+    admin.query('UPDATE "CityStreak" SET "lastDay"="lastDay" - $1::int WHERE owner=$2', [
+      days,
+      owner,
+    ])
+  await age(1)
+  assert.deepEqual(await cityStamps.progress(owner), { streak: 1, collectedToday: false })
+  await Promise.all([cityStamps.add(owner, 'coffee'), cityStamps.add(owner, 'coffee')])
+  assert.deepEqual(await cityStamps.progress(owner), { streak: 2, collectedToday: true })
+  await age(2)
+  assert.deepEqual(await cityStamps.progress(owner), empty)
+  assert.deepEqual((await cityStamps.list(owner)).sort(), ['coffee', 'job'])
+  await cityStamps.add(owner, 'job')
+  assert.deepEqual(await cityStamps.progress(owner), { streak: 1, collectedToday: true })
+})

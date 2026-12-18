@@ -5,6 +5,9 @@ import { cityResolvers } from './resolvers/city.js'
 function fixture() {
   const storage = new Set<string>()
   const service = new CityService({
+    async progress() {
+      return { streak: 1, collectedToday: true }
+    },
     async list(owner) {
       return [...storage]
         .filter((row) => row.startsWith(owner + ':'))
@@ -42,6 +45,11 @@ test('a nearby learner gets one mark, private to that account and removable', as
   const { a, b, storage, reading } = fixture()
   const input = { ...reading, lat: reading.lat + 0.00089, owner: 'b' }
   await Promise.all([a.checkIn({ input }), a.checkIn({ input })])
+  assert.deepEqual(await a.collection(), {
+    places: await a.city(),
+    streak: 1,
+    collectedToday: true,
+  })
   assert.deepEqual([...storage], ['a:first'])
   assert.equal((await b.city())[0].visited, false)
   await b.removeVisit({ code: 'first' })

@@ -27,6 +27,7 @@ async function scoped<T>(
              (current_user = 'sayback_api'
                AND row_security_active('public."Practice"')
                AND row_security_active('public."CityStamp"')
+               AND row_security_active('public."CityStreak"')
                AND row_security_active('public."Allowance"')) AS safe`
     if (!scope.safe) throw new Error('Database role must enforce learner isolation')
     return work(tx)
@@ -101,6 +102,14 @@ export const practices: PracticeRepository = {
 }
 
 export const cityStamps: import('../services/city.js').CityRepository = {
+  progress: (owner) =>
+    scoped(owner, async (tx) => {
+      const [state] = await tx.$queryRaw<{ streak: number; collectedToday: boolean }[]>`
+       SELECT days AS streak, "lastDay" = today AS "collectedToday"
+       FROM "CityStreak", (SELECT (now() AT TIME ZONE 'America/Toronto')::date AS today) clock
+       WHERE owner = ${owner} AND "lastDay" >= today - 1`
+      return state ?? { streak: 0, collectedToday: false }
+    }),
   list: (owner) =>
     scoped(owner, async (tx) =>
       (await tx.cityStamp.findMany({ where: { owner }, select: { code: true } })).map(
@@ -110,6 +119,15 @@ export const cityStamps: import('../services/city.js').CityRepository = {
   add: (owner, code) =>
     scoped(owner, async (tx) => {
       await tx.cityStamp.createMany({ data: [{ owner, code }], skipDuplicates: true })
+      // Atomic with the stamp. A same-day retry or older transaction cannot advance the streak.
+      await tx.$executeRaw`
+        INSERT INTO "CityStreak" (owner,"lastDay",days)
+        VALUES (${owner},(now() AT TIME ZONE 'America/Toronto')::date,1)
+        ON CONFLICT (owner) DO UPDATE SET
+          days = CASE WHEN "CityStreak"."lastDay" = excluded."lastDay" - 1
+                      THEN "CityStreak".days + 1 ELSE 1 END,
+          "lastDay" = excluded."lastDay"
+        WHERE "CityStreak"."lastDay" < excluded."lastDay"`
     }),
   remove: (owner, code) =>
     scoped(owner, async (tx) => {

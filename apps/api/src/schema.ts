@@ -29,7 +29,8 @@ const schema = buildSchema(`
  type Place {code:String!,name:String!,lat:Float!,lng:Float!,radius:Int!,visited:Boolean!}
  input Position {code:String!,lat:Float!,lng:Float!,accuracy:Float!,timestamp:Float!}
  type CheckIn {status:String!,meters:Int}
- type Query {city:[Place!]!,passport:Passport!, history:[Practice!]!,suggestion:SuggestedPractice}
+ type Collection {places:[Place!]!,streak:Int!,collectedToday:Boolean!}
+ type Query {collection:Collection!,city:[Place!]!,passport:Passport!, history:[Practice!]!,suggestion:SuggestedPractice}
  type Mutation {
   checkIn(input:Position!):CheckIn!
   removeVisit(code:String!):Boolean!

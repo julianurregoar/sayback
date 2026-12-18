@@ -26,3 +26,9 @@ model CityStamp {
  code String
  @@id([owner, code])
 }
+
+model CityStreak {
+ owner String @id
+ lastDay DateTime @db.Date
+ days Int
+}
