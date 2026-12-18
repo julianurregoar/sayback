@@ -36,3 +36,15 @@ footer{height:70px;border-top:1px solid var(--line)}
 input,textarea{border:1px solid #d7d6d0;display:block;background:white;width:100%;font:inherit;font-size:16px;padding:14px;border-radius:14px;margin-top:7px;resize:vertical}
 [role=alert],.hero [role=alert]{font-size:14px;margin:0;color:#983621}
 @media(max-width:760px){header{height:72px}.hero{grid-template-columns:1fr;padding:24px 0 48px;min-height:calc(100svh - 142px)}.hero aside{grid-row:1;width:min(62vw,260px);margin:auto}.hero:has(form) aside{display:none}.hero h1{font-size:clamp(42px,12.6vw,72px);margin:16px 0}.hero p{font-size:16px;margin-bottom:22px}.logo{font-size:21px}.ghost{padding:10px 15px}}
+.library,.content{max-width:1020px;margin:54px auto 100px}
+.library h2{margin:15px 0 27px}
+.library form,.composer{display:flex;align-items:center;gap:10px;background:white;border-radius:22px;box-shadow:0 5px 18px #29221906;border:1px solid var(--line);padding:10px 12px}
+.library form input,.composer input{border:0;margin:0;min-width:0;padding:12px}
+.library form .primary,.composer .primary{padding:14px}
+h3{font-size:19px;letter-spacing:-.5px;font-weight:550;margin:34px 0 18px}
+.tile{display:block;border-radius:22px;padding:22px;text-align:left;font-weight:400;line-height:1.4}
+.tile:hover{transform:translateY(-4px)}
+.tile strong{display:block;font-size:21px;font-weight:550;letter-spacing:-.8px;margin-bottom:3px}
+.tile svg[viewBox="0 0 108 96"]{margin:6px auto 18px;transform:rotate(-5deg);transition:transform .25s}
+.tile:hover svg[viewBox="0 0 108 96"]{transform:rotate(4deg)}
+.tile .label{color:#3f403c}
