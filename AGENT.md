@@ -5,6 +5,7 @@ SayBack helps Spanish-speaking adults rehearse English conversations. Preserve t
 ## Where to make changes
 
 - `apps/web/app` contains the Next.js interface. Start with `page.tsx` for entry and authentication, `workspace.tsx` for navigation and history, and `library.tsx` for situations. Keep the public exercises in `warmup.tsx` available before signup. Hand the selected situation to authenticated practice.
+- Look in `apps/web/components/ui/` before creating a UI component. Reuse existing components such as `CoachPhoto`, `CoachPicker` and `LanguageSwitch`. Put new shared UI components and their CSS modules there and import them directly. Keep screen orchestration in `apps/web/app/` and use `apps/web/app/coaches.ts` for coach profiles.
 - `practice.tsx` coordinates conversation state and hints. `voice.ts` manages WebRTC. Stop microphone tracks and close connections when leaving or switching to text. `report.tsx` renders saved feedback and runs the recall exercise locally.
 - `apps/web/app/client.ts` attaches the Supabase access token. Nested GraphQL fields and types must agree with the API. Check both the live review and the saved history view after response changes.
 - `apps/api/src` hosts the NestJS API. Follow requests from `main.ts` and `auth.ts` through `schema.ts` and `resolvers/practice.ts`. Put learning rules in `services/learning.ts`, orchestration in `services/practice.ts`, provider calls in `services/coach.ts`, and database operations in `storage/practice.ts`.
