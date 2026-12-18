@@ -1,3 +1,5 @@
+import { CityCollection, Streak } from './city-collection'
+import { BookOpen } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import {
   CheckCircle2,
@@ -34,7 +36,7 @@ type Start = (topic: string) => void
 export function City({ start }: { start: Start }) {
   const { ui, locale, translate } = useLanguage()
   const designs = useStampDesigns()
-  const { places, retry, update } = usePlaces()
+  const { places, streak, collectedToday, retry, update } = usePlaces()
   const [selected, pick] = useState(() => new URLSearchParams(location.search).get('stamp') ?? '')
   function select(code: string) {
     warn('')
@@ -44,6 +46,7 @@ export function City({ start }: { start: Start }) {
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
   const active = useRef(true)
+  const target = useRef<HTMLDivElement>(null)
   useEffect(() => {
     active.current = true
     return () => {
@@ -66,6 +69,8 @@ export function City({ start }: { start: Start }) {
     select(places[(places.indexOf(place) + delta + places.length) % places.length].code)
 
   const remaining = places.filter((p) => !p.visited)
+  const candidates = collectedToday ? remaining : places
+
   async function collect() {
     warn('')
     if (!navigator.geolocation) return warn(ui.cityNoGPS)
@@ -83,7 +88,7 @@ export function City({ start }: { start: Start }) {
       // Rank Toronto stops locally. Only the server decides whether the fix qualifies.
       const distanceTo = (p: Place) =>
         Math.hypot(lat - p.lat, (lng - p.lng) * Math.cos((lat * Math.PI) / 180))
-      const nearest = remaining.reduce((a, b) => (distanceTo(a) <= distanceTo(b) ? a : b))
+      const nearest = candidates.reduce((a, b) => (distanceTo(a) <= distanceTo(b) ? a : b))
       const result = await request<Result>(
         'mutation($input:Position!){result:checkIn(input:$input){status meters}}',
         { input: { code: nearest.code, lat, lng, accuracy, timestamp: fix.timestamp } },
@@ -99,7 +104,11 @@ export function City({ start }: { start: Start }) {
           meters >= 1000
             ? (meters / 1000).toLocaleString(locale, { maximumFractionDigits: 1 }) + ' km'
             : meters + ' m'
-        warn(ui.cityFar.replace('{distance}', distance).replace('{radius}', String(nearest.radius)))
+        warn(
+          (collectedToday ? ui.cityFarNew : ui.cityFar)
+            .replace('{distance}', distance)
+            .replace('{radius}', String(nearest.radius)),
+        )
       } else warn(ui.cityWeak)
     } catch (e) {
       const code = (e as { code?: number })?.code
@@ -131,18 +140,35 @@ export function City({ start }: { start: Start }) {
     <section className={styles.page} aria-label={ui.cityTitle}>
       <div className={styles.heading}>
         <h2>{ui.cityTitle}</h2>
-        <strong>
+        <button
+          className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-2 text-green-900"
+          aria-label={ui.collection}
+          onClick={() => document.getElementById('collection')?.scrollIntoView({ block: 'start' })}
+        >
+          <BookOpen size={16} />
           {ui.cityProgress
             .replace('{count}', String(count))
             .replace('{total}', String(places.length))}
-        </strong>
+        </button>
+      </div>
+      <div
+        className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600"
+        aria-live="polite"
+      >
+        <Streak days={streak} />
+        {collectedToday ? ui.streakSaved : streak ? ui.streakDue : ui.streakStart}
       </div>
       <div className={styles.intro}>
         <div>
-          {ui.cityIntro.replace('{radius}', String(place.radius))}
+          {(collectedToday && remaining.length === 0
+            ? ui.allStops
+            : collectedToday
+              ? ui.cityNew
+              : ui.cityIntro
+          ).replace('{radius}', String(place.radius))}
           <small className="block">{ui.cityPrivacy}</small>
         </div>
-        {remaining.length > 0 && (
+        {candidates.length > 0 && (
           <button className="primary shrink-0" disabled={busy} onClick={collect}>
             <LocateFixed size={17} />
             {busy ? ui.cityChecking : ui.cityCheck}
@@ -160,7 +186,7 @@ export function City({ start }: { start: Start }) {
           {ui.cityCollected} · {place.name}
         </strong>
       )}
-      <div className={styles.explore}>
+      <div ref={target} className={styles.explore}>
         <CityMap places={places} selected={place} select={select} designs={designs} />
         <div className={styles.panel}>
           <div className={styles.chooser}>
@@ -221,6 +247,14 @@ export function City({ start }: { start: Start }) {
           </div>
         </div>
       </div>
+      <CityCollection
+        places={places}
+        designs={designs}
+        select={(code) => {
+          select(code)
+          target.current?.scrollIntoView({ block: 'center' })
+        }}
+      />
     </section>
   )
 }

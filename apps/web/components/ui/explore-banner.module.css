@@ -30,7 +30,7 @@
   font-size: 15px;
   margin-top: 7px;
 }
-.banner span {
+.banner > span {
   background: #285740;
   border-radius: 50%;
   padding: 12px;
@@ -78,6 +78,9 @@
     margin: 16px 0 20px;
     border-radius: 18px;
   }
+  .banner > div:first-child {
+    width: 100%;
+  }
   .banner p {
     font-size: 13px;
     max-width: 64%;
@@ -104,13 +107,13 @@
   .art svg:last-child {
     right: 4%;
   }
-  .banner span {
+  .banner > span {
     position: absolute;
     right: 14px;
     top: 12px;
     padding: 5px;
   }
-  .banner span svg {
+  .banner > span svg {
     width: 16px;
     height: 16px;
   }

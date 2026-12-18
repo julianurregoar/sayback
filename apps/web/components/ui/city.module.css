@@ -244,7 +244,7 @@
   align-items: center;
   gap: 12px;
 }
-.heading strong {
+.heading button {
   color: #23573d;
   background: #dfeee1;
   padding: 8px 13px;
@@ -274,7 +274,7 @@
   .heading h2 {
     font-size: clamp(32px, 9.4vw, 48px);
   }
-  .heading strong {
+  .heading button {
     font-size: 12px;
     padding: 7px 10px;
   }
@@ -286,5 +286,19 @@
   }
   .intro small {
     font-size: 12px;
+  }
+}
+
+@media (max-width: 365px) {
+  .heading {
+    gap: 5px;
+  }
+  .heading button {
+    font-size: 11px;
+    gap: 4px;
+    padding: 7px;
+  }
+  .heading h2 {
+    font-size: 29px;
   }
 }

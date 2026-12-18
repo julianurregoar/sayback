@@ -28,13 +28,15 @@ Listen to the five AI coaches and choose a voice and style. Your browser remembe
 
 ## Collect Toronto stamps
 
-Open **Practice passport** in the practice room to explore ten illustrated stamps. Pick the café stamp and select **Practice now**. Finish a coffee order to see your first two stamps on the review. Hints are welcome. [How stamps work](docs/product.md#a-toronto-passport-for-practice).
+Open **Passport** in the practice room to explore ten illustrated stamps. Pick the café stamp and select **Practice now**. Finish a coffee order to see your first two stamps on the review. Hints are welcome. [How stamps work](docs/product.md#a-toronto-passport-for-practice).
 
 ## Explore Toronto
 
-After signing in, open [Explore Toronto](https://sayback-ten.vercel.app/explore) at the top of the practice room. Each of the ten existing stamp designs has a public Toronto stop. Pick a marker or use the place list. You can rehearse from home. To earn the green city mark, tap **Collect nearby**. SayBack selects your nearest unvisited stop and checks whether you are within 100 metres. You can then reflect with your coach. No visit is required to use the rest of SayBack.
+After signing in, open [Explore Toronto](https://sayback-ten.vercel.app/explore) at the top of the practice room. Each of the ten existing stamp designs has a public Toronto stop. Pick a marker or use the place list. You can rehearse from home. To earn the green city mark, tap **Collect nearby**. The first check-in of the day works at any stop within 100 metres. After that, SayBack looks for the nearest unvisited stop. You can then reflect with your coach. No visit is required to use the rest of SayBack.
 
-The device asks for location permission on check-in. The API uses a single reading to verify proximity. Only the account ID and stamp code are saved. The stamp identifies a public place, so it can reveal a visit. Use **Remove visit** to delete that mark. Location reports can be simulated and are not proof of a conversation. [See the product notes](docs/product.md#explore-toronto).
+Select the book and count above the map to open **My Toronto stamps**. Tap a stamp to see its stop. One verified check-in per Toronto calendar day grows your streak. Missing a full day resets it to zero and keeps your stamps. Visits from before the streak feature have no dates and cannot be counted retroactively.
+
+The device asks for location permission on check-in. The API uses a single reading to verify proximity. The account stores the stamp codes, the latest Toronto check-in date and the streak length. The stamp identifies a public place, so it can reveal a visit. Use **Remove visit** to delete that mark. The streak stays independent of the mark. Location reports can be simulated and are not proof of a conversation. [See the product notes](docs/product.md#explore-toronto).
 
 ## What runs where
 
@@ -56,7 +58,7 @@ pnpm install --frozen-lockfile
 cp .env.example .env.local
 ```
 
-1. Run [setup.sql](apps/api/prisma/setup.sql) once in the new project's Supabase SQL Editor. The script creates two tables, enables row-level security, and revokes browser access. Run [rls.sql](apps/api/prisma/rls.sql) and then [visits.sql](apps/api/prisma/visits.sql) once as the migration owner. Assign a strong, unique password to the new `sayback_api` login using an administrator session (for example, with the interactive psql command `\password sayback_api`). Use the restricted login for the application pooler URL, replacing `postgres.PROJECT` with `sayback_api.PROJECT`. The runtime checks for active row policies and sets the verified identity only inside a transaction. Prisma also filters by owner.
+1. Run [setup.sql](apps/api/prisma/setup.sql) once in the new project's Supabase SQL Editor. The script creates two tables, enables row-level security, and revokes browser access. Run [rls.sql](apps/api/prisma/rls.sql), [visits.sql](apps/api/prisma/visits.sql) and [streak.sql](apps/api/prisma/streak.sql) once as the migration owner. Assign a strong, unique password to the new `sayback_api` login using an administrator session (for example, with the interactive psql command `\password sayback_api`). Use the restricted login for the application pooler URL, replacing `postgres.PROJECT` with `sayback_api.PROJECT`. The runtime checks for active row policies and sets the verified identity only inside a transaction. Prisma also filters by owner.
 2. Fill the root `.env.local` with the public Supabase URL and publishable key, a transaction pooler `DATABASE_URL` with a URL-encoded password, and server-only `OPENAI_API_KEY`. Use a hosted Supabase pooler compatible with the bundled Supabase CA.
 3. Enable email/password signup. Allow `http://localhost:3003/` under Auth redirect URLs. The assessment deployment allows immediate email signup. If email confirmation is enabled, confirm the account before signing in. Google is optional. Configure a Google web client with `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback` and store its credentials in Supabase Auth.
 4. For the interactive map, enable Maps JavaScript API in a billing-enabled Google Cloud project. Set `NEXT_PUBLIC_GOOGLE_MAPS_KEY` to a browser key restricted to that API and the exact local website, such as `http://localhost:3003/*`. Use a separate restricted production key. Without a key, use the place list and external Maps links. Map loads can incur charges.
