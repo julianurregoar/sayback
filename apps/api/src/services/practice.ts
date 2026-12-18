@@ -1,3 +1,4 @@
+import { passport, type Completion } from './passport.js'
 import { z } from 'zod'
 import { conversation, report } from './coach.js'
 import type * as coach from './coach.js'
@@ -13,6 +14,7 @@ type Stored = {
   review: unknown
 }
 export interface PracticeRepository {
+  completions(owner: string): Promise<Completion[]>
   recent(owner: string): Promise<Stored[]>
   create(owner: string, input: Reviewed): Promise<Stored>
   remove(owner: string, id: string): Promise<boolean>
@@ -37,6 +39,10 @@ export class PracticeService {
     private readonly coach: Coach,
     private readonly reserve: Reserve,
   ) {}
+
+  async passport(owner: string) {
+    return passport(await this.repository.completions(owner))
+  }
 
   async history(owner: string) {
     return (await this.repository.recent(owner)).map(present)

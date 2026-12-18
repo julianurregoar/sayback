@@ -1,3 +1,4 @@
+import type { Completion } from '../services/passport.js'
 import { PracticeError, type PracticeRepository } from '../services/practice.js'
 import { PrismaClient, type Prisma } from '../../generated/esm/client.js'
 import { PrismaPg } from '@prisma/adapter-pg'
@@ -64,6 +65,17 @@ const select = {
   review: true,
 }
 export const practices: PracticeRepository = {
+  completions: (owner) =>
+    scoped(
+      owner,
+      (tx) => tx.$queryRaw<Completion[]>`
+    SELECT id, created, topic,
+           jsonb_array_length(jsonb_path_query_array(transcript, '$[*] ? (@.role == "me")')) AS replies
+    FROM "Practice"
+    WHERE owner = ${owner} AND review IS NOT NULL AND review <> 'null'::jsonb
+    ORDER BY created ASC, id ASC
+  `,
+    ),
   recent: (owner) =>
     scoped(owner, (tx) =>
       tx.practice.findMany({
