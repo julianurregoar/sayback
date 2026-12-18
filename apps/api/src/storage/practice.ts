@@ -26,6 +26,7 @@ async function scoped<T>(
              set_config('sayback.bucket', ${bucket}, true) AS bucket,
              (current_user = 'sayback_api'
                AND row_security_active('public."Practice"')
+               AND row_security_active('public."CityStamp"')
                AND row_security_active('public."Allowance"')) AS safe`
     if (!scope.safe) throw new Error('Database role must enforce learner isolation')
     return work(tx)
@@ -97,4 +98,21 @@ export const practices: PracticeRepository = {
       owner,
       async (tx) => (await tx.practice.deleteMany({ where: { owner, id } })).count === 1,
     ),
+}
+
+export const cityStamps: import('../services/city.js').CityRepository = {
+  list: (owner) =>
+    scoped(owner, async (tx) =>
+      (await tx.cityStamp.findMany({ where: { owner }, select: { code: true } })).map(
+        (row) => row.code,
+      ),
+    ),
+  add: (owner, code) =>
+    scoped(owner, async (tx) => {
+      await tx.cityStamp.createMany({ data: [{ owner, code }], skipDuplicates: true })
+    }),
+  remove: (owner, code) =>
+    scoped(owner, async (tx) => {
+      await tx.cityStamp.deleteMany({ where: { owner, code } })
+    }),
 }
