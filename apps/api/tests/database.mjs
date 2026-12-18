@@ -129,3 +129,51 @@ test('GraphQL binds ownership to the verified user and masks execution errors', 
   assert.equal((await run(b, remove, { id })).data.result, false)
   assert.equal((await run(a, remove, { id })).data.result, true)
 })
+
+test('uncapped practice ignores exhausted personal and shared daily counters', async (t) => {
+  const { execute } = await import('../src/schema.ts')
+  const owner = randomUUID()
+  const day = new Date().toISOString().slice(0, 10)
+  const keys = [owner, 'global'].flatMap((who) =>
+    ['call', 'turn'].map((mode) => [who, day, mode].join(':')),
+  )
+  await admin.query(
+    'INSERT INTO "Allowance" (id,count) SELECT unnest($1::text[]), 500 ON CONFLICT (id) DO UPDATE SET count=500',
+    [keys],
+  )
+  const input = { topic: 'Coffee', turns: [{ role: 'me', text: 'Tea please' }] }
+  const provider = t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.endsWith('realtime/calls')) return new Response('voice answer')
+    const text = JSON.stringify({
+      line: 'Hello',
+      translation: 'Hola',
+      starter: 'Hi',
+      example: 'Hi there',
+      strength: 'Bien',
+      next: 'Practica',
+      corrections: [],
+    })
+    return Response.json({ output: [{ type: 'message', content: [{ text }] }] })
+  })
+  const voice = await execute(owner, {
+    query: 'mutation{result:connect(topic:"Coffee",sdp:"v=0")}',
+  })
+  assert.equal(voice.data.result, 'voice answer')
+  for (const field of [
+    'answer(input:$input)',
+    'help(input:$input){starter}',
+    'finish(input:$input){id}',
+  ]) {
+    const result = await execute(owner, {
+      query: 'mutation($input:Conversation!){result:' + field + '}',
+      variables: { input },
+    })
+    assert.ok(result.data.result)
+  }
+  assert.equal(provider.mock.callCount(), 4)
+  const counts = await admin.query('SELECT count FROM "Allowance" WHERE id=ANY($1)', [keys])
+  assert.deepEqual(
+    counts.rows.map((row) => row.count),
+    [500, 500, 500, 500],
+  )
+})

@@ -66,7 +66,7 @@ cp .env.example .env.local
 
 Send one GraphQL operation per POST with a Supabase bearer token and uncompressed `application/json` up to 100 KiB. The API accepts a single root field with an optional alias, at most 24 fields total and four levels including the root. Fragments, nested aliases, introspection and subscriptions are disabled. Keep conversation content in variables.
 
-Each API instance allows 600 identity checks per minute across callers and 60 operations per verified learner per minute. The counters reset on restart. A busy instance can return HTTP 429 to any caller, and separate instances have independent counters. Use an edge rate limit for deployment-wide protection. Database-backed AI allowances remain shared across instances.
+Each API instance allows 600 identity checks per minute across callers and 60 operations per verified learner per minute. The counters reset on restart. A busy instance can return HTTP 429 to any caller, and separate instances have independent counters. Use an edge rate limit for deployment-wide protection. Daily practice quotas are temporarily disabled.
 
 Run `pnpm audit` and `pnpm check` after dependency changes. Review the scoped overrides in `pnpm-workspace.yaml` when upgrading NestJS or Prisma. The offline HTTP tests use a local listener and a stub identity provider. The landing tests check browser headers on the running web app.
 
@@ -84,6 +84,6 @@ Run `pnpm audit` and `pnpm check` after dependency changes. Review the scoped ov
 
 The app stores completed transcripts and reports, with no raw audio saved by SayBack. OpenAI processes voice and text. Use fictional details. Leaving before review discards the session. Speech recognition can mishear words, so the feedback focuses on the transcript and does not score pronunciation.
 
-The demo limits each account to five voice starts and 60 text, hint or review requests per UTC day, with shared limits of 35 and 500. The five-minute voice timer is enforced in the browser. These are usage controls, not a billing guarantee. Before broader release, I would enforce call duration server-side, and verify emails. The API must remain the trusted source of the learner identity. The database policies defend against a missing application predicate, but an attacker with direct database credentials could set a different transaction identity.
+Voice starts, text replies, hints and reviews currently have no daily cap. This can increase provider costs. When the product is ready, restore the commented quota wiring in `apps/api/src/schema.ts` and update the uncapped practice test. The preserved policy allows five voice starts and 60 text, hint or review requests per account per UTC day, with shared limits of 35 and 500. The five-minute voice timer is enforced in the browser. These are usage controls, not a billing guarantee. Before broader release, I would enforce call duration server-side, and verify emails. The API must remain the trusted source of the learner identity. The database policies defend against a missing application predicate, but an attacker with direct database credentials could set a different transaction identity.
 
 Built from scratch for the Casper Studios assessment with Codex assistance on implementation, testing and deployment. My existing projects informed the architecture.

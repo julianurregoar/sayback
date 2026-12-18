@@ -4,12 +4,16 @@ import { CityService } from './services/city.js'
 import { buildSchema, graphql } from 'graphql'
 import { allowed } from './operation.js'
 import { z } from 'zod'
-import { practices, reserve, cityStamps } from './storage/practice.js'
+import { practices, cityStamps } from './storage/practice.js'
 import { practiceResolvers } from './resolvers/practice.js'
 import { PracticeError, PracticeService } from './services/practice.js'
 import * as coach from './services/coach.js'
 
-const service = new PracticeService(practices, coach, reserve)
+// TODO: Re-enable personal and shared daily quotas when the product is ready.
+// Restore the reserve import and constructor below, then update the uncapped practice test.
+// import { reserve } from './storage/practice.js'
+// const service = new PracticeService(practices, coach, reserve)
+const service = new PracticeService(practices, coach, async () => {})
 const city = new CityService(cityStamps)
 const schema = buildSchema(`
  input Line {role:String!,text:String!,hints:Int}
