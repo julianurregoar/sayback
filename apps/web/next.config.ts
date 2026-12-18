@@ -17,7 +17,12 @@ const config: NextConfig = {
   },
   async rewrites() {
     return process.env.NODE_ENV === 'development'
-      ? [{ source: '/graphql', destination: 'http://127.0.0.1:4000/graphql' }]
+      ? [
+          {
+            source: '/graphql',
+            destination: `http://127.0.0.1:${Number(process.env.SAYBACK_API_PORT || local.SAYBACK_API_PORT) || 4000}/graphql`,
+          },
+        ]
       : []
   },
 }
