@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Mic,
   MicOff,
@@ -70,7 +70,7 @@ export function Practice({
     warn('')
     if (!turns.length) answer()
   }
-  async function speak() {
+  const speak = useCallback(async () => {
     choose('voice')
     state('Connecting')
     warn('')
@@ -107,7 +107,7 @@ export function Practice({
     } catch (e) {
       fallback((e as Error).message)
     }
-  }
+  }, [topic])
   function toggleMute() {
     voice.current?.mute(!muted)
     pause(!muted)
@@ -198,7 +198,7 @@ export function Practice({
     // Delay one tick so Strict Mode's setup/cleanup cycle cannot create a second call.
     const timer = setTimeout(() => void speak(), 0)
     return () => clearTimeout(timer)
-  }, [free])
+  }, [free, speak])
   if (mode === 'choose' && free)
     return (
       <div className="choose">
@@ -272,11 +272,7 @@ export function Practice({
           </p>
           {mode === 'voice' && (
             <div className="mt-4 flex items-center gap-2">
-              <button
-                className="primary"
-                disabled={!voice.current && status === 'Connecting'}
-                onClick={toggleMute}
-              >
+              <button className="primary" disabled={status === 'Connecting'} onClick={toggleMute}>
                 {muted ? <Mic size={17} /> : <MicOff size={17} />}
                 {muted ? 'Resume mic' : 'Mute mic'}
               </button>

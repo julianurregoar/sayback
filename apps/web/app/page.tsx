@@ -17,6 +17,10 @@ export function Logo() {
 
 export default function Page() {
   const [google, enableGoogle] = useState(false)
+  const [session, user] = useState<Session | null | undefined>()
+  const [mode, set] = useState<'in' | 'up' | 'home'>('home')
+  const [busy, wait] = useState(false),
+    [error, alert] = useState('')
   useEffect(() => {
     fetch(process.env.NEXT_PUBLIC_SUPABASE_URL + '/auth/v1/settings', {
       headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! },
@@ -29,8 +33,10 @@ export default function Page() {
       return params.has('error') || params.has('error_description')
     })
     if (rejected) {
-      set('in')
-      alert('Google sign-in did not finish. Try again or use your email.')
+      queueMicrotask(() => {
+        set('in')
+        alert('Google sign-in did not finish. Try again or use your email.')
+      })
       history.replaceState(history.state, '', location.pathname)
     }
     // Browsers may restore this page, including its disabled submit button, on Back.
@@ -38,16 +44,13 @@ export default function Page() {
     window.addEventListener('pageshow', restored)
     return () => window.removeEventListener('pageshow', restored)
   }, [])
-  const [session, user] = useState<Session | null | undefined>()
-  const [mode, set] = useState<'in' | 'up' | 'home'>('home')
-  const [busy, wait] = useState(false),
-    [error, alert] = useState('')
   useEffect(() => {
     const sub = auth.onAuthStateChange((event, session) => {
       user(session)
       if (event === 'SIGNED_OUT') {
         wait(false)
-        change('home')
+        alert('')
+        set('home')
       }
     }).data.subscription
     return () => sub.unsubscribe()
