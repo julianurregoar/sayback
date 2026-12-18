@@ -1,3 +1,4 @@
+import { QuickCard } from '../components/ui/quick-card'
 import { CoachNote } from '../components/ui/coach-photo'
 import { useLanguage } from './language'
 import { useState, useEffect } from 'react'
@@ -294,7 +295,19 @@ export function Warmup({
 }
 
 // Only fixed choices and hint counts are stored. Never use profile metadata for authorization.
-export function FirstSteps({ stored, start }: { stored: unknown; start: (topic: string) => void }) {
+export function FirstSteps({
+  stored,
+  start,
+  expanded,
+  toggle,
+  begin,
+}: {
+  stored: unknown
+  expanded: boolean
+  toggle: () => void
+  begin: () => void
+  start: (topic: string) => void
+}) {
   const { ui, translate } = useLanguage()
 
   const [pending, setPending] = useState(readWarmup)
@@ -328,40 +341,59 @@ export function FirstSteps({ stored, start }: { stored: unknown; start: (topic: 
       clearTimeout(timer)
     }
   }, [pending, stored, attempt])
-  if (!progress) return null
+  if (!progress)
+    return (
+      <QuickCard
+        icon={<MessagesSquare size={19} />}
+        label={ui.quickWarm}
+        detail={ui.twoQuestions}
+        onClick={begin}
+      />
+    )
   const path = paths[progress.goal]
   return (
-    <aside className="recommend">
-      <div>
-        <div className="label">
-          <CheckCircle2 size={17} /> {ui.complete} · {translate(path.goal)}
-        </div>
-        <p>
-          {ui.twoDone} · {ui.score.replace('{n}', String(score(progress)))}
-        </p>
-        <details>
-          <summary className="cursor-pointer text-sm mt-2">{ui.reviewPhrases}</summary>
-          {path.steps.map((s) => (
-            <p lang="en" key={s.question}>
-              {s.answers[s.correct]}
+    <>
+      <QuickCard
+        icon={<MessagesSquare size={19} />}
+        label={ui.quickWarm}
+        detail={ui.score.replace('{n}', String(score(progress)))}
+        onClick={toggle}
+        expanded={expanded}
+      />
+      {expanded && (
+        <aside className="recommend">
+          <div>
+            <div className="label">
+              <CheckCircle2 size={17} /> {ui.complete} · {translate(path.goal)}
+            </div>
+            <p>
+              {ui.twoDone} · {ui.score.replace('{n}', String(score(progress)))}
             </p>
-          ))}
-        </details>
-        {failed && !valid(stored) && (
-          <button
-            className="quiet"
-            onClick={() => {
-              fail(false)
-              retry(attempt + 1)
-            }}
-          >
-            {ui.saveFailed}
+            <details>
+              <summary className="cursor-pointer text-sm mt-2">{ui.reviewPhrases}</summary>
+              {path.steps.map((s) => (
+                <p lang="en" key={s.question}>
+                  {s.answers[s.correct]}
+                </p>
+              ))}
+            </details>
+            {failed && !valid(stored) && (
+              <button
+                className="quiet"
+                onClick={() => {
+                  fail(false)
+                  retry(attempt + 1)
+                }}
+              >
+                {ui.saveFailed}
+              </button>
+            )}
+          </div>
+          <button className="ghost" onClick={() => start(path.scene)}>
+            {ui.outLoud} <ArrowRight size={16} />
           </button>
-        )}
-      </div>
-      <button className="ghost" onClick={() => start(path.scene)}>
-        {ui.outLoud} <ArrowRight size={16} />
-      </button>
-    </aside>
+        </aside>
+      )}{' '}
+    </>
   )
 }

@@ -28,13 +28,15 @@ Listen to the five AI coaches and choose a voice and style. Your browser remembe
 
 ## Collect Toronto stamps
 
-Open **Practice passport** in the practice room to explore ten illustrated stamps. Pick the café stamp and select **Practice now**. Finish a coffee order to see your first two stamps on the review. Hints are welcome. [How stamps work](docs/product.md#a-toronto-passport-for-practice).
+Open **Passport** in the practice room to explore ten illustrated stamps. Pick the café stamp and select **Practice now**. Finish a coffee order to see your first two stamps on the review. Hints are welcome. [How stamps work](docs/product.md#a-toronto-passport-for-practice).
 
 ## Explore Toronto
 
-After signing in, open **Explore Toronto** beside the passport. Each of the ten existing stamp designs has a public Toronto stop. Pick a marker or use the place list. You can rehearse from home. To earn the green city mark, visit the stop and select **Check in here** within 100 metres. You can then reflect with your coach. No visit is required to use the rest of SayBack.
+After signing in, open [Explore Toronto](https://sayback-ten.vercel.app/explore) at the top of the practice room. Each of the ten existing stamp designs has a public Toronto stop. Pick a marker or use the place list. You can rehearse from home. To earn the green city mark, tap **Collect nearby**. The first check-in of the day works at any stop within 100 metres. After that, SayBack looks for the nearest unvisited stop. You can then reflect with your coach. No visit is required to use the rest of SayBack.
 
-The device asks for location permission on check-in. The API uses a single reading to verify proximity. Only the account ID and stamp code are saved. The stamp identifies a public place, so it can reveal a visit. Use **Remove visit** to delete that mark. Location reports can be simulated and are not proof of a conversation. [See the product notes](docs/product.md#explore-toronto).
+Select the book and count above the map to open **My Toronto stamps**. Tap a stamp to see its stop. One verified check-in per Toronto calendar day grows your streak. Missing a full day resets it to zero and keeps your stamps. Visits from before the streak feature have no dates and cannot be counted retroactively.
+
+The device asks for location permission on check-in. The API uses a single reading to verify proximity. The account stores the stamp codes, the latest Toronto check-in date and the streak length. The stamp identifies a public place, so it can reveal a visit. Use **Remove visit** to delete that mark. The streak stays independent of the mark. Location reports can be simulated and are not proof of a conversation. [See the product notes](docs/product.md#explore-toronto).
 
 ## What runs where
 
@@ -56,7 +58,7 @@ pnpm install --frozen-lockfile
 cp .env.example .env.local
 ```
 
-1. Run [setup.sql](apps/api/prisma/setup.sql) once in the new project's Supabase SQL Editor. The script creates two tables, enables row-level security, and revokes browser access. Run [rls.sql](apps/api/prisma/rls.sql) and then [visits.sql](apps/api/prisma/visits.sql) once as the migration owner. Assign a strong, unique password to the new `sayback_api` login using an administrator session (for example, with the interactive psql command `\password sayback_api`). Use the restricted login for the application pooler URL, replacing `postgres.PROJECT` with `sayback_api.PROJECT`. The runtime checks for active row policies and sets the verified identity only inside a transaction. Prisma also filters by owner.
+1. Run [setup.sql](apps/api/prisma/setup.sql) once in the new project's Supabase SQL Editor. The script creates two tables, enables row-level security, and revokes browser access. Run [rls.sql](apps/api/prisma/rls.sql), [visits.sql](apps/api/prisma/visits.sql) and [streak.sql](apps/api/prisma/streak.sql) once as the migration owner. Assign a strong, unique password to the new `sayback_api` login using an administrator session (for example, with the interactive psql command `\password sayback_api`). Use the restricted login for the application pooler URL, replacing `postgres.PROJECT` with `sayback_api.PROJECT`. The runtime checks for active row policies and sets the verified identity only inside a transaction. Prisma also filters by owner.
 2. Fill the root `.env.local` with the public Supabase URL and publishable key, a transaction pooler `DATABASE_URL` with a URL-encoded password, and server-only `OPENAI_API_KEY`. Use a hosted Supabase pooler compatible with the bundled Supabase CA.
 3. Enable email/password signup. Allow `http://localhost:3003/` under Auth redirect URLs. The assessment deployment allows immediate email signup. If email confirmation is enabled, confirm the account before signing in. Google is optional. Configure a Google web client with `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback` and store its credentials in Supabase Auth.
 4. For the interactive map, enable Maps JavaScript API in a billing-enabled Google Cloud project. Set `NEXT_PUBLIC_GOOGLE_MAPS_KEY` to a browser key restricted to that API and the exact local website, such as `http://localhost:3003/*`. Use a separate restricted production key. Without a key, use the place list and external Maps links. Map loads can incur charges.
@@ -66,7 +68,7 @@ cp .env.example .env.local
 
 Send one GraphQL operation per POST with a Supabase bearer token and uncompressed `application/json` up to 100 KiB. The API accepts a single root field with an optional alias, at most 24 fields total and four levels including the root. Fragments, nested aliases, introspection and subscriptions are disabled. Keep conversation content in variables.
 
-Each API instance allows 600 identity checks per minute across callers and 60 operations per verified learner per minute. The counters reset on restart. A busy instance can return HTTP 429 to any caller, and separate instances have independent counters. Use an edge rate limit for deployment-wide protection. Database-backed AI allowances remain shared across instances.
+Each API instance allows 600 identity checks per minute across callers and 60 operations per verified learner per minute. The counters reset on restart. A busy instance can return HTTP 429 to any caller, and separate instances have independent counters. Use an edge rate limit for deployment-wide protection. Daily practice quotas are temporarily disabled.
 
 Run `pnpm audit` and `pnpm check` after dependency changes. Review the scoped overrides in `pnpm-workspace.yaml` when upgrading NestJS or Prisma. The offline HTTP tests use a local listener and a stub identity provider. The landing tests check browser headers on the running web app.
 
@@ -75,6 +77,8 @@ Run `pnpm audit` and `pnpm check` after dependency changes. Review the scoped ov
 - `pnpm check` runs ESLint, Prettier verification, unit tests and both builds. Use `pnpm format` or `pnpm lint:fix` to apply fixes.
 - `pnpm test:rls` verifies real database isolation with two random identities inside a rolled-back transaction. Run it with the restricted connection.
 - `pnpm test` runs offline tests for practice logic, quotas, validation, and owner-scoped service calls.
+- `pnpm test:coverage` generates Prisma, creates a temporary PostgreSQL cluster on a private Unix socket, applies the three SQL scripts, and runs the API and isolation suites. Install PostgreSQL server tools with `pg_config` on PATH and run as a non-root user on macOS or Linux. The suite uses simulated Supabase and OpenAI responses and needs no credentials. It shuts down and removes the cluster on exit.
+- [Security and coverage](.github/workflows/security.yml) runs on pushes, pull requests and merge groups. It fails on missing API source files, less than 90% API line coverage, less than 95% API branch coverage or less than 95% combined branch coverage across authentication, HTTP, limits, GraphQL, resolvers, storage, coach, city and practice code. It also checks high and critical dependency advisories, builds both apps and runs desktop and mobile landing tests. Browser checks are separate from API coverage.
 - `pnpm test:e2e` runs Playwright with a running server. See [test setup and live voice opt-in](tests/e2e/README.md). Live checks create real test accounts and consume API quota.
 - Deploy from the repository root using Vercel Services. [vercel.json](vercel.json) sends /graphql to the coach service and pages to the web service. Set the four required environment variables and optional browser map key on Vercel, allow the deployed origin in Supabase Auth, and deploy with `vercel deploy --prod`.
 
@@ -82,6 +86,6 @@ Run `pnpm audit` and `pnpm check` after dependency changes. Review the scoped ov
 
 The app stores completed transcripts and reports, with no raw audio saved by SayBack. OpenAI processes voice and text. Use fictional details. Leaving before review discards the session. Speech recognition can mishear words, so the feedback focuses on the transcript and does not score pronunciation.
 
-The demo limits each account to five voice starts and 60 text, hint or review requests per UTC day, with shared limits of 35 and 500. The five-minute voice timer is enforced in the browser. These are usage controls, not a billing guarantee. Before broader release, I would enforce call duration server-side, and verify emails. The API must remain the trusted source of the learner identity. The database policies defend against a missing application predicate, but an attacker with direct database credentials could set a different transaction identity.
+Voice starts, text replies, hints and reviews currently have no daily cap. This can increase provider costs. When the product is ready, restore the commented quota wiring in `apps/api/src/schema.ts` and update the uncapped practice test. The preserved policy allows five voice starts and 60 text, hint or review requests per account per UTC day, with shared limits of 35 and 500. The five-minute voice timer is enforced in the browser. These are usage controls, not a billing guarantee. Before broader release, I would enforce call duration server-side, and verify emails. The API must remain the trusted source of the learner identity. The database policies defend against a missing application predicate, but an attacker with direct database credentials could set a different transaction identity.
 
 Built from scratch for the Casper Studios assessment with Codex assistance on implementation, testing and deployment. My existing projects informed the architecture.

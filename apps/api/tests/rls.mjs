@@ -5,10 +5,20 @@ import pg from 'pg'
 import { ca } from '../src/cert.ts'
 
 test('database isolates learners even with missing owner predicates', async () => {
-  const db = new pg.Client({
-    connectionString: process.env.DATABASE_URL.split('?')[0],
-    ssl: { ca },
-  })
+  const db = new pg.Client(
+    process.env.SAYBACK_TEST_SOCKET
+      ? {
+          host: process.env.SAYBACK_TEST_SOCKET,
+          port: 5432,
+          database: 'postgres',
+          user: 'sayback_api',
+          ssl: false,
+        }
+      : {
+          connectionString: process.env.DATABASE_URL.split('?')[0],
+          ssl: { ca },
+        },
+  )
   await db.connect()
   const a = randomUUID(),
     b = randomUUID(),
@@ -27,9 +37,15 @@ test('database isolates learners even with missing owner predicates', async () =
   try {
     await db.query('begin')
     const status = await db.query(
-      `select current_user as role,row_security_active('public."Practice"') as practice,row_security_active('public."Allowance"') as quota`,
+      `select current_user as role,row_security_active('public."Practice"') as practice,row_security_active('public."CityStamp"') as city,row_security_active('public."CityStreak"') as streak,row_security_active('public."Allowance"') as quota`,
     )
-    assert.deepEqual(status.rows[0], { role: 'sayback_api', practice: true, quota: true })
+    assert.deepEqual(status.rows[0], {
+      role: 'sayback_api',
+      practice: true,
+      city: true,
+      streak: true,
+      quota: true,
+    })
     const insert =
       "insert into \"Practice\" (id,owner,topic,transcript) values ($1,$2,'Isolation test','[]')"
     const read = 'select id from "Practice"'
@@ -44,6 +60,13 @@ test('database isolates learners even with missing owner predicates', async () =
     assert.equal((await db.query(read)).rowCount, 0)
     assert.equal((await db.query(del, [id])).rowCount, 0)
     await blocked(insert, [randomUUID(), a])
+    await scope(a)
+    const award = 'INSERT INTO "CityStreak" (owner,"lastDay",days) VALUES ($1,current_date,1)'
+    await db.query(award, [a])
+    await scope(b)
+    assert.equal((await db.query('SELECT * FROM "CityStreak"')).rowCount, 0)
+    assert.equal((await db.query('UPDATE "CityStreak" SET days=12')).rowCount, 0)
+    await blocked(award, [a])
     await scope(a)
     const visit = 'INSERT INTO "CityStamp" (owner,code) VALUES ($1,$2)'
     const visits = 'SELECT code FROM "CityStamp"'

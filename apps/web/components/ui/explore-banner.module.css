@@ -1,0 +1,120 @@
+.banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  isolation: isolate;
+  overflow: hidden;
+  background: #e2efe3;
+  border: 1px solid #ccdfce;
+  color: #224e3b;
+  border-radius: 22px;
+  padding: 22px 28px;
+  margin: 22px 0 28px;
+  gap: 12px;
+}
+.banner:hover {
+  background: #d7ebda;
+}
+.title {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  font:
+    40px/1 'Instrument Serif',
+    Georgia,
+    serif;
+  letter-spacing: -0.03em;
+}
+.banner p {
+  font-size: 15px;
+  margin-top: 7px;
+}
+.banner > span {
+  background: #285740;
+  border-radius: 50%;
+  padding: 12px;
+  color: white;
+}
+.art {
+  position: absolute;
+  right: 10%;
+  width: 280px;
+  height: 118px;
+  z-index: -1;
+}
+.art svg:first-child {
+  color: #5f9074;
+  width: 100%;
+  position: absolute;
+  top: 6%;
+}
+.art svg:not(:first-child) {
+  position: absolute;
+  top: 21%;
+  right: 21%;
+  width: 72px;
+  rotate: -13deg;
+  filter: drop-shadow(0 3px 3px #2d583724);
+}
+.art svg:last-child {
+  right: 4%;
+  rotate: 12deg;
+}
+@media (max-width: 940px) {
+  .art {
+    width: 200px;
+    display: flex;
+    align-items: center;
+  }
+  .art svg:not(:first-child) {
+    width: 51px;
+    top: 29%;
+  }
+}
+@media (max-width: 760px) {
+  .banner {
+    padding: 16px;
+    margin: 16px 0 20px;
+    border-radius: 18px;
+  }
+  .banner > div:first-child {
+    width: 100%;
+  }
+  .banner p {
+    font-size: 13px;
+    max-width: 64%;
+  }
+  .title {
+    font-size: 31px;
+    gap: 8px;
+  }
+  .title svg {
+    width: 20px;
+  }
+  .art {
+    right: 10px;
+    width: 130px;
+    bottom: -30px;
+  }
+  .art svg:first-child {
+    display: none;
+  }
+  .art svg:not(:first-child) {
+    width: 41px;
+    right: 28%;
+  }
+  .art svg:last-child {
+    right: 4%;
+  }
+  .banner > span {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    padding: 5px;
+  }
+  .banner > span svg {
+    width: 16px;
+    height: 16px;
+  }
+}

@@ -22,6 +22,7 @@ const position = z.object({
   timestamp: z.number().finite(),
 })
 export interface CityRepository {
+  progress(owner: string): Promise<{ streak: number; collectedToday: boolean }>
   list(owner: string): Promise<string[]>
   add(owner: string, code: string): Promise<void>
   remove(owner: string, code: string): Promise<void>
@@ -38,6 +39,10 @@ export class CityService {
   async map(owner: string) {
     const earned = new Set(await this.repo.list(owner))
     return places.map((place) => ({ ...place, radius, visited: earned.has(place.code) }))
+  }
+  async collection(owner: string) {
+    const [places, progress] = await Promise.all([this.map(owner), this.repo.progress(owner)])
+    return { places, ...progress }
   }
   async checkIn(owner: string, input: unknown) {
     const reading = position.safeParse(input)

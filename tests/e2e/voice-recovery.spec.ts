@@ -205,12 +205,15 @@ test('the selected coach is visible in the practice header and replies across mo
   await practice(page, 'Oliver')
   for (const area of ['.presence', '.turn.coach']) {
     const photo = page.locator(area + ' img')
-    await expect(photo).toHaveAttribute('src', '/coaches/oliver.webp')
+    await expect(photo).toHaveAttribute('src', /^\/coaches\/oliver\.webp(?:\?dpl=[\w-]+)?$/)
     await expect(photo).toBeVisible()
     await expect
       .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBeGreaterThan(0)
   }
   await page.getByRole('button', { name: 'Use text' }).click()
-  await expect(page.getByRole('log').locator('img')).toHaveAttribute('src', '/coaches/oliver.webp')
+  await expect(page.getByRole('log').locator('img')).toHaveAttribute(
+    'src',
+    /^\/coaches\/oliver\.webp(?:\?dpl=[\w-]+)?$/,
+  )
 })

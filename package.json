@@ -15,7 +15,8 @@
     "lint:fix": "eslint . --fix",
     "format:check": "prettier . --check",
     "check": "pnpm lint && pnpm format:check && pnpm test && pnpm build",
-    "test:rls": "cd apps/api && node --env-file=../../.env.local --import tsx --test tests/rls.mjs"
+    "test:rls": "cd apps/api && node --env-file=../../.env.local --import tsx --test tests/rls.mjs",
+    "test:coverage": "pnpm --filter api generate && cd apps/api && bash tests/coverage.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

@@ -1,3 +1,5 @@
+import dynamic from 'next/dynamic'
+import { useRouter } from 'next/navigation'
 import { Navbar } from '../components/ui/navbar'
 import { CoachNote, CoachPhoto } from '../components/ui/coach-photo'
 import { coaches, type Coach } from './coaches'
@@ -87,7 +89,17 @@ function Archive({
     </section>
   )
 }
-export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) {
+const City = dynamic(() => import('../components/ui/city').then((m) => m.City), { ssr: false })
+export function Workspace({
+  coach,
+  stored,
+  exploring,
+}: {
+  exploring: boolean
+  coach: Coach
+  stored: unknown
+}) {
+  const router = useRouter()
   const [topic, start] = useState(''),
     [entry, open] = useState<Entry>(),
     [archive, show] = useState(false)
@@ -103,7 +115,8 @@ export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) 
         guest={false}
         practicing={!!topic}
         archive={archive}
-        onHome={home}
+        exploring={exploring}
+        onHome={exploring ? () => router.push('/') : home}
         onToggleHistory={() => {
           home()
           show(!archive)
@@ -131,10 +144,12 @@ export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) 
               open(undefined)
             }}
           />
+        ) : exploring ? (
+          <City start={start} />
         ) : archive ? (
           <Archive coach={coach.name} open={open} start={home} />
         ) : (
-          <Library coach={coach} stored={stored} start={start} />
+          <Library history={() => show(true)} coach={coach} stored={stored} start={start} />
         )}
       </main>
     </>

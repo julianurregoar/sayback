@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { ArrowRight, History, LogOut } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useLanguage } from '../../app/language'
@@ -10,6 +11,7 @@ type Props = { onHome: () => void } & (
   | {
       guest: false
       practicing: boolean
+      exploring: boolean
       archive: boolean
       onToggleHistory: () => void
       onSignOut: () => void
@@ -55,10 +57,16 @@ export function Navbar(props: Props) {
         ) : (
           !practicing && (
             <div className="flex items-center">
-              <button className="quiet" onClick={props.onToggleHistory}>
-                <History size={17} />
-                <span className="history-label">{props.archive ? ui.practice : ui.history}</span>
-              </button>
+              {props.exploring ? (
+                <Link className="text-sm px-2" href="/">
+                  {ui.practice}
+                </Link>
+              ) : (
+                <button className="quiet" onClick={props.onToggleHistory}>
+                  <History size={17} />
+                  <span className="history-label">{props.archive ? ui.practice : ui.history}</span>
+                </button>
+              )}
               <button
                 className="quiet"
                 aria-label={ui.signOut}
