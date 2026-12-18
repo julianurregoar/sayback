@@ -12,7 +12,7 @@ Start the API on port 4000 and the web UI on port 3003 in separate terminals aft
 
 ```sh
 pnpm --filter api dev
-pnpm --filter web dev --port 3003
+pnpm --filter web dev
 ```
 
 The landing smoke opens signup on desktop and a Pixel 5 viewport. It does not submit credentials or start a conversation.
