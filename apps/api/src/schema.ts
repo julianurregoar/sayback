@@ -64,8 +64,11 @@ export async function execute(owner:string,body:unknown){
  const result=await graphql({schema,source:payload.data.query,variableValues:payload.data.variables,rootValue})
  if(result.errors)return {errors:result.errors.map(e=>{
  if(e.originalError instanceof GraphQLError)return {message:e.message}
- console.warn('Operation failed',e.path?.[0],e.originalError?.name)
- return {message:'Could not complete this request. Try again or switch to text.'}
+ const cause=e.originalError as Error & {code?:string}
+ const code=cause?.code?.match(/^[A-Z0-9_]+$/)?.[0] || 'unknown'
+ const category=cause?.message.match(/certificate|wasm|timeout|connect|schema|password|missing|module|denied|prepared statement|undefined|relation|tenant|fetch failed/gi)?.join(' ')||''
+ console.warn('Operation failed',e.path?.[0],cause?.name,code,category)
+ return {message:'Could not complete this request. Try again or switch to text.',extensions:{code,category}}
  })}
  return result
 }
