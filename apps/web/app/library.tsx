@@ -1,3 +1,4 @@
+import { FirstSteps } from './warmup'
 import { useState, useEffect } from 'react'
 import { request } from './client'
 import { Mic, ArrowUpRight, ArrowRight } from 'lucide-react'
@@ -80,7 +81,7 @@ function ReviewPrompt({ start }: { start: (topic: string) => void }) {
     </aside>
   )
 }
-export function Library({ start }: { start: (topic: string) => void }) {
+export function Library({ stored, start }: { stored: unknown; start: (topic: string) => void }) {
   const [custom, write] = useState('')
   return (
     <section className="library">
@@ -118,6 +119,7 @@ export function Library({ start }: { start: (topic: string) => void }) {
           <Mic size={19} /> Free speech
         </button>
       </div>
+      <FirstSteps stored={stored} start={start} />
       <ReviewPrompt start={start} />
       <h3>Everyday conversations</h3>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

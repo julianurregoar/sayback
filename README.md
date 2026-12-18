@@ -6,14 +6,17 @@ My daughter moved to Toronto and started learning English. She often understands
 
 ## Try a conversation
 
-1. Create an account with an email and a password of at least eight characters, or continue with Google. The hosted app provides the AI access.
-2. Choose **Apartment viewing** or describe your own situation in English or Spanish. **Free speech** starts a voice conversation without a script.
+Select **Start practicing** and choose a situation. Try two replies, listen to the questions, and see a short explanation in Spanish. You can skip the warm-up or sign in directly.
+
+1. Select **Save my progress**. Create an account with an email and a password of at least eight characters, or continue with Google. The hosted app provides the AI access.
+2. Review your warm-up phrases and select **Practice out loud** to continue the same situation. Or choose **Apartment viewing** or describe your own situation in English or Spanish. **Free speech** starts a voice conversation without a script.
 3. Select **Start speaking**, allow microphone access, and wait for the first question. Speak naturally and pause for about two seconds. You can also choose **Use text**.
 4. Select **I’m stuck** to see the question in Spanish. Reveal a sentence starter and then a sample answer if needed. Voice input pauses while you read. Resume your mic to answer. In text mode, **Retry** replaces the last exchange.
 5. After at least one reply, select **Finish & review**. Listen to a suggested phrase, try writing it from memory, then revisit the report in **History**. You can delete individual reports.
 
 ## What runs where
 
+- **Warm-up**. When you choose to save, the tab keeps the selected situation, answer choices and translation count for up to an hour to carry them through sign-in. They become part of your Supabase Auth profile. Existing saved warm-ups take priority. The exercise needs no microphone or AI calls.
 - **Web**. Next.js and React render the conversation, subtitles, and a voice visualization driven by the audio signal. Supabase Auth manages the session.
 - **API**. NestJS verifies the session with Supabase on each GraphQL POST. The [schema](apps/api/src/schema.ts) uses GraphQL.js. [Resolvers](apps/api/src/resolvers) bind the verified account to [services](apps/api/src/services). [Storage](apps/api/src/storage) uses Prisma with the Supabase PostgreSQL connection pooler. The browser has no direct table access.
 - **Voice**. The server exchanges the browser's SDP offer with OpenAI. Audio then travels directly over WebRTC. The app uses gpt-realtime-mini for conversation and gpt-4o-mini-transcribe for learner captions.

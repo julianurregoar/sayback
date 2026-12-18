@@ -9,6 +9,32 @@ test('visitors can reach signup without horizontal scrolling', async ({ page }) 
     true,
   )
   await page.getByRole('button', { name: 'Start practicing' }).click()
+  await expect(page.getByRole('button', { name: /Meeting people/ })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  )
+  await page.getByRole('button', { name: 'Skip warm-up' }).click()
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Create account', exact: true })).toBeVisible()
+})
+
+test('a visitor can review a mistake and try the question again', async ({ page }) => {
+  await page.goto('/')
+  const click = (name: string | RegExp) => page.getByRole('button', { name }).click()
+  await click('Start practicing')
+  await click(/Work and interviews/)
+  await click('I work at a bookstore last year.')
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Try the highlighted reply.' }),
+  ).toContainText('Usa el pasado')
+  await click('Next question')
+  await click('Back')
+  await click('I worked at a bookstore last year.')
+  await click('Next question')
+  await click('I enjoyed helping people.')
+  await click('See my progress')
+  await expect(page.getByText(/2 of 2 correct/)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  )
 })
