@@ -8,7 +8,7 @@ import * as coach from './services/coach.js'
 const service = new PracticeService(practices, coach, reserve)
 const schema = buildSchema(`
  input Line {role:String!,text:String!,hints:Int}
- input Conversation {topic:String!,turns:[Line!]!}
+ input Conversation {coach:String,topic:String!,turns:[Line!]!}
  type Turn {role:String!,text:String!,hints:Int}
  type Tip {translation:String!, starter:String!, example:String!}
  type Fix {said:String!,better:String!,why:String!}
@@ -17,7 +17,7 @@ const schema = buildSchema(`
  type SuggestedPractice {topic:String!,focus:String!,assisted:Int!,replies:Int!}
  type Query {history:[Practice!]!,suggestion:SuggestedPractice}
  type Mutation {
-  connect(topic:String!,sdp:String!):String!
+  connect(topic:String!,sdp:String!,coach:String):String!
   answer(input:Conversation!):String!
   help(input:Conversation!):Tip!
   finish(input:Conversation!):Practice!

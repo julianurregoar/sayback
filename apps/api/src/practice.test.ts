@@ -150,3 +150,16 @@ test('history, recommendation and deletion use the verified owner and ignore inc
   await api.remove({ id: '1' })
   assert.deepEqual(calls, ['recent alice', 'recent alice', 'remove alice 1'])
 })
+
+test('coach selection is limited to known profiles and preserves the scenario', async () => {
+  const { conversation, instructions } = await import('./services/coach.js')
+  assert.equal(conversation.safeParse({ ...sample, coach: 'unknown' }).success, false)
+  for (const coach of ['Mia', 'Zoe', 'Oliver', 'James', 'Lily']) {
+    const c = conversation.parse({ ...sample, coach })
+    assert.ok(instructions(c.topic, c.coach).includes(coach))
+    assert.ok(instructions(c.topic, c.coach).includes('Coffee order'))
+    assert.ok(
+      instructions('Free speech', c.coach).includes('What would you like to talk about today?'),
+    )
+  }
+})
