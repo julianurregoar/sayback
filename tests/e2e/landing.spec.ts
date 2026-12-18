@@ -143,3 +143,27 @@ test('fictional progress examples open the matching warm-up', async ({ page }) =
   await spanish.getByRole('button', { name: 'Practica una entrevista' }).click()
   await expect(page.getByRole('heading', { name: 'Where did you work before?' })).toBeVisible()
 })
+
+test('the authentication preview follows the selected coach and preserves form input', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
+  await click('Next coach')
+  await click('Sign in')
+  const preview = page.getByRole('complementary', { name: 'Coach preview' })
+  await expect(preview).toContainText('James')
+  await click('Play James’s voice')
+  await expect(preview.locator('audio')).toHaveJSProperty('paused', false)
+  await click('Create account')
+  await expect(preview.locator('audio')).toHaveJSProperty('paused', true)
+  const email = page.getByLabel('Email', { exact: true })
+  await email.fill('learner@example.org')
+  await click('Next coach')
+  await expect(page.getByRole('heading', { name: 'Practice with Lily' })).toBeVisible()
+  await expect(email).toHaveValue('learner@example.org')
+  await click('Español')
+  await expect(page.getByRole('heading', { name: 'Practica con Lily' })).toBeVisible()
+  await expect(page.getByText('Relajada y amable')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})

@@ -7,7 +7,8 @@ import { Workspace } from './workspace'
 import { useState, useEffect } from 'react'
 import { ArrowRight, AudioLines, ChevronLeft, LoaderCircle } from 'lucide-react'
 import { auth } from './client'
-import { Orb } from './orb'
+import { AuthCoach } from './auth-coach'
+import { useForm } from 'react-hook-form'
 import type { Session } from '@supabase/supabase-js'
 
 export function Logo() {
@@ -22,6 +23,9 @@ export function Logo() {
 export default function Page() {
   const { ui, message } = useLanguage()
 
+  const { register, handleSubmit, reset } = useForm<{ email: string; password: string }>({
+    shouldUnregister: true,
+  })
   const [coach, select] = useState(defaultCoach)
   useEffect(() => {
     try {
@@ -71,6 +75,8 @@ export default function Page() {
   useEffect(() => {
     const sub = auth.onAuthStateChange((event, session) => {
       user(session)
+      const savedCoach = coaches.find((c) => c.name === session?.user.user_metadata.coach)
+      if (savedCoach) remember(savedCoach)
       if (event === 'SIGNED_OUT') {
         keepWarmup()
         setDraft(undefined)
@@ -81,17 +87,22 @@ export default function Page() {
     }).data.subscription
     return () => sub.unsubscribe()
   }, [])
+  function remember(person: typeof defaultCoach) {
+    select(person)
+    try {
+      localStorage.setItem('sayback.coach', person.name)
+    } catch {
+      /* Session only. */
+    }
+  }
   function change(next: typeof mode) {
     if (next === 'home' || next === 'warm') {
       keepWarmup()
       setDraft(undefined)
     }
     alert('')
-    try {
-      localStorage.setItem('sayback.coach', coach.name)
-    } catch {
-      /* Keep the selection in memory. */
-    }
+    reset()
+    remember(coach)
     set(next)
   }
   if (session)
@@ -141,13 +152,8 @@ export default function Page() {
             key={mode}
             className="auth"
             aria-busy={busy}
-            onSubmit={async (e) => {
-              e.preventDefault()
-              const form = new FormData(e.currentTarget)
-              const credentials = {
-                email: String(form.get('email')).trim(),
-                password: String(form.get('password')),
-              }
+            onSubmit={handleSubmit(async ({ email, password }) => {
+              const credentials = { email: email.trim(), password }
               wait(true)
               alert('')
               try {
@@ -162,13 +168,16 @@ export default function Page() {
                       })
                 if (error) throw error
                 if (!data.session) alert('Check your email to confirm your account.')
-                else set('home')
+                else {
+                  reset()
+                  set('home')
+                }
               } catch (e) {
                 alert((e as Error).message)
               } finally {
                 wait(false)
               }
-            }}
+            })}
           >
             <button type="button" className="quiet" onClick={() => change('home')}>
               <ChevronLeft size={15} /> {ui.back}
@@ -180,6 +189,11 @@ export default function Page() {
                   ? ui.saveTitle
                   : ui.practiceWith + ' ' + coach.name}
             </h2>
+            <p className="auth-context">
+              {mode === 'in'
+                ? ui.resumeCoach
+                : (draft ? ui.keepCoach : ui.createCoach).replace('{name}', coach.name)}
+            </p>
             {google && (
               <>
                 <button
@@ -210,7 +224,7 @@ export default function Page() {
               {ui.email}
               <input
                 type="email"
-                name="email"
+                {...register('email')}
                 autoComplete="email"
                 placeholder="you@example.com"
                 required
@@ -221,7 +235,7 @@ export default function Page() {
               <input
                 type="password"
                 minLength={mode === 'up' ? 8 : 1}
-                name="password"
+                {...register('password')}
                 autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
                 placeholder={mode === 'up' ? ui.minPassword : ui.yourPassword}
                 required
@@ -246,9 +260,11 @@ export default function Page() {
               {mode === 'in' ? ui.newHere : ui.registered}
             </button>
           </form>
-          <aside>
-            <Orb />
-          </aside>
+          <AuthCoach
+            key={mode + coach.name}
+            coach={coach}
+            select={mode === 'up' && !busy ? remember : undefined}
+          />
         </section>
       )}
     </main>

@@ -54,6 +54,7 @@ test('new learner can register, sign out and return with their password', async 
   await expect(signIn).toBeVisible()
 
   await signIn.click()
+  await expect(page.getByRole('complementary', { name: 'Coach preview' })).toContainText('James')
   await page.getByLabel('Email', { exact: true }).fill(email)
   const input = page.getByLabel('Password', { exact: true })
   await input.fill(randomUUID())

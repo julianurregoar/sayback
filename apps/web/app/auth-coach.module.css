@@ -1,0 +1,132 @@
+.card {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 40%, #e2d9fb, #f4f0fc 76%);
+  border-radius: 32px;
+  border: 1px solid #e6e0ef;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px 36px;
+  gap: 22px;
+  min-width: 0;
+}
+.portrait {
+  position: relative;
+  width: min(62%, 286px);
+}
+.portrait img {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px white,
+    0 0 0 8px #977ce2,
+    0 18px 35px #55378626;
+}
+.portrait span {
+  position: absolute;
+  top: 2%;
+  right: -12%;
+  background: white;
+  padding: 10px 18px;
+  border-radius: 26px 26px 26px 4px;
+  rotate: 7deg;
+  box-shadow: 0 4px 12px #33115b16;
+  font-weight: 500;
+}
+.caption {
+  text-align: center;
+  color: #585167;
+}
+.caption strong {
+  display: block;
+  color: #6242bb;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.preview,
+.arrows button {
+  background: white;
+  color: #6242bb;
+  box-shadow: 0 2px 8px #33115b16;
+  border-radius: 999px;
+}
+.preview {
+  padding: 12px 24px;
+}
+.arrows {
+  display: contents;
+}
+.arrows button {
+  position: absolute;
+  top: 37%;
+  width: 38px;
+  height: 38px;
+}
+.arrows button:first-child {
+  left: 4%;
+}
+.arrows button:last-child {
+  right: 4%;
+}
+.card button:hover {
+  background: #6846c8;
+  color: white;
+}
+@media (max-width: 760px) {
+  .card {
+    grid-row: 1;
+    flex-direction: row;
+    padding: 17px;
+    gap: 15px;
+    border-radius: 20px;
+    flex-wrap: wrap;
+  }
+  .portrait {
+    width: 55px;
+  }
+  .portrait img {
+    box-shadow:
+      0 0 0 2px white,
+      0 0 0 4px #977ce2;
+  }
+  .portrait span,
+  .preview span {
+    display: none;
+  }
+  .caption {
+    text-align: left;
+    flex: 1;
+    font-size: 13px;
+  }
+  .caption strong {
+    font-size: 21px;
+  }
+  .preview {
+    padding: 12px;
+  }
+  .arrows {
+    display: flex;
+    gap: 5px;
+  }
+  .arrows button {
+    position: static;
+    width: 32px;
+    height: 36px;
+  }
+}
+@media (max-width: 410px) {
+  .card {
+    padding: 13px 10px;
+    gap: 10px;
+  }
+  .portrait {
+    width: 44px;
+  }
+  .caption {
+    font-size: 12px;
+  }
+  .arrows {
+    gap: 3px;
+  }
+}

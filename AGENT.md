@@ -18,7 +18,7 @@ Change the UI and its tests together. Update [README.md](README.md) when a workf
 
 ## Web conventions
 
-Tailwind CSS 4 and Playwright are installed. The current web app also uses native controls and CSS modules. **shadcn/ui and React Hook Form are conventions for new work.** The web package has no generated shadcn primitives or React Hook Form dependency yet. Set these up as part of the first feature that needs them.
+Tailwind CSS 4, React Hook Form and Playwright are installed. See the authentication form in `apps/web/app/page.tsx` for the form submission pattern. The web app also uses native controls and CSS modules. Add shadcn/ui primitives when a feature first needs them.
 
 - **Tailwind CSS** handles layout, spacing and responsive states. Reuse the tokens in `apps/web/app/style.css` and the typography in [DESIGN.md](DESIGN.md). Keep specialized visual effects and exercise styles scoped to their components.
 - **shadcn/ui** provides reusable controls. Add the necessary primitives under `apps/web/components/ui/`, import each directly, and extend shared variants instead of copying controls across features. Keep these components presentational. Use links for destinations and buttons for actions. Preserve visible focus and accessible labels.

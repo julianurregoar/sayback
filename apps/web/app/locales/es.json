@@ -230,5 +230,10 @@
   "interviewLesson": "Mateo usa el pasado para describir su experiencia laboral.",
   "neighbourLesson": "Elena hace otra pregunta para continuar la conversación.",
   "tryCoffee": "Pide un café",
-  "tryInterview": "Practica una entrevista"
+  "tryInterview": "Practica una entrevista",
+  "coachProfile": "Vista previa del coach",
+  "pausePreview": "Pausar",
+  "resumeCoach": "Inicia sesión para continuar con tu coach y revisar tu progreso.",
+  "createCoach": "Crea una cuenta para empezar tu primera conversación con {name}.",
+  "keepCoach": "Guarda tus dos respuestas y sigue practicando con {name}."
 }
