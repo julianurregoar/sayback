@@ -177,7 +177,7 @@ export function Workspace({
       ) : archive ? (
         <Archive coach={coach.name} open={open} start={home} />
       ) : (
-        <Library coach={coach} stored={stored} start={start} />
+        <Library history={() => show(true)} coach={coach} stored={stored} start={start} />
       )}
     </main>
   )

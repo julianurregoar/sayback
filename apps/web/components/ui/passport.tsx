@@ -1,3 +1,4 @@
+import { QuickCard } from './quick-card'
 import { CoachNote } from './coach-photo'
 import Link from 'next/link'
 import { MapPinned } from 'lucide-react'
@@ -16,10 +17,12 @@ export function Passport({
   coach,
   start,
   practiceId,
+  compact = false,
 }: {
   coach: string
   start?: (topic: string) => void
   practiceId?: string
+  compact?: boolean
 }) {
   const { ui, locale } = useLanguage()
   const [visible, setVisible] = useState(false)
@@ -50,7 +53,10 @@ export function Passport({
   const designs = useStampDesigns(data?.latestTopic)
   if (failed)
     return (
-      <div className={styles.strip}>
+      <div
+        className={styles.strip}
+        style={compact ? { gridColumn: '1 / -1', marginTop: 0 } : undefined}
+      >
         <StampIcon size={24} />
         <div className="flex-1">
           <strong>{ui.passport}</strong>
@@ -79,6 +85,15 @@ export function Passport({
         )}
       </div>
     )
+  if (!data && compact)
+    return (
+      <div
+        role="status"
+        className="flex items-center justify-center rounded-2xl border border-stone-200 text-xs text-stone-500"
+      >
+        {ui.loading}
+      </div>
+    )
   if (!data)
     return (
       <div className={styles.strip} role="status">
@@ -103,38 +118,46 @@ export function Passport({
     : data.stamps.length
       ? data.stamps.slice(-3).flatMap((s) => designs.filter((d) => d.code === s.code))
       : designs.slice(0, 3)
+  function showPassport() {
+    setVisible(true)
+    dialog.current?.showModal()
+  }
   return (
     <>
-      <button
-        className={styles.strip}
-        onClick={() => {
-          setVisible(true)
-          dialog.current?.showModal()
-        }}
-        aria-haspopup="dialog"
-      >
-        <span className={styles.stack} data-earned={!!here.length}>
-          {preview.map((d) => (
-            <Stamp key={d.code} design={d} earned />
-          ))}
-        </span>
-        <span className="flex-1">
-          <strong>{here.length ? ui.stampHere : ui.passport}</strong>
-          <span className={styles.detail}>
-            {here.length
-              ? here.map((d) => d.title).join(' · ')
-              : !earned.size
-                ? ui.stampIntro
-                : !remaining.length
-                  ? ui.stampAll
-                  : ui.stampMore}
+      {compact ? (
+        <QuickCard
+          dialog
+          name={ui.passport + ' · ' + count}
+          icon={<StampIcon size={19} />}
+          label={ui.quickPassport}
+          detail={count}
+          onClick={showPassport}
+        />
+      ) : (
+        <button className={styles.strip} onClick={showPassport} aria-haspopup="dialog">
+          <span className={styles.stack} data-earned={!!here.length}>
+            {preview.map((d) => (
+              <Stamp key={d.code} design={d} earned />
+            ))}
           </span>
-        </span>
-        <span className={styles.total}>
-          {count}
-          <ChevronRight size={16} />
-        </span>
-      </button>
+          <span className="flex-1">
+            <strong>{here.length ? ui.stampHere : ui.passport}</strong>
+            <span className={styles.detail}>
+              {here.length
+                ? here.map((d) => d.title).join(' · ')
+                : !earned.size
+                  ? ui.stampIntro
+                  : !remaining.length
+                    ? ui.stampAll
+                    : ui.stampMore}
+            </span>
+          </span>
+          <span className={styles.total}>
+            {count}
+            <ChevronRight size={16} />
+          </span>
+        </button>
+      )}
       <dialog
         ref={dialog}
         className={styles.book}
