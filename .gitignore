@@ -9,3 +9,9 @@ dist
 .DS_Store
 next-env.d.ts
 /apps/api/generated/
+
+# Local browser test outputs
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.auth/

@@ -6,7 +6,11 @@ settings:
 
 importers:
 
-  .: {}
+  .:
+    devDependencies:
+      '@playwright/test':
+        specifier: ^1.66.1
+        version: 1.66.1
 
   apps/api:
     dependencies:
@@ -70,13 +74,13 @@ importers:
         version: 4.3.5
       geist:
         specifier: ^1
-        version: 1.10.0(next@16.4.6(@types/node@24.19.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))
+        version: 1.10.0(next@16.4.6(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))
       lucide-react:
         specifier: 1.57.0
         version: 1.57.0(@types/react@19.3.4)(react@19.2.8)
       next:
         specifier: 16.4.6
-        version: 16.4.6(@types/node@24.19.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        version: 16.4.6(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       react:
         specifier: 19.2.8
         version: 19.2.8
@@ -544,6 +548,11 @@ packages:
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
+
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@prisma/adapter-pg@6.19.0':
     resolution: {integrity: sha512-F8f2kvU+igmxERA9oM+D2maMaxrST1P6vO7ayvdlAdcJI47nKNPdkLBGZKic9otghfA9CQnjNOGB56q2VXqnHw==}
@@ -1253,6 +1262,16 @@ packages:
   pkg-types@2.4.0:
     resolution: {integrity: sha512-07Fys7iVx0X6TcviMOgogM1Lk33ZyqOezMnU79S+kffWqwolG/5W9V8EgQSeYCIfFTYVgssRbnH630Oa2+soBA==}
 
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   postcss@8.5.23:
     resolution: {integrity: sha512-g50586zr4bZmwFiTlflMu8E0bDTb5I5gertgwAKmsdUlTQIhZtunzUlD1WSzwcVWPoAVpsrA6vlfCD7oXvRwgg==}
     engines: {node: ^10 || ^12 || >=14}
@@ -1787,6 +1806,10 @@ snapshots:
   '@next/swc-win32-x64-msvc@16.4.6':
     optional: true
 
+  '@playwright/test@1.66.1':
+    dependencies:
+      playwright: 1.66.1
+
   '@prisma/adapter-pg@6.19.0':
     dependencies:
       '@prisma/driver-adapter-utils': 6.19.0
@@ -2211,9 +2234,9 @@ snapshots:
 
   function-bind@1.1.2: {}
 
-  geist@1.10.0(next@16.4.6(@types/node@24.19.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)):
+  geist@1.10.0(next@16.4.6(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)):
     optionalDependencies:
-      next: 16.4.6(@types/node@24.19.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      next: 16.4.6(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
 
   get-intrinsic@1.3.0:
     dependencies:
@@ -2376,7 +2399,7 @@ snapshots:
     dependencies:
       content-type: 2.1.0
 
-  next@16.4.6(@types/node@24.19.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
+  next@16.4.6(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
     dependencies:
       '@next/env': 16.4.6
       '@swc/helpers': 0.5.23
@@ -2395,6 +2418,7 @@ snapshots:
       '@next/swc-linux-x64-musl': 16.4.6
       '@next/swc-win32-arm64-msvc': 16.4.6
       '@next/swc-win32-x64-msvc': 16.4.6
+      '@playwright/test': 1.66.1
       sharp: 0.35.6(@types/node@24.19.5)
     transitivePeerDependencies:
       - '@babel/core'
@@ -2473,6 +2497,12 @@ snapshots:
       confbox: 0.3.2
       exsolve: 1.3.1
       pathe: 2.0.3
+
+  playwright-core@1.66.1: {}
+
+  playwright@1.66.1:
+    dependencies:
+      playwright-core: 1.66.1
 
   postcss@8.5.23:
     dependencies:
