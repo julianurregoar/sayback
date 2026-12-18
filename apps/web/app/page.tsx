@@ -35,6 +35,7 @@ export default function Page() {
   const [google, enableGoogle] = useState(false)
   const [session, user] = useState<Session | null | undefined>()
   const [mode, set] = useState<'in' | 'up' | 'warm' | 'home'>('home')
+  const [initialGoal, setGoal] = useState<number>()
   const [draft, setDraft] = useState<Progress>()
   const [busy, wait] = useState(false),
     [error, alert] = useState('')
@@ -115,6 +116,7 @@ export default function Page() {
       </header>
       {mode === 'warm' ? (
         <Warmup
+          initialGoal={initialGoal}
           back={() => change('home')}
           skip={() => change('up')}
           complete={(value) => {
@@ -124,7 +126,15 @@ export default function Page() {
           }}
         />
       ) : mode === 'home' ? (
-        <Landing coach={coach} select={select} start={() => change('warm')} />
+        <Landing
+          coach={coach}
+          select={select}
+          start={(goal) => {
+            setGoal(goal)
+            change('warm')
+            window.scrollTo(0, 0)
+          }}
+        />
       ) : (
         <section className="hero">
           <form

@@ -12,7 +12,7 @@ Select **Install SayBack** in the footer. On iPhone or iPad, open the site in Sa
 
 ## Try a conversation
 
-Listen to the five AI coaches and choose a voice and style. Your browser remembers the selection for signed-in practice. Select **Start practicing** and choose a situation. Try two replies, listen to the questions, and see a short explanation in Spanish. You can skip the warm-up or sign in directly.
+Explore three fictional before-and-after examples or go straight to a warm-up. Listen to the five AI coaches and choose a voice and style. Your browser remembers the selection for signed-in practice. Select **Start practicing** and choose a situation. Try two replies, listen to the questions, and see a short explanation in Spanish. You can skip the warm-up or sign in directly.
 
 1. Select **Save my progress**. Create an account with an email and a password of at least eight characters, or continue with Google. The hosted app provides the AI access.
 2. Review your warm-up phrases and select **Practice out loud** to continue the same situation. Or choose **Apartment viewing** or describe your own situation in English or Spanish. **Free speech** starts a voice conversation without a script.

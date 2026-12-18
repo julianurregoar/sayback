@@ -1,4 +1,5 @@
 import { useLanguage } from './language'
+import { LearnerStories } from './learner-stories'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -70,7 +71,7 @@ export function Landing({
 }: {
   coach: Coach
   select: (coach: Coach) => void
-  start: () => void
+  start: (goal?: number) => void
 }) {
   const { ui, translate } = useLanguage()
   const touch = useRef<number | null>(null)
@@ -218,7 +219,7 @@ export function Landing({
           </p>
         )}
         <div aria-live="polite">
-          <button className={styles.cta} onClick={start}>
+          <button className={styles.cta} onClick={() => start()}>
             {ui.coachStart} {coach.name}
             <ArrowRight size={19} />
           </button>
@@ -232,6 +233,7 @@ export function Landing({
           </span>
         ))}
       </div>
+      <LearnerStories start={start} />
     </section>
   )
 }

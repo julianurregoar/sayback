@@ -214,5 +214,17 @@
   "coachDetail7": "Help in Spanish",
   "coachDetail8": "Stuck on a question? See it in Spanish or get the first few words of your reply.",
   "coachDetail9": "Gentle feedback",
-  "coachDetail10": "After practice, see what went well and try a more natural way to say something."
+  "coachDetail10": "After practice, see what went well and try a more natural way to say something.",
+  "progressHeading": "What progress looks like",
+  "progressNote": "Three fictional learners, with examples from the SayBack warm-up.",
+  "firstAttempt": "First try",
+  "afterPractice": "After practice",
+  "coffeeStory": "Sofía orders her coffee",
+  "interviewStory": "Mateo talks about his last job",
+  "neighbourStory": "Elena meets a neighbour",
+  "coffeeLesson": "Sofía puts the size before the drink when she orders.",
+  "interviewLesson": "Mateo uses the past tense to describe his work experience.",
+  "neighbourLesson": "Elena asks a follow-up question to keep the conversation going.",
+  "tryCoffee": "Order a coffee",
+  "tryInterview": "Try an interview"
 }

@@ -214,5 +214,17 @@
   "coachDetail7": "Ayuda en español",
   "coachDetail8": "¿No entiendes una pregunta? Léela en español o pide las primeras palabras de tu respuesta.",
   "coachDetail9": "Consejos amables",
-  "coachDetail10": "Al terminar, descubre qué hiciste bien y cómo expresarte con más naturalidad."
+  "coachDetail10": "Al terminar, descubre qué hiciste bien y cómo expresarte con más naturalidad.",
+  "progressHeading": "Así se ve el progreso",
+  "progressNote": "Tres estudiantes ficticios con ejemplos de la práctica inicial de SayBack.",
+  "firstAttempt": "Primer intento",
+  "afterPractice": "Después de practicar",
+  "coffeeStory": "Sofía pide su café",
+  "interviewStory": "Mateo habla de su último trabajo",
+  "neighbourStory": "Elena conoce a un vecino",
+  "coffeeLesson": "Sofía dice el tamaño antes del nombre de la bebida.",
+  "interviewLesson": "Mateo usa el pasado para describir su experiencia laboral.",
+  "neighbourLesson": "Elena hace otra pregunta para continuar la conversación.",
+  "tryCoffee": "Pide un café",
+  "tryInterview": "Practica una entrevista"
 }
