@@ -1,4 +1,4 @@
-import {PrismaClient} from '../generated/index.js'
+import {PrismaClient} from '../generated/esm/client.js'
 import {PrismaPg} from '@prisma/adapter-pg'
 import {ca} from './cert.js'
 import {createClient} from '@supabase/supabase-js'
