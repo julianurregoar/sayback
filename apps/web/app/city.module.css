@@ -220,3 +220,23 @@
   padding: 8px 12px;
   font-size: 13px;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .challenge[data-visited='true'] svg {
+    animation: collect 0.38s ease-out;
+  }
+}
+@keyframes collect {
+  from {
+    scale: 1.45;
+    opacity: 0;
+    rotate: 8deg;
+  }
+  70% {
+    scale: 0.9;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}

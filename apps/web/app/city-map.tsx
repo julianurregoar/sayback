@@ -192,7 +192,12 @@ export function CityMap({
               place={place}
               design={design}
               active={selected.code === place.code}
-              select={() => select(place.code)}
+              select={() => {
+                if (selected.code === place.code) {
+                  map.setCenter({ lat: place.lat, lng: place.lng })
+                  map.setZoom(16)
+                } else select(place.code)
+              }}
             />
           ) : null
         })}

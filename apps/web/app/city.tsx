@@ -111,14 +111,7 @@ function CheckIn({
           {start && (
             <>
               <p>{ui.cityReflect}</p>
-              <button
-                className="primary"
-                onClick={() =>
-                  start(
-                    'Talk to a friend about practicing English in the city. Ask me how it went, what I said and what I could try next time.',
-                  )
-                }
-              >
+              <button className="primary" onClick={() => start(en.cityDebrief)}>
                 {ui.cityTalk}
               </button>
             </>
@@ -214,7 +207,7 @@ export function City({
               <ChevronRight size={17} />
             </button>
           </div>
-          <div className={styles.challenge} aria-live="polite">
+          <div className={styles.challenge} aria-live="polite" data-visited={place.visited}>
             <Stamp key={place.code + place.visited} design={design} earned />
             <div>
               <strong>{design.title}</strong>
