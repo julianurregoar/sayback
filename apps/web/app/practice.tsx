@@ -48,56 +48,59 @@ export function Practice({
   const [mode, choose] = useState<'choose' | 'voice' | 'text'>('choose')
   const [status, state] = useState(''),
     [muted, pause] = useState(false)
+  const [blocked, block] = useState(false)
+  const [deadline, setDeadline] = useState(0)
   const [remaining, clock] = useState(300)
-  const liveCall = mode === 'voice' && status !== 'Connecting'
+  const waiting = status === 'Connecting' || status === 'Reconnecting'
+  const unavailable = status === 'Voice paused'
+  const liveCall = mode === 'voice' && !!deadline && !unavailable
   useEffect(() => {
     if (!liveCall) return
-    const deadline = Date.now() + 300000
     const interval = setInterval(
       () => clock(Math.max(0, Math.ceil((deadline - Date.now()) / 1000))),
       1000,
     )
     return () => clearInterval(interval)
-  }, [liveCall])
-  const controller = useRef<AbortController | null>(null)
-  const voice = useRef<Awaited<ReturnType<typeof startVoice>> | null>(null)
+  }, [liveCall, deadline])
+  const voice = useRef<ReturnType<typeof startVoice> | null>(null)
   const power = useRef(0),
     hintCount = useRef(0)
   function disconnect() {
-    controller.current?.abort()
-    controller.current = null
+    voice.current?.stop()
     voice.current = null
   }
-  useEffect(() => () => controller.current?.abort(), [])
+  useEffect(() => disconnect, [])
   function useText() {
     disconnect()
     choose('text')
     warn('')
     if (!turns.length) answer()
   }
-  const speak = useCallback(async () => {
-    choose('voice')
-    state('Connecting')
-    warn('')
-    pause(false)
-    clock(300)
-    const handle = new AbortController()
-    controller.current = handle
-    function fallback(message: string) {
-      if (handle.signal.aborted) return
+  const speak = useCallback(
+    (history: Turn[] = []) => {
       disconnect()
-      warn(message)
-      choose('text')
-    }
-    try {
-      const live = await startVoice(
+      window.speechSynthesis?.cancel()
+      choose('voice')
+      state('Connecting')
+      warn('')
+      pause(false)
+      block(false)
+      clock(300)
+      setDeadline(0)
+      voice.current = startVoice(
         topic,
         {
           onLevel: (v) => {
             power.current = v
           },
+          onPlaybackBlocked: block,
+          onReady: () => setDeadline(Date.now() + 300000),
           onState: state,
-          onError: fallback,
+          onError: (reason) => {
+            state('Voice paused')
+            block(false)
+            warn(reason)
+          },
           onTurn: (line) => {
             const t = { ...line, hints: line.role === 'me' ? hintCount.current : 0 }
             setTurns((prev) => [...prev, t].slice(-60))
@@ -106,28 +109,29 @@ export function Practice({
             hintCount.current = 0
           },
         },
-        handle.signal,
+        history,
         coach,
       )
-      if (!handle.signal.aborted) voice.current = live
-    } catch (e) {
-      fallback((e as Error).message)
-    }
-  }, [topic, coach])
+    },
+    [topic, coach],
+  )
   function toggleMute() {
     voice.current?.mute(!muted)
     pause(!muted)
   }
   const question = turns.at(-1)
-  const cue = muted
-    ? ui.resumeTip
-    : status === 'Connecting'
-      ? ui.allow
-      : status === 'Speaking'
-        ? ui.listenTip
-        : status === 'Thinking'
-          ? ui.waiting
-          : ui.yourTurn
+  const cue =
+    status === 'Reconnecting'
+      ? ui.reconnectTip
+      : muted
+        ? ui.resumeTip
+        : status === 'Connecting'
+          ? ui.allow
+          : status === 'Speaking'
+            ? ui.listenTip
+            : status === 'Thinking'
+              ? ui.waiting
+              : ui.yourTurn
   const replies = turns.filter((t) => t.role === 'me').length
   const locked = !!busy
   useEffect(() => {
@@ -160,7 +164,7 @@ export function Practice({
   }
 
   function stuck() {
-    if (mode === 'voice' && !muted) toggleMute()
+    if (mode === 'voice' && !unavailable && !muted) toggleMute()
     if (help) {
       hintCount.current = Math.min(depth + 1, 3)
       reveal(hintCount.current)
@@ -188,7 +192,7 @@ export function Practice({
     })
   }
   function replay(line: string) {
-    if (mode === 'voice' && !muted) toggleMute()
+    if (mode === 'voice' && !unavailable && !muted) toggleMute()
     if (!window.speechSynthesis) {
       warn('Playback is unavailable in this browser.')
       return
@@ -225,7 +229,7 @@ export function Practice({
         <h2>{topicLabel(topic).split(' · ')[0]}</h2>
         <p>{topicLabel(topic).split(' · ')[1] || ui.rehearseTip}</p>
         <div className="flex gap-3 justify-center flex-wrap">
-          <button className="primary" onClick={speak}>
+          <button className="primary" onClick={() => speak(turns)}>
             <Mic size={18} /> {ui.speak}
           </button>
           <button className="ghost" onClick={useText}>
@@ -258,9 +262,10 @@ export function Practice({
       <div className="studio">
         <div className="presence">
           <Orb level={power} />
+          <h2>{topicLabel(topic).split(' · ')[0]}</h2>
           <div role="status" className="label">
             <i />
-            {translate(busy || (mode === 'voice' ? status : ui.textPractice))}
+            {coach} · {translate(busy || (mode === 'voice' ? status : ui.textPractice))}
             {liveCall && (
               <span className="tabular-nums">
                 · {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}{' '}
@@ -268,24 +273,23 @@ export function Practice({
               </span>
             )}
           </div>
-          <h2>{topicLabel(topic).split(' · ')[0]}</h2>
           <p>{free ? ui.anything : topicLabel(topic).split(' · ')[1]}</p>
-          {mode === 'voice' && (
-            <div className="mt-4 flex items-center gap-2">
-              <button className="primary" disabled={status === 'Connecting'} onClick={toggleMute}>
-                {muted ? <Mic size={17} /> : <MicOff size={17} />}
-                {muted ? ui.resume : ui.mute}
-              </button>
-              <button className="quiet" onClick={useText}>
-                <Keyboard size={17} /> {ui.text}
-              </button>
-            </div>
-          )}
         </div>
         <div className="dialogue">
           <div className="lines" role="log" aria-label={ui.transcript} ref={scroll}>
-            {mode === 'voice' && !turns.length && (
-              <p className="subtle">{status === 'Connecting' ? ui.connectingMic : ui.first}</p>
+            {mode === 'voice' && !turns.length && !unavailable && (
+              <p className="subtle">
+                {waiting ? (
+                  <LoaderCircle className="animate-spin" size={20} />
+                ) : (
+                  <Volume2 size={22} />
+                )}
+                {status === 'Reconnecting'
+                  ? ui.reconnecting
+                  : status === 'Connecting'
+                    ? ui.connectingMic
+                    : ui.first}
+              </p>
             )}
             {turns.map((t, i) => (
               <div key={i} className={'turn ' + t.role}>
@@ -328,41 +332,80 @@ export function Practice({
           </div>
           {error && <p role="alert">{message(error)}</p>}
           {mode === 'text' && !turns.length && !busy && (
+            <button onClick={answer} className="ghost">
+              <Keyboard size={15} /> {ui.startText}
+            </button>
+          )}
+          {(mode === 'text' || (question?.role === 'coach' && !unavailable)) && (
             <div className="row">
-              <button onClick={answer} className="ghost">
-                <Keyboard size={15} /> {ui.startText}
-              </button>
-              <button onClick={speak} className="ghost">
-                <Mic size={15} /> {ui.retryVoice}
-              </button>
+              {mode === 'text' && (
+                <button
+                  className="quiet switch-voice"
+                  disabled={locked}
+                  onClick={() => speak(turns)}
+                >
+                  <Mic size={17} />
+                  {ui.speak}
+                </button>
+              )}
+              {question?.role === 'coach' && (
+                <button
+                  disabled={locked || depth >= 3 || (mode === 'voice' && (waiting || unavailable))}
+                  className="quiet"
+                  onClick={stuck}
+                >
+                  <Lightbulb size={17} />
+                  {[ui.stuck, ui.giveStart, ui.showExample, ui.ownWords][depth]}
+                </button>
+              )}
+              {mode === 'text' && turns.length >= 3 && question?.role === 'coach' && (
+                <button
+                  className="quiet"
+                  disabled={locked}
+                  onClick={() => {
+                    setTurns(turns.slice(0, -2))
+                    write(turns.at(-2)!.text)
+                    show(null)
+                    reveal(0)
+                  }}
+                >
+                  <RotateCcw size={15} /> {ui.retry}
+                </button>
+              )}
             </div>
           )}
-          <div className="row">
-            <button
-              disabled={locked || question?.role !== 'coach' || depth >= 3}
-              className="quiet"
-              onClick={stuck}
-            >
-              <Lightbulb size={17} />
-              {[ui.stuck, ui.giveStart, ui.showExample, ui.ownWords][depth]}
-            </button>
-            {mode === 'text' && turns.length >= 3 && question?.role === 'coach' && (
-              <button
-                className="quiet"
-                disabled={locked}
-                onClick={() => {
-                  setTurns(turns.slice(0, -2))
-                  write(turns.at(-2)!.text)
-                  show(null)
-                  reveal(0)
-                }}
-              >
-                <RotateCcw size={15} /> {ui.retry}
-              </button>
-            )}
-          </div>
           {mode === 'voice' ? (
-            <p className="subtle text-center">{cue}</p>
+            <div className="voice-controls">
+              {!unavailable && <p className="subtle text-center">{blocked ? ui.audioTip : cue}</p>}
+              {blocked && (
+                <button className="ghost" onClick={() => voice.current?.play()}>
+                  <Volume2 size={18} />
+                  {ui.enableSound}
+                </button>
+              )}
+              <div className="voice-actions">
+                {unavailable ? (
+                  <button className="primary" disabled={locked} onClick={() => speak(turns)}>
+                    <Mic size={18} />
+                    {ui.retryVoice}
+                  </button>
+                ) : (
+                  <button className="primary" disabled={waiting} onClick={toggleMute}>
+                    {waiting ? (
+                      <LoaderCircle className="animate-spin" size={18} />
+                    ) : muted ? (
+                      <Mic size={18} />
+                    ) : (
+                      <MicOff size={18} />
+                    )}
+                    {waiting ? translate(status) : muted ? ui.resume : ui.mute}
+                  </button>
+                )}
+                <button className="ghost" disabled={locked} onClick={useText}>
+                  <Keyboard size={17} /> {unavailable && !turns.length ? ui.startText : ui.text}
+                </button>
+              </div>
+            </div>
           ) : (
             <form
               className="composer"

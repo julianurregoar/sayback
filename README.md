@@ -20,7 +20,7 @@ Listen to the five AI coaches and choose a voice and style. Your browser remembe
 
 1. Select **Save my progress**. Create an account with an email and a password of at least eight characters, or continue with Google. The hosted app provides the AI access.
 2. Review your warm-up phrases and select **Practice out loud** to continue the same situation. Or choose **Apartment viewing** or describe your own situation in English or Spanish. **Free speech** starts a voice conversation without a script.
-3. Select **Start speaking**, allow microphone access, and wait for the first question. Speak naturally and pause for about two seconds. You can also choose **Use text**.
+3. Select **Start speaking**, allow microphone access, and wait for the first question. Speak naturally and pause for about two seconds. A brief network interruption leaves voice selected. If the call drops, SayBack tries one replacement connection and restores up to 12 recent turns. A replacement uses another voice start and keeps the original timer. You can retry manually or choose **Use text** and return to voice with **Start speaking**.
 4. Select **I’m stuck** to see the question in Spanish. Reveal a sentence starter and then a sample answer if needed. Voice input pauses while you read. Resume your mic to answer. In text mode, **Retry** replaces the last exchange.
 5. After at least one reply, select **Finish & review**. Listen to a suggested phrase, try writing it from memory, then revisit the report in **History**. You can delete individual reports.
 

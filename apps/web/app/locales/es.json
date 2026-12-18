@@ -164,7 +164,7 @@
   "reviewing": "Revisando tu conversación",
   "playback": "Este navegador no permite reproducir audio.",
   "noLive": "Este navegador no permite audio en vivo. Prueba por escrito.",
-  "disconnected": "Se desconectó el audio. Puedes continuar por escrito.",
+  "disconnected": "Se interrumpió la llamada. Revisa tu conexión y vuelve a intentarlo.",
   "allowAudio": "Permite la reproducción de audio o cambia a texto.",
   "transcribe": "No pude transcribir tu voz. Intenta escribir la respuesta.",
   "timeout": "Se agotó el tiempo de conexión. Comprueba el permiso del micrófono o prueba por escrito.",
@@ -256,5 +256,10 @@
   "stampRetry": "No se pudieron cargar los sellos. Reintentar",
   "collected": "Conseguido",
   "toCollect": "Por conseguir",
-  "stampTitle": "Toronto · Vol. 01"
+  "stampTitle": "Toronto · Vol. 01",
+  "reconnecting": "Reconectando",
+  "reconnectTip": "Espera mientras recuperamos la llamada.",
+  "voicePaused": "Voz en pausa",
+  "audioTip": "Toca para escuchar a tu coach.",
+  "enableSound": "Activar audio"
 }

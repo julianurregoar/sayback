@@ -164,7 +164,7 @@
   "reviewing": "Reviewing your conversation",
   "playback": "Playback is unavailable in this browser.",
   "noLive": "Live audio is unavailable in this browser. Try text practice.",
-  "disconnected": "Voice disconnected. You can continue in text.",
+  "disconnected": "Voice connection interrupted. Check your network and try again.",
   "allowAudio": "Allow audio playback or switch to text.",
   "transcribe": "I couldn’t transcribe your voice. Please try typing your answer.",
   "timeout": "Voice setup timed out. Check microphone access or try text.",
@@ -256,5 +256,10 @@
   "stampRetry": "Couldn’t load stamps. Try again",
   "collected": "Collected",
   "toCollect": "To collect",
-  "stampTitle": "Toronto · Vol. 01"
+  "stampTitle": "Toronto · Vol. 01",
+  "reconnecting": "Reconnecting",
+  "reconnectTip": "Hold on while we restore your call.",
+  "voicePaused": "Voice paused",
+  "audioTip": "Tap to hear your coach.",
+  "enableSound": "Enable sound"
 }

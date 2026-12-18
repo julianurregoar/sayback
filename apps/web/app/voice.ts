@@ -5,11 +5,13 @@ import { request, type Turn } from './client'
 type Handlers = {
   onTurn: (turn: Turn) => void
   onState: (state: string) => void
+  onReady: () => void
   onLevel: (level: number) => void
+  onPlaybackBlocked: (blocked: boolean) => void
   onError: (message: string) => void
 }
 
-const connect = `mutation OpenVoice($topic: String!, $sdp: String!, $coach:String) {
+const connectMutation = `mutation OpenVoice($topic: String!, $sdp: String!, $coach:String) {
   result: connect(topic: $topic, sdp: $sdp,coach:$coach)
 }`
 
@@ -36,17 +38,99 @@ function transcript(emit: Handlers['onTurn']) {
   return { reserve, fill }
 }
 
-export async function startVoice(
-  topic: string,
-  handlers: Handlers,
-  signal: AbortSignal,
-  coach?: string,
-) {
-  signal.throwIfAborted()
-  if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
-    throw Error('Live audio is unavailable in this browser. Try text practice.')
-  }
+const lost = 'Voice connection interrupted. Check your network and try again.'
+const complete = 'Five minutes complete. Wrap up for your feedback or continue in text.'
 
+// One practice session can span two peer connections. Keep the timer, mute
+// preference and transcript outside the lifetime of a single connection.
+export function startVoice(topic: string, handlers: Handlers, history: Turn[], coach: string) {
+  let peer: ReturnType<typeof openPeer> | undefined
+  let retry: number | undefined
+  let deadline: number | undefined
+  let muted = false
+  let stopped = false
+  let retried = false
+  const turns = history.slice(-60)
+  function leavePage() {
+    end(lost)
+  }
+  function stop() {
+    if (stopped) return
+    stopped = true
+    window.clearTimeout(retry)
+    window.clearTimeout(deadline)
+    window.removeEventListener('online', connect)
+    window.removeEventListener('pagehide', leavePage)
+    peer?.stop()
+  }
+  function end(reason: string) {
+    if (stopped) return
+    stop()
+    handlers.onError(reason)
+  }
+  function recover(reason: string, temporary = false) {
+    if (stopped) return
+    peer?.stop()
+    peer = undefined
+    handlers.onPlaybackBlocked(false)
+    if (!temporary || retried) return end(reason)
+    retried = true
+    handlers.onState('Reconnecting')
+    if (navigator.onLine) retry = window.setTimeout(connect, 1200)
+    else {
+      window.addEventListener('online', connect, { once: true })
+      retry = window.setTimeout(() => end(lost), 30000)
+    }
+  }
+  function connect() {
+    if (stopped) return
+    window.clearTimeout(retry)
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
+        return end('Live audio is unavailable in this browser. Try text practice.')
+      }
+      peer = openPeer(topic, coach, turns, muted, {
+        ...handlers,
+        onTurn(line) {
+          turns.push(line)
+          handlers.onTurn(line)
+        },
+        onOpen() {
+          if (deadline === undefined) {
+            handlers.onReady()
+            deadline = window.setTimeout(() => end(complete), 300000)
+          }
+        },
+        onError: recover,
+      })
+    } catch {
+      end(lost)
+    }
+  }
+  window.addEventListener('pagehide', leavePage)
+  connect()
+  return {
+    stop,
+    mute(value: boolean) {
+      muted = value
+      peer?.mute(value)
+    },
+    play() {
+      peer?.play()
+    },
+  }
+}
+
+function openPeer(
+  topic: string,
+  coach: string,
+  history: Turn[],
+  initialMute: boolean,
+  handlers: Handlers & {
+    onOpen: () => void
+    onError: (message: string, temporary?: boolean) => void
+  },
+) {
   const pc = new RTCPeerConnection()
   const channel = pc.createDataChannel('oai-events')
   const speaker = new Audio()
@@ -57,29 +141,53 @@ export async function startVoice(
   let frame = 0
   let stopped = false
   let opened = false
-  let muted = false
-  let timeout: number | undefined
-  let rejectStart: (error: Error) => void
-  const started = new Promise<void>((resolve, reject) => {
-    rejectStart = reject
-    channel.onopen = () => {
-      if (stopped) return
-      channel.send(JSON.stringify({ type: 'response.create' }))
-      opened = true
-      state('Thinking')
-      resolve()
+  let muted = initialMute
+  let interrupted = false
+  let activity = 'Thinking'
+  let grace: number | undefined
+  const setup = window.setTimeout(
+    () => fail('Voice setup timed out. Check microphone access or try text.'),
+    35000,
+  )
+  function send(type: string, fields: Record<string, unknown> = {}) {
+    if (stopped) return
+    try {
+      channel.send(JSON.stringify({ type, ...fields }))
+    } catch {
+      disconnected()
     }
-  })
-
+  }
+  channel.onopen = () => {
+    if (stopped) return
+    opened = true
+    window.clearTimeout(setup)
+    handlers.onOpen()
+    // Restore completed exchanges without adding duplicate transcript rows.
+    for (const turn of history.slice(-12)) {
+      const learner = turn.role === 'me'
+      send('conversation.item.create', {
+        item: {
+          type: 'message',
+          role: learner ? 'user' : 'assistant',
+          content: [{ type: learner ? 'input_text' : 'output_text', text: turn.text }],
+        },
+      })
+    }
+    if (history.at(-1)?.role === 'coach') state('Listening')
+    else {
+      send('response.create')
+      state('Thinking')
+    }
+  }
   function state(label: string) {
-    if (!stopped) handlers.onState(muted ? 'Paused' : label)
+    activity = label
+    if (!stopped) handlers.onState(interrupted ? 'Reconnecting' : muted ? 'Paused' : label)
   }
   function stop() {
     if (stopped) return
     stopped = true
-    signal.removeEventListener('abort', stop)
-    window.removeEventListener('pagehide', stop)
-    window.clearTimeout(timeout)
+    window.clearTimeout(setup)
+    window.clearTimeout(grace)
     cancelAnimationFrame(frame)
     microphone?.getTracks().forEach((track) => track.stop())
     channel.close()
@@ -88,39 +196,52 @@ export async function startVoice(
     speaker.srcObject = null
     void context?.close()
     handlers.onLevel(0)
-    if (!opened) rejectStart(new DOMException('Voice cancelled', 'AbortError'))
   }
-  function fail(message: string) {
+  function fail(message: string, temporary = false) {
     if (stopped) return
-    if (!opened) rejectStart(Error(message))
     stop()
-    if (opened) handlers.onError(message)
+    handlers.onError(message, temporary)
   }
   function mute(value: boolean) {
     muted = value
     microphone?.getAudioTracks().forEach((track) => {
       track.enabled = !value
     })
-    state('Listening')
+    state(activity)
   }
-  function deadline(ms: number, message: string) {
-    window.clearTimeout(timeout)
-    timeout = window.setTimeout(() => fail(message), ms)
+  function play() {
+    void speaker
+      .play()
+      .then(() => {
+        if (!stopped) handlers.onPlaybackBlocked(false)
+      })
+      .catch(() => {
+        if (!stopped) handlers.onPlaybackBlocked(true)
+      })
   }
-
-  signal.addEventListener('abort', stop, { once: true })
-  window.addEventListener('pagehide', stop)
-  const disconnected = () => fail('Voice disconnected. You can continue in text.')
+  const disconnected = () => fail(lost, true)
   pc.onconnectionstatechange = () => {
-    if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) disconnected()
+    if (stopped) return
+    if (pc.connectionState === 'failed' || pc.connectionState === 'closed') return disconnected()
+    if (pc.connectionState === 'disconnected' && !interrupted) {
+      // Mobile handoffs often recover without another call or quota charge.
+      interrupted = true
+      state(activity)
+      grace = window.setTimeout(disconnected, 6000)
+    } else if (pc.connectionState === 'connected' && interrupted) {
+      window.clearTimeout(grace)
+      interrupted = false
+      state(opened ? activity : 'Connecting')
+    }
   }
   channel.onclose = channel.onerror = disconnected
   pc.ontrack = ({ track, streams }) => {
     if (stopped) return
     const stream = streams[0] ?? new MediaStream([track])
     speaker.srcObject = stream
-    void speaker.play().catch(() => fail('Allow audio playback or switch to text.'))
-    if (context) context.createMediaStreamSource(stream).connect(meter!)
+    play()
+    track.onended = disconnected
+    if (context && meter) context.createMediaStreamSource(stream).connect(meter)
   }
 
   channel.onmessage = ({ data }) => {
@@ -140,7 +261,7 @@ export async function startVoice(
         lines.fill(event.item_id, 'me', event.transcript)
         break
       case 'conversation.item.input_audio_transcription.failed':
-        fail('I couldn’t transcribe your voice. Please try typing your answer.')
+        lines.fill(event.item_id, 'me', '')
         break
       case 'response.output_item.added':
         if (event.item.type === 'message') lines.reserve(event.item.id)
@@ -165,13 +286,16 @@ export async function startVoice(
         if (event.response.status === 'failed') disconnected()
         break
       case 'error':
-        disconnected()
+        // A concurrent response can win the race with the opening request.
+        if (event.error?.code === 'conversation_already_has_active_response') break
+        if (event.error?.type === 'server_error') disconnected()
+        else fail('Could not complete this request. Try again or switch to text.')
+        break
     }
   }
 
   let meter: AnalyserNode | undefined
   async function negotiate() {
-    state('Connecting')
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true },
     })
@@ -181,40 +305,48 @@ export async function startVoice(
     }
     microphone = stream
     const track = stream.getAudioTracks()[0]
+    track.enabled = !muted
     track.onended = disconnected
     pc.addTrack(track, stream)
 
     if (window.AudioContext) {
-      context = new AudioContext()
-      meter = context.createAnalyser()
-      meter.fftSize = 512
-      context.createMediaStreamSource(stream).connect(meter)
-      const samples = new Float32Array(meter.fftSize)
-      const update = () => {
-        if (!meter || stopped) return
-        meter.getFloatTimeDomainData(samples)
-        const power = samples.reduce((sum, value) => sum + value * value, 0)
-        handlers.onLevel(Math.min(1, Math.sqrt(power / samples.length) * 8))
-        frame = requestAnimationFrame(update)
+      try {
+        context = new AudioContext()
+        meter = context.createAnalyser()
+        meter.fftSize = 512
+        context.createMediaStreamSource(stream).connect(meter)
+        const samples = new Float32Array(meter.fftSize)
+        const update = () => {
+          if (!meter || stopped) return
+          meter.getFloatTimeDomainData(samples)
+          const power = samples.reduce((sum, value) => sum + value * value, 0)
+          handlers.onLevel(Math.min(1, Math.sqrt(power / samples.length) * 8))
+          frame = requestAnimationFrame(update)
+        }
+        update()
+      } catch {
+        // The visual meter is optional. Keep WebRTC audio running.
+        meter = undefined
       }
-      update()
     }
 
     const offer = await pc.createOffer()
     await pc.setLocalDescription(offer)
     if (stopped) return
-    const sdp = await request<string>(connect, { topic, sdp: offer.sdp, coach })
+    const sdp = await request<string>(connectMutation, { topic, sdp: offer.sdp, coach })
     if (!stopped) await pc.setRemoteDescription({ type: 'answer', sdp })
   }
 
-  deadline(35000, 'Voice setup timed out. Check microphone access or try text.')
   void negotiate().catch((error) => {
+    if (stopped) return
     if (error.name === 'NotAllowedError') fail('Please allow the microphone or try text.')
     else if (error.name === 'NotFoundError') fail('No microphone found. Try text practice.')
-    else if (error.message?.includes('Daily practice limit')) fail(error.message)
+    else if (
+      error.message?.includes('Daily practice limit') ||
+      error.message === 'Please sign in again.'
+    )
+      fail(error.message)
     else disconnected()
   })
-  await started
-  deadline(5 * 60 * 1000, 'Five minutes complete. Wrap up for your feedback or continue in text.')
-  return { mute, stop }
+  return { mute, stop, play }
 }

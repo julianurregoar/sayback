@@ -22,6 +22,10 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', testMatch: '**/landing.spec.ts', use: { ...devices['Pixel 5'] } },
+    {
+      name: 'mobile',
+      testMatch: ['**/landing.spec.ts', '**/voice-recovery.spec.ts'],
+      use: { ...devices['Pixel 5'] },
+    },
   ],
 })
