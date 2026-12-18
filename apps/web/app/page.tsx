@@ -70,8 +70,13 @@ export default function Page() {
     }
     // Browsers may restore this page, including its disabled submit button, on Back.
     const restored = () => wait(false)
+    const signIn = () => set('in')
+    window.addEventListener('sayback:signin', signIn)
     window.addEventListener('pageshow', restored)
-    return () => window.removeEventListener('pageshow', restored)
+    return () => {
+      window.removeEventListener('sayback:signin', signIn)
+      window.removeEventListener('pageshow', restored)
+    }
   }, [])
   useEffect(() => {
     const sub = auth.onAuthStateChange((event, session) => {

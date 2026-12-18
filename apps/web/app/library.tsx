@@ -14,12 +14,15 @@ function ReviewPrompt({ start }: { start: (topic: string) => void }) {
   const [tip, setTip] = useState<Suggestion | null>(null)
   useEffect(() => {
     let active = true
-    request<Suggestion | null>('{result:suggestion{topic focus assisted replies}}')
-      .then((t) => {
-        if (active) setTip(t)
-      })
-      .catch(() => {})
+    const timer = setTimeout(() => {
+      void request<Suggestion | null>('{result:suggestion{topic focus assisted replies}}')
+        .then((t) => {
+          if (active) setTip(t)
+        })
+        .catch(() => {})
+    }, 0)
     return () => {
+      clearTimeout(timer)
       active = false
     }
   }, [])

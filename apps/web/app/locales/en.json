@@ -246,8 +246,8 @@
   "sceneRule": "Finish “{topic}” in voice or text.",
   "stampNote": "Hints are welcome. Stamps are based on saved reviews and can change if you delete one.",
   "stampStart": "Practice now",
-  "stampRetry": "Couldn’t load stamps. Try again",
   "collected": "Collected",
   "toCollect": "To collect",
-  "stampTitle": "Toronto · Vol. 01"
+  "stampTitle": "Toronto · Vol. 01",
+  "passportUnavailable": "Stamps are temporarily unavailable."
 }

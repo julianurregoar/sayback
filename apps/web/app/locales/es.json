@@ -246,8 +246,8 @@
   "sceneRule": "Termina «{topic}» por voz o por escrito.",
   "stampNote": "Puedes usar pistas. Los sellos dependen de tus evaluaciones guardadas y pueden cambiar si borras una.",
   "stampStart": "Practicar ahora",
-  "stampRetry": "No se pudieron cargar los sellos. Reintentar",
   "collected": "Conseguido",
   "toCollect": "Por conseguir",
-  "stampTitle": "Toronto · Vol. 01"
+  "stampTitle": "Toronto · Vol. 01",
+  "passportUnavailable": "Los sellos no están disponibles en este momento."
 }
