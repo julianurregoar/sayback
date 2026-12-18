@@ -94,6 +94,8 @@ The recall exercise runs locally. The app does not track long-term recall, verif
 
 Can practice help someone try English outside the app? Give the learner a familiar stamp, a nearby place and one phrase they can try. A learner might rehearse ordering a coffee, go to Harbourfront Centre and check in, then tell their coach what happened. They can also talk about what made them hesitate. No purchase, entry ticket or conversation with a stranger is required.
 
+The practice room opens with **Explore Toronto**. Its dedicated map at `/explore` lets learners pick a place to rehearse or tap **Collect nearby** without picking a pin. The browser finds the nearest unvisited stop from a single reading. If the learner is too far away, the map selects that stop and shows the remaining distance. The server verifies every award.
+
 The ten practice stamps stay available from anywhere. Each has a second, independent city mark earned by checking in near its pin. The passport shows a green map icon for that visit. Removing the mark leaves conversation reviews alone. Deleting a review leaves the city mark alone.
 
 | Existing stamp    | Toronto stop              |

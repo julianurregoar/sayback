@@ -102,7 +102,7 @@ export function CityMap({
   select: (code: string) => void
 }) {
   const { ui } = useLanguage()
-  const prior = useRef(selected.code)
+  const prior = useRef(new URLSearchParams(location.search).has('stamp') ? '' : selected.code)
   const node = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<google.maps.Map>()
   const [failed, fail] = useState(false)
@@ -119,10 +119,11 @@ export function CityMap({
         const instance = new Map(node.current, {
           center: bounds[0],
           zoom: 13,
+          isFractionalZoomEnabled: true,
           disableDefaultUI: true,
           zoomControl: true,
           clickableIcons: false,
-          gestureHandling: 'greedy',
+          gestureHandling: 'cooperative',
           styles: [{ featureType: 'poi', stylers: [{ visibility: 'off' }] }],
         })
         const area = new google.maps.LatLngBounds()

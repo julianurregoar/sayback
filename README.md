@@ -32,7 +32,7 @@ Open **Practice passport** in the practice room to explore ten illustrated stamp
 
 ## Explore Toronto
 
-After signing in, open **Explore Toronto** beside the passport. Each of the ten existing stamp designs has a public Toronto stop. Pick a marker or use the place list. You can rehearse from home. To earn the green city mark, visit the stop and select **Check in here** within 100 metres. You can then reflect with your coach. No visit is required to use the rest of SayBack.
+After signing in, open [Explore Toronto](https://sayback-ten.vercel.app/explore) at the top of the practice room. Each of the ten existing stamp designs has a public Toronto stop. Pick a marker or use the place list. You can rehearse from home. To earn the green city mark, tap **Collect nearby**. SayBack selects your nearest unvisited stop and checks whether you are within 100 metres. You can then reflect with your coach. No visit is required to use the rest of SayBack.
 
 The device asks for location permission on check-in. The API uses a single reading to verify proximity. Only the account ID and stamp code are saved. The stamp identifies a public place, so it can reveal a visit. Use **Remove visit** to delete that mark. Location reports can be simulated and are not proof of a conversation. [See the product notes](docs/product.md#explore-toronto).
 

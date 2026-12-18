@@ -1,3 +1,4 @@
+import { usePlaces } from './use-places'
 import Link from 'next/link'
 import { ArrowUpRight, MapPinned } from 'lucide-react'
 import { useLanguage } from '../../app/language'
@@ -7,6 +8,8 @@ import styles from './explore-banner.module.css'
 
 export function ExploreBanner() {
   const { ui } = useLanguage()
+  const { places } = usePlaces()
+  const count = places?.filter((p) => p.visited).length ?? 0
   const designs = useStampDesigns()
   return (
     <Link href="/explore" aria-label={ui.cityTitle} className={styles.banner}>
@@ -15,7 +18,13 @@ export function ExploreBanner() {
           <MapPinned size={27} />
           {ui.cityTitle}
         </div>
-        <p>{ui.cityTeaser}</p>
+        <p>
+          {count && places
+            ? ui.cityProgress
+                .replace('{count}', String(count))
+                .replace('{total}', String(places.length))
+            : ui.cityTeaser}
+        </p>
       </div>
       <div className={styles.art} aria-hidden>
         <svg

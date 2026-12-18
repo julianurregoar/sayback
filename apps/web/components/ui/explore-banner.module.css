@@ -39,14 +39,15 @@
 .art {
   position: absolute;
   right: 10%;
-  width: 310px;
-  height: 130px;
+  width: 280px;
+  height: 118px;
   z-index: -1;
 }
 .art svg:first-child {
   color: #5f9074;
   width: 100%;
   position: absolute;
+  top: 6%;
 }
 .art svg:not(:first-child) {
   position: absolute;

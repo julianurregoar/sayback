@@ -267,7 +267,6 @@
   "cityTitle": "Explora Toronto",
   "cityMap": "Mapa de sellos de Toronto",
   "cityMapError": "Mapa no disponible. Elige un lugar de la lista o abre Google Maps.",
-  "cityAlbum": "Sellos de práctica",
   "cityIntro": "Consigue el sello pendiente más cercano en un radio de {radius} m.",
   "cityProgress": "{count} de {total} lugares",
   "cityPlace": "Elige un lugar",

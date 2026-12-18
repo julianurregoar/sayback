@@ -46,7 +46,7 @@
 }
 @media (max-width: 720px) {
   .map {
-    height: clamp(215px, 32dvh, 325px);
+    height: clamp(260px, 38dvh, 390px);
     min-height: 0;
   }
   .pin {
@@ -68,14 +68,9 @@
   color: var(--muted);
   font-size: 14px;
 }
-.intro strong {
-  flex-shrink: 0;
-  color: var(--accent);
-  font-weight: 550;
-}
 .explore {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
+  grid-template-columns: minmax(0, 1fr) clamp(335px, 34vw, 430px);
   gap: 22px;
 }
 .panel {
@@ -269,9 +264,7 @@
   .map {
     min-height: clamp(450px, 56dvh, 680px);
   }
-  .explore {
-    grid-template-columns: minmax(0, 1fr) clamp(335px, 34vw, 430px);
-  }
+
   .intro {
     font-size: 16px;
     margin-bottom: 24px;
@@ -293,8 +286,5 @@
   }
   .intro small {
     font-size: 12px;
-  }
-  .map {
-    height: clamp(260px, 38dvh, 390px);
   }
 }
