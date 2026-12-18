@@ -1,3 +1,6 @@
+import dynamic from 'next/dynamic'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Logo } from '../components/ui/logo'
 import { CoachNote, CoachPhoto } from '../components/ui/coach-photo'
 import { coaches, type Coach } from './coaches'
@@ -88,9 +91,19 @@ function Archive({
     </section>
   )
 }
-export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) {
+const City = dynamic(() => import('../components/ui/city').then((m) => m.City), { ssr: false })
+export function Workspace({
+  coach,
+  stored,
+  exploring,
+}: {
+  exploring: boolean
+  coach: Coach
+  stored: unknown
+}) {
   const { ui } = useLanguage()
 
+  const router = useRouter()
   const [topic, start] = useState(''),
     [entry, open] = useState<Entry>(),
     [archive, show] = useState(false)
@@ -102,22 +115,32 @@ export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) 
   return (
     <main className="shell">
       <header>
-        <button className="logo" disabled={!!topic} onClick={home}>
+        <button
+          className="logo"
+          disabled={!!topic}
+          onClick={exploring ? () => router.push('/') : home}
+        >
           <Logo />
         </button>
         <LanguageSwitch />
         {!topic && (
           <nav className="flex items-center">
-            <button
-              className="quiet"
-              onClick={() => {
-                home()
-                show(!archive)
-              }}
-            >
-              <History size={17} />
-              <span className="history-label">{archive ? ui.practice : ui.history}</span>
-            </button>
+            {exploring ? (
+              <Link className="text-sm px-2" href="/">
+                {ui.practice}
+              </Link>
+            ) : (
+              <button
+                className="quiet"
+                onClick={() => {
+                  home()
+                  show(!archive)
+                }}
+              >
+                <History size={17} />
+                <span className="history-label">{archive ? ui.practice : ui.history}</span>
+              </button>
+            )}
             <button
               className="quiet"
               aria-label={ui.signOut}
@@ -149,6 +172,8 @@ export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) 
             open(undefined)
           }}
         />
+      ) : exploring ? (
+        <City start={start} />
       ) : archive ? (
         <Archive coach={coach.name} open={open} start={home} />
       ) : (

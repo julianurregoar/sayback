@@ -8,7 +8,7 @@ export function GET() {
   return new Response(
     `
  self.addEventListener('fetch', event => {
-  if(event.request.mode !== 'navigate' || event.request.method !== 'GET' || new URL(event.request.url).pathname !== '/') return
+  if(event.request.mode !== 'navigate' || event.request.method !== 'GET' || !['/', '/explore'].includes(new URL(event.request.url).pathname)) return
   event.respondWith(fetch(event.request).catch(() => new Response(${JSON.stringify(fallback)}, {
     status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
   })))

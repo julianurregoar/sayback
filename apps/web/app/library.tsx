@@ -1,3 +1,4 @@
+import { ExploreBanner } from '../components/ui/explore-banner'
 import { CoachSelector } from '../components/ui/coach-selector'
 import type { Coach } from './coaches'
 import { useLanguage } from './language'
@@ -63,6 +64,7 @@ export function Library({
   const [custom, write] = useState('')
   return (
     <section className="library">
+      <ExploreBanner />
       <CoachSelector coach={coach} />
       <h2>
         {ui.what} <em>{ui.rehearse}</em>

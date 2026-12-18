@@ -1,4 +1,5 @@
 'use client'
+import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { coaches, defaultCoach } from './coaches'
 import { HowItWorks, Landing } from '../components/ui/landing'
@@ -32,7 +33,8 @@ export default function Page() {
   }, [])
   const [google, enableGoogle] = useState(false)
   const [session, user] = useState<Session | null | undefined>()
-  const [mode, set] = useState<'in' | 'up' | 'warm' | 'home'>('home')
+  const exploring = usePathname() === '/explore'
+  const [mode, set] = useState<'in' | 'up' | 'warm' | 'home'>(exploring ? 'in' : 'home')
   const [initialGoal, setGoal] = useState<number>()
   const [draft, setDraft] = useState<Progress>()
   const [busy, wait] = useState(false),
@@ -107,6 +109,7 @@ export default function Page() {
   if (session)
     return (
       <Workspace
+        exploring={exploring}
         coach={coaches.find((c) => c.name === session.user.user_metadata.coach) ?? coach}
         key={session.user.id}
         stored={session.user.user_metadata.warmup}
