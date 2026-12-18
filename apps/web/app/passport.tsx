@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronRight, X, Stamp as StampIcon } from 'lucide-react'
-import { request } from './client'
+import { request, SessionError, auth } from './client'
 import { useLanguage } from './language'
 import { scenes } from './scenes'
 import styles from './passport.module.css'
@@ -98,33 +98,63 @@ export function Passport({
   const [data, setData] = useState<Collection>()
   const [selected, pick] = useState('')
   const [attempt, retry] = useState(0)
-  const [failed, fail] = useState(false)
+  const [failed, fail] = useState<'session' | 'network'>()
   useEffect(() => {
     let live = true
-    request<Collection>('{result:passport{latestTopic stamps{code earnedAt practiceId}}}')
-      .then((value) => {
-        if (live) setData(value)
-      })
-      .catch(() => {
-        if (live) fail(true)
-      })
+    const timer = setTimeout(() => {
+      void request<Collection>('{result:passport{latestTopic stamps{code earnedAt practiceId}}}')
+        .then((value) => {
+          if (live) setData(value)
+        })
+        .catch((error) => {
+          if (live) fail(error instanceof SessionError ? 'session' : 'network')
+        })
+    }, 0)
     return () => {
+      clearTimeout(timer)
       live = false
     }
   }, [attempt])
   if (failed)
     return (
-      <button
-        className="quiet"
-        onClick={() => {
-          fail(false)
-          retry(attempt + 1)
-        }}
-      >
-        {ui.stampRetry}
-      </button>
+      <div className={styles.strip}>
+        <StampIcon size={24} />
+        <div className="flex-1">
+          <strong>{ui.passport}</strong>
+          <div role="status">{failed === 'session' ? ui.session : ui.passportUnavailable}</div>
+        </div>
+        {failed === 'session' ? (
+          <button
+            className="ghost"
+            onClick={async () => {
+              const { error } = await auth.signOut({ scope: 'local' })
+              if (!error) window.dispatchEvent(new Event('sayback:signin'))
+            }}
+          >
+            {ui.signIn}
+          </button>
+        ) : (
+          <button
+            className="ghost"
+            onClick={() => {
+              fail(undefined)
+              retry(attempt + 1)
+            }}
+          >
+            {ui.retry}
+          </button>
+        )}
+      </div>
     )
-  if (!data) return null
+  if (!data)
+    return (
+      <div className={styles.strip} role="status">
+        <StampIcon size={22} />
+        <span>
+          {ui.passport} · {ui.loading}
+        </span>
+      </div>
+    )
   const fallback = data.latestTopic ?? scenes[0][0] + ' · ' + scenes[0][1]
   const designs: Design[] = [
     {

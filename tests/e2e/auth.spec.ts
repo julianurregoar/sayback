@@ -103,3 +103,42 @@ test('Google login starts at Supabase and redirects to the Google consent screen
   expect(target.origin).toBe('https://accounts.google.com')
   expect(target.searchParams.get('redirect_uri')).toBe(request.origin + '/auth/v1/callback')
 })
+
+test('a returning learner recovers the passport after a rejected session', async ({ page }) => {
+  const email = 'session-' + randomUUID() + '@example.org'
+  const password = randomUUID()
+  const button = (name: string | RegExp) =>
+    page.getByRole('button', { name, exact: typeof name === 'string' })
+  await page.goto('/')
+  await button(/^Start practicing/).click()
+  await button('Skip warm-up').click()
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await button('Create account').click()
+  const passport = button(/^Practice passport/)
+  await expect(passport).toBeVisible()
+  let refreshes = 0
+  let rejected = 0
+  let persistent = false
+  page.on('request', (req) => {
+    if (req.url().includes('/auth/v1/token?grant_type=refresh_token')) refreshes++
+  })
+  await page.route('**/graphql', async (route) => {
+    const query = route.request().postDataJSON().query as string
+    if (query.includes('passport') && (persistent || !rejected)) {
+      rejected++
+      return route.fulfill({ status: 401, json: { message: 'Unauthorized' } })
+    }
+    return route.continue()
+  })
+  await page.reload()
+  await expect(passport).toBeVisible()
+  expect(rejected).toBe(1)
+  expect(refreshes).toBe(1)
+  persistent = true
+  await page.reload()
+  await expect(page.getByText('Please sign in again.')).toBeVisible()
+  expect(rejected).toBe(3)
+  await button('Sign in').click()
+  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible()
+})
