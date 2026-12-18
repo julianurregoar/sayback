@@ -65,3 +65,9 @@ h3{font-size:19px;letter-spacing:-.5px;font-weight:550;margin:34px 0 18px}
 .hint p{margin-bottom:10px;font-size:16px}
 .dialogue .quiet{font-size:13px}
 @media(max-width:760px){.studio{display:flex;flex-direction:column;gap:14px;margin-top:0}.practice{margin:10px auto}.presence .orb{width:110px}.presence p{display:none}.presence h2{font-size:30px;margin:6px}.dialogue{padding:10px}.lines{height:35svh;min-height:200px}.turn p{font-size:16px}.dialogue .row{gap:2px}.dialogue .quiet{padding:5px}.composer{padding:4px}}
+.choose{display:flex;flex-direction:column;align-items:center;text-align:center;margin:22px auto 64px;max-width:710px}
+.choose .orb{width:clamp(180px,36vh,350px)}
+.choose p{margin:12px 0 28px;font-size:18px;color:var(--muted)}
+.choose h2{max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.choose small{max-width:440px;font-size:13px;color:var(--muted);margin-top:28px}
+@media(max-width:760px){.presence .primary{padding:12px 16px;gap:7px;font-size:14px}.presence:has(button) .orb{width:82px}.presence:has(button) h2{font-size:24px}.presence:has(button) .mt-4{margin-top:5px}.practice .ghost{font-size:13px}}
