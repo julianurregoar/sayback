@@ -1,0 +1,21 @@
+generator client {
+ provider = "prisma-client-js"
+ engineType = "client"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model Practice {
+ id String @id @default(uuid())
+ owner String
+ topic String
+ transcript Json
+ review Json?
+ created DateTime @default(now())
+ @@index([owner,created])
+}
+model Allowance {
+ id String @id
+ count Int @default(1)
+}
