@@ -5,7 +5,7 @@ import type * as coach from './coach.js'
 import { recommend } from './learning.js'
 
 type Conversation = z.infer<typeof conversation>
-type Reviewed = Conversation & { review: z.infer<typeof report> }
+type Reviewed = Conversation & { review: z.infer<typeof report> & { coach?: string } }
 type Stored = {
   id: string
   created: Date
@@ -89,6 +89,8 @@ export class PracticeService {
       throw new PracticeError('Respond at least once before finishing.')
     await this.reserve(owner)
     const feedback = await this.coach.review(c)
-    return present(await this.repository.create(owner, { ...c, review: feedback }))
+    // Store attribution with the saved feedback, independent of later account preferences.
+    const review = c.coach ? { ...feedback, coach: c.coach } : feedback
+    return present(await this.repository.create(owner, { ...c, review }))
   }
 }

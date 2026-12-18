@@ -5,6 +5,7 @@ export const auth = createClient(
 ).auth
 export type Turn = { role: 'coach' | 'me'; text: string; hints?: number }
 export type Review = {
+  coach?: string | null
   strength: string
   next: string
   corrections: { said: string; better: string; why: string }[]

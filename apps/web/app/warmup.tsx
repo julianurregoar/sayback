@@ -1,3 +1,4 @@
+import { CoachNote } from '../components/ui/coach-photo'
 import { useLanguage } from './language'
 import { useState, useEffect } from 'react'
 import {
@@ -117,11 +118,13 @@ function score(p: Progress) {
   return p.answers.filter((x, i) => paths[p.goal].steps[i].correct === x).length
 }
 export function Warmup({
+  coach,
   initialGoal = -1,
   complete,
   skip,
   back,
 }: {
+  coach: string
   initialGoal?: number
   complete: (value: Progress) => void
   skip: () => void
@@ -178,6 +181,17 @@ export function Warmup({
       <div className={styles.meter}>
         <span style={{ width: !path ? '12%' : !step ? '100%' : index ? '72%' : '38%' }} />
       </div>
+      <CoachNote name={coach}>
+        {!path
+          ? ui.coachWarmup
+          : !step
+            ? ui.coachComplete
+            : solved
+              ? choice === step.correct
+                ? ui.coachCorrect
+                : ui.coachRetry
+              : ui.coachListen}
+      </CoachNote>
       {!path ? (
         <>
           <h2>

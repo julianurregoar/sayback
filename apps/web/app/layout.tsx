@@ -1,4 +1,4 @@
-import { InstallFooter } from './install'
+import { InstallFooter } from '../components/ui/install'
 import { LanguageProvider } from './language'
 import './style.css'
 import '@fontsource/instrument-serif'

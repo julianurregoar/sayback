@@ -1,12 +1,13 @@
+import { CoachNote } from './coach-photo'
 import type { Place } from './city-map'
 import dynamic from 'next/dynamic'
 import { MapPinned, BookOpen } from 'lucide-react'
 import { Stamp, type Design } from './stamp'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronRight, X, Stamp as StampIcon } from 'lucide-react'
-import { request, SessionError, auth } from './client'
-import { useLanguage } from './language'
-import { scenes } from './scenes'
+import { request, SessionError, auth } from '../../app/client'
+import { useLanguage } from '../../app/language'
+import { scenes } from '../../app/scenes'
 import styles from './passport.module.css'
 
 const City = dynamic(() => import('./city').then((module) => module.City), { ssr: false })
@@ -23,9 +24,11 @@ const paths = {
   free: 'M40 22Q40 7 54 7Q68 7 68 23L67 46Q65 59 54 59Q40 59 40 45ZM28 41Q27 72 54 72Q80 71 80 40M54 72V86M40 87H69M41 25H50M41 35H51M17 21L24 29M86 27L94 18',
 }
 export function Passport({
+  coach,
   start,
   practiceId,
 }: {
+  coach: string
   start?: (topic: string) => void
   practiceId?: string
 }) {
@@ -326,6 +329,9 @@ export function Passport({
                 </button>
               )}
             </div>
+            <CoachNote name={coach}>
+              {earned.size === designs.length ? ui.stampAll : ui.coachPassport}
+            </CoachNote>
             <div className={styles.note}>{ui.stampNote}</div>
           </>
         )}

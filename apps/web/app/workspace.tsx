@@ -1,13 +1,24 @@
-import type { Coach } from './landing'
-import { useLanguage, LanguageSwitch } from './language'
+import { Logo } from '../components/ui/logo'
+import { CoachNote, CoachPhoto } from '../components/ui/coach-photo'
+import { coaches, type Coach } from './coaches'
+import { LanguageSwitch } from '../components/ui/language-switch'
+import { useLanguage } from './language'
 import { useState, useEffect } from 'react'
-import { History, LogOut, Trash2, ChevronRight, AudioLines } from 'lucide-react'
+import { History, LogOut, Trash2, ChevronRight } from 'lucide-react'
 import { Library } from './library'
 import { auth, type Entry, request } from './client'
 import { Practice, fields } from './practice'
 import { Report } from './report'
 
-function Archive({ open, start }: { open: (entry: Entry) => void; start: () => void }) {
+function Archive({
+  coach,
+  open,
+  start,
+}: {
+  coach: string
+  open: (entry: Entry) => void
+  start: () => void
+}) {
   const { ui, locale, topicLabel, message } = useLanguage()
 
   const [list, set] = useState<Entry[]>(),
@@ -28,6 +39,7 @@ function Archive({ open, start }: { open: (entry: Entry) => void; start: () => v
   }
   return (
     <section className="content">
+      {!!list?.length && <CoachNote name={coach}>{ui.coachArchive}</CoachNote>}
       <h2>{ui.archive}</h2>
       <p className="subtle my-5">{ui.last30}</p>
       {error ? (
@@ -36,7 +48,7 @@ function Archive({ open, start }: { open: (entry: Entry) => void; start: () => v
         <p>{ui.loading}</p>
       ) : !list.length ? (
         <div className="py-10">
-          <h3>{ui.empty}</h3>
+          <CoachNote name={coach}>{ui.empty}</CoachNote>
           <button className="primary" onClick={start}>
             {ui.choose}
           </button>
@@ -45,11 +57,15 @@ function Archive({ open, start }: { open: (entry: Entry) => void; start: () => v
       {list?.map((entry) => (
         <div key={entry.id} className="row border-b border-stone-300 py-4">
           <button className="flex-1 min-w-0 text-left" onClick={() => open(entry)}>
+            {entry.review?.coach && coaches.some((c) => c.name === entry.review?.coach) && (
+              <CoachPhoto name={entry.review.coach} size={36} />
+            )}
             <span className="flex-1 min-w-0">
               <span className="block truncate text-lg">
                 {topicLabel(entry.topic).split(' · ')[0]}
               </span>
               <span className="subtle">
+                {entry.review?.coach && entry.review.coach + ' · '}
                 {new Date(entry.created).toLocaleDateString(locale, {
                   month: 'short',
                   day: 'numeric',
@@ -87,8 +103,7 @@ export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) 
     <main className="shell">
       <header>
         <button className="logo" disabled={!!topic} onClick={home}>
-          <AudioLines size={29} />
-          SayBack
+          <Logo />
         </button>
         <LanguageSwitch />
         {!topic && (
@@ -126,6 +141,7 @@ export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) 
         />
       ) : entry ? (
         <Report
+          coach={coach.name}
           entry={entry}
           onClose={() => open(undefined)}
           onRetry={() => {
@@ -134,7 +150,7 @@ export function Workspace({ coach, stored }: { coach: Coach; stored: unknown }) 
           }}
         />
       ) : archive ? (
-        <Archive open={open} start={home} />
+        <Archive coach={coach.name} open={open} start={home} />
       ) : (
         <Library coach={coach} stored={stored} start={start} />
       )}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { importLibrary, setOptions } from '@googlemaps/js-api-loader'
-import { useLanguage } from './language'
+import { useLanguage } from '../../app/language'
 import type { Design } from './stamp'
 import styles from './city.module.css'
 

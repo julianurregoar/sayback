@@ -8,11 +8,11 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { CityMap, type Place } from './city-map'
-import { request } from './client'
-import { useLanguage } from './language'
+import { request } from '../../app/client'
+import { useLanguage } from '../../app/language'
 import { Stamp, type Design } from './stamp'
 import styles from './city.module.css'
-import en from './locales/en.json'
+import en from '../../app/locales/en.json'
 
 const challenges: Record<string, [string, string]> = {
   first: [en.cityFirst, 'Excuse me, where’s the Toronto sign?'],
