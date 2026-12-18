@@ -1,0 +1,2 @@
+packages: ["apps/*"]
+onlyBuiltDependencies: ["@prisma/engines","@prisma/client","prisma","sharp","esbuild"]
