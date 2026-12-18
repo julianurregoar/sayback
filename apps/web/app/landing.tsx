@@ -62,7 +62,7 @@ export function HowItWorks() {
     </>
   )
 }
-type Coach = typeof defaultCoach
+export type Coach = typeof defaultCoach
 export function Landing({
   coach,
   select,
@@ -71,6 +71,48 @@ export function Landing({
   coach: Coach
   select: (coach: Coach) => void
   start: () => void
+}) {
+  const { ui, translate } = useLanguage()
+  return (
+    <section className={styles.landing}>
+      <h1>
+        {ui.findCoach}{' '}
+        <em>
+          {ui.coachTitle}
+          <svg aria-hidden="true" viewBox="0 0 160 15" preserveAspectRatio="none">
+            <path d="M3 12 Q71 -2 157 7 Q86 4 35 13" fill="currentColor" />
+          </svg>
+        </em>
+      </h1>
+      <p>
+        {ui.coachIntro}
+        <br /> {ui.coachSupport}
+      </p>
+      <CoachPicker coach={coach} select={select} start={start} action={ui.coachStart} />
+      <div className={styles.benefits}>
+        {benefits.map(({ icon: Icon, title }) => (
+          <span key={title}>
+            <Icon size={21} />
+            {translate(title)}
+          </span>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function CoachPicker({
+  coach,
+  select,
+  start,
+  action,
+  busy = false,
+}: {
+  coach: Coach
+  select: (person: Coach) => void
+  start: () => void
+  action: string
+  busy?: boolean
 }) {
   const { ui, translate } = useLanguage()
   const touch = useRef<number | null>(null)
@@ -83,7 +125,7 @@ export function Landing({
   const [failed, setFailed] = useState(false)
 
   function choose(person: Coach) {
-    if (person === coach) return
+    if (busy || person === coach) return
     const audio = player.current!
     audio.pause()
     audio.removeAttribute('src')
@@ -93,6 +135,7 @@ export function Landing({
     select(person)
   }
   function preview(person: Coach) {
+    if (busy) return
     choose(person)
     const audio = player.current!
     if (!audio.paused) {
@@ -112,126 +155,103 @@ export function Landing({
     choose(coaches[(index + delta + coaches.length) % coaches.length])
   }
   return (
-    <section className={styles.landing}>
-      <h1>
-        {ui.findCoach}{' '}
-        <em>
-          {ui.coachTitle}
-          <svg aria-hidden="true" viewBox="0 0 160 15" preserveAspectRatio="none">
-            <path d="M3 12 Q71 -2 157 7 Q86 4 35 13" fill="currentColor" />
-          </svg>
-        </em>
-      </h1>
-      <p>
-        {ui.coachIntro}
-        <br /> {ui.coachSupport}
-      </p>
+    <div
+      className={styles.panel}
+      role="group"
+      aria-label={ui.chooseCoach}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault()
+          step(e.key === 'ArrowLeft' ? -1 : 1)
+        }
+      }}
+    >
+      <audio
+        ref={player}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+      />
       <div
-        className={styles.panel}
-        role="group"
-        aria-label={ui.chooseCoach}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            e.preventDefault()
-            step(e.key === 'ArrowLeft' ? -1 : 1)
-          }
+        className={styles.track}
+        onTouchStart={(e) => {
+          touch.current = e.touches[0].clientX
+        }}
+        onTouchEnd={(e) => {
+          if (touch.current === null) return
+          const dx = e.changedTouches[0].clientX - touch.current
+          if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1)
+          touch.current = null
         }}
       >
-        <audio
-          ref={player}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onEnded={() => setPlaying(false)}
-        />
-        <div
-          className={styles.track}
-          onTouchStart={(e) => {
-            touch.current = e.touches[0].clientX
-          }}
-          onTouchEnd={(e) => {
-            if (touch.current === null) return
-            const dx = e.changedTouches[0].clientX - touch.current
-            if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1)
-            touch.current = null
-          }}
-        >
-          {coaches.map((_, i) => {
-            const pos = i - Math.floor(coaches.length / 2)
-            const person = coaches[(index + pos + coaches.length) % coaches.length]
-            const active = pos === 0 && playing
-            const Icon = active ? Pause : Play
-            const label = (active ? ui.pauseVoice : ui.playVoice).replace('{name}', person.name)
-            return (
-              <div key={pos} className={styles.person} data-pos={pos}>
-                <button
-                  className={styles.pick}
-                  aria-pressed={pos === 0}
-                  onClick={() => choose(person)}
-                >
-                  <span key={person.name} className={styles.photo}>
-                    <Image
-                      src={'/coaches/' + person.name.toLowerCase() + '.webp'}
-                      alt=""
-                      width={504}
-                      height={504}
-                      unoptimized
-                      loading="eager"
-                      draggable={false}
-                    />
-                    {pos === 0 && (
-                      <span className={styles.bubble} aria-hidden="true">
-                        {person.greeting} 👋
-                      </span>
-                    )}
-                  </span>
-                  <span className={styles.caption}>
-                    <strong>{person.name}</strong>
-                    {translate(person.style)}
-                  </span>
-                </button>
-                <button
-                  className={styles.listen}
-                  aria-label={label}
-                  title={label}
-                  onClick={() => preview(person)}
-                >
-                  <Icon size={17} fill="currentColor" aria-hidden="true" />
-                </button>
-              </div>
-            )
-          })}
-        </div>
-        <button className={styles.prev} aria-label={ui.prevCoach} onClick={() => step(-1)}>
-          <ChevronLeft size={21} />
-        </button>
-        <button className={styles.next} aria-label={ui.nextCoach} onClick={() => step(1)}>
-          <ChevronRight size={21} />
-        </button>
-        <div className={styles.dots} aria-hidden="true">
-          {coaches.map((c) => (
-            <i key={c.name} data-active={c === coach} />
-          ))}
-        </div>
-        {failed && (
-          <p role="alert" className="mb-3">
-            {ui.audioError}
-          </p>
-        )}
-        <div aria-live="polite">
-          <button className={styles.cta} onClick={start}>
-            {ui.coachStart} {coach.name}
-            <ArrowRight size={19} />
-          </button>
-        </div>
+        {coaches.map((_, i) => {
+          const pos = i - Math.floor(coaches.length / 2)
+          const person = coaches[(index + pos + coaches.length) % coaches.length]
+          const active = pos === 0 && playing
+          const Icon = active ? Pause : Play
+          const label = (active ? ui.pauseVoice : ui.playVoice).replace('{name}', person.name)
+          return (
+            <div key={pos} className={styles.person} data-pos={pos}>
+              <button
+                className={styles.pick}
+                aria-pressed={pos === 0}
+                onClick={() => choose(person)}
+              >
+                <span key={person.name} className={styles.photo}>
+                  <Image
+                    src={'/coaches/' + person.name.toLowerCase() + '.webp'}
+                    alt=""
+                    width={504}
+                    height={504}
+                    unoptimized
+                    loading="eager"
+                    draggable={false}
+                  />
+                  {pos === 0 && (
+                    <span className={styles.bubble} aria-hidden="true">
+                      {person.greeting} 👋
+                    </span>
+                  )}
+                </span>
+                <span className={styles.caption}>
+                  <strong>{person.name}</strong>
+                  {translate(person.style)}
+                </span>
+              </button>
+              <button
+                className={styles.listen}
+                aria-label={label}
+                title={label}
+                onClick={() => preview(person)}
+              >
+                <Icon size={17} fill="currentColor" aria-hidden="true" />
+              </button>
+            </div>
+          )
+        })}
       </div>
-      <div className={styles.benefits}>
-        {benefits.map(({ icon: Icon, title }) => (
-          <span key={title}>
-            <Icon size={21} />
-            {translate(title)}
-          </span>
+      <button className={styles.prev} aria-label={ui.prevCoach} onClick={() => step(-1)}>
+        <ChevronLeft size={21} />
+      </button>
+      <button className={styles.next} aria-label={ui.nextCoach} onClick={() => step(1)}>
+        <ChevronRight size={21} />
+      </button>
+      <div className={styles.dots} aria-hidden="true">
+        {coaches.map((c) => (
+          <i key={c.name} data-active={c === coach} />
         ))}
       </div>
-    </section>
+      {failed && (
+        <p role="alert" className="mb-3">
+          {ui.audioError}
+        </p>
+      )}
+      <div aria-live="polite">
+        <button className={styles.cta} disabled={busy} onClick={start}>
+          {action} {coach.name}
+          <ArrowRight size={19} />
+        </button>
+      </div>
+    </div>
   )
 }
