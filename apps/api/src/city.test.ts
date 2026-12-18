@@ -6,7 +6,7 @@ function fixture() {
   const storage = new Set<string>()
   const service = new CityService({
     async progress() {
-      return { streak: 1, collectedToday: true }
+      return { streak: 1, activeToday: true, collectedToday: true }
     },
     async list(owner) {
       return [...storage]
@@ -48,6 +48,7 @@ test('a nearby learner gets one mark, private to that account and removable', as
   assert.deepEqual(await a.collection(), {
     places: await a.city(),
     streak: 1,
+    activeToday: true,
     collectedToday: true,
   })
   assert.deepEqual([...storage], ['a:first'])

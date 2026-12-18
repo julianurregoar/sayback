@@ -59,6 +59,30 @@ export async function reserve(user: string, voice = false) {
   )
 }
 
+// All three routes use one account row. A visit can follow practice on the same
+// day, and the one-time onboarding result cannot be replayed to extend a streak.
+async function recordActivity(
+  tx: Prisma.TransactionClient,
+  owner: string,
+  kind: 'visit' | 'practice' | 'warmup',
+) {
+  await tx.$executeRaw`
+    INSERT INTO "CityStreak" AS prior (owner,"lastDay",days,visited,warmup)
+    VALUES (${owner},(now() AT TIME ZONE 'America/Toronto')::date,1,${kind === 'visit'},${kind === 'warmup'})
+    ON CONFLICT (owner) DO UPDATE SET
+      days = CASE WHEN prior."lastDay" = excluded."lastDay" THEN prior.days
+                  WHEN prior."lastDay" = excluded."lastDay" - 1 THEN prior.days + 1
+                  ELSE 1 END,
+      visited = excluded.visited OR (prior."lastDay" = excluded."lastDay" AND prior.visited),
+      warmup = prior.warmup OR excluded.warmup,
+      "lastDay" = excluded."lastDay"
+    WHERE prior."lastDay" <= excluded."lastDay" AND NOT (prior.warmup AND excluded.warmup)`
+}
+export async function finishWarmup(owner: string) {
+  await scoped(owner, (tx) => recordActivity(tx, owner, 'warmup'))
+  return true
+}
+
 const select = {
   id: true,
   created: true,
@@ -88,12 +112,13 @@ export const practices: PracticeRepository = {
       }),
     ),
   create: (owner, { topic, turns, review }) =>
-    scoped(owner, (tx) =>
-      tx.practice.create({
+    scoped(owner, async (tx) => {
+      await recordActivity(tx, owner, 'practice')
+      return tx.practice.create({
         data: { owner, topic, transcript: turns, review },
         select,
-      }),
-    ),
+      })
+    }),
   remove: (owner, id) =>
     scoped(
       owner,
@@ -104,11 +129,13 @@ export const practices: PracticeRepository = {
 export const cityStamps: import('../services/city.js').CityRepository = {
   progress: (owner) =>
     scoped(owner, async (tx) => {
-      const [state] = await tx.$queryRaw<{ streak: number; collectedToday: boolean }[]>`
-       SELECT days AS streak, "lastDay" = today AS "collectedToday"
+      const [state] = await tx.$queryRaw<
+        { streak: number; activeToday: boolean; collectedToday: boolean }[]
+      >`
+       SELECT days AS streak, "lastDay" = today AS "activeToday", visited AND "lastDay" = today AS "collectedToday"
        FROM "CityStreak", (SELECT (now() AT TIME ZONE 'America/Toronto')::date AS today) clock
        WHERE owner = ${owner} AND "lastDay" >= today - 1`
-      return state ?? { streak: 0, collectedToday: false }
+      return state ?? { streak: 0, activeToday: false, collectedToday: false }
     }),
   list: (owner) =>
     scoped(owner, async (tx) =>
@@ -119,15 +146,7 @@ export const cityStamps: import('../services/city.js').CityRepository = {
   add: (owner, code) =>
     scoped(owner, async (tx) => {
       await tx.cityStamp.createMany({ data: [{ owner, code }], skipDuplicates: true })
-      // Atomic with the stamp. A same-day retry or older transaction cannot advance the streak.
-      await tx.$executeRaw`
-        INSERT INTO "CityStreak" (owner,"lastDay",days)
-        VALUES (${owner},(now() AT TIME ZONE 'America/Toronto')::date,1)
-        ON CONFLICT (owner) DO UPDATE SET
-          days = CASE WHEN "CityStreak"."lastDay" = excluded."lastDay" - 1
-                      THEN "CityStreak".days + 1 ELSE 1 END,
-          "lastDay" = excluded."lastDay"
-        WHERE "CityStreak"."lastDay" < excluded."lastDay"`
+      await recordActivity(tx, owner, 'visit')
     }),
   remove: (owner, code) =>
     scoped(owner, async (tx) => {

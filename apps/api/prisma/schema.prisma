@@ -30,5 +30,7 @@ model CityStamp {
 model CityStreak {
  owner String @id
  lastDay DateTime @db.Date
+ visited Boolean @default(true)
+ warmup Boolean @default(false)
  days Int
 }

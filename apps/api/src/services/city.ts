@@ -22,7 +22,9 @@ const position = z.object({
   timestamp: z.number().finite(),
 })
 export interface CityRepository {
-  progress(owner: string): Promise<{ streak: number; collectedToday: boolean }>
+  progress(
+    owner: string,
+  ): Promise<{ streak: number; activeToday: boolean; collectedToday: boolean }>
   list(owner: string): Promise<string[]>
   add(owner: string, code: string): Promise<void>
   remove(owner: string, code: string): Promise<void>

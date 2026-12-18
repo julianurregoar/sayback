@@ -18,7 +18,7 @@ after(async () => {
 // Redirect only the connection factory. Use real Prisma queries, policies and transactions.
 const connect = PrismaPg.prototype.connect
 mock.method(PrismaPg.prototype, 'connect', () => connect.call(new PrismaPg(pool)))
-const { practices, cityStamps, reserve } = await import('../src/storage/practice.ts')
+const { practices, cityStamps, reserve, finishWarmup } = await import('../src/storage/practice.ts')
 
 test('pooled repository operations keep practice history and city stamps owner-scoped', async () => {
   const a = randomUUID(),
@@ -180,10 +180,14 @@ test('uncapped practice ignores exhausted personal and shared daily counters', a
 
 test('Toronto days count once, continue yesterday, expire after a missed day and restart at one', async () => {
   const owner = randomUUID()
-  const empty = { streak: 0, collectedToday: false }
+  const empty = { streak: 0, activeToday: false, collectedToday: false }
   assert.deepEqual(await cityStamps.progress(owner), empty)
   await Promise.all(['coffee', 'coffee', 'job'].map((code) => cityStamps.add(owner, code)))
-  assert.deepEqual(await cityStamps.progress(owner), { streak: 1, collectedToday: true })
+  assert.deepEqual(await cityStamps.progress(owner), {
+    streak: 1,
+    activeToday: true,
+    collectedToday: true,
+  })
   assert.deepEqual(await cityStamps.progress(randomUUID()), empty)
   const age = (days) =>
     admin.query('UPDATE "CityStreak" SET "lastDay"="lastDay" - $1::int WHERE owner=$2', [
@@ -191,12 +195,65 @@ test('Toronto days count once, continue yesterday, expire after a missed day and
       owner,
     ])
   await age(1)
-  assert.deepEqual(await cityStamps.progress(owner), { streak: 1, collectedToday: false })
+  assert.deepEqual(await cityStamps.progress(owner), {
+    streak: 1,
+    activeToday: false,
+    collectedToday: false,
+  })
   await Promise.all([cityStamps.add(owner, 'coffee'), cityStamps.add(owner, 'coffee')])
-  assert.deepEqual(await cityStamps.progress(owner), { streak: 2, collectedToday: true })
+  assert.deepEqual(await cityStamps.progress(owner), {
+    streak: 2,
+    activeToday: true,
+    collectedToday: true,
+  })
   await age(2)
   assert.deepEqual(await cityStamps.progress(owner), empty)
   assert.deepEqual((await cityStamps.list(owner)).sort(), ['coffee', 'job'])
   await cityStamps.add(owner, 'job')
-  assert.deepEqual(await cityStamps.progress(owner), { streak: 1, collectedToday: true })
+  assert.deepEqual(await cityStamps.progress(owner), {
+    streak: 1,
+    activeToday: true,
+    collectedToday: true,
+  })
+})
+
+test('practice, warm-up and visits share a daily streak without conflating map progress', async () => {
+  const owner = randomUUID()
+  const yesterday = () =>
+    admin.query('UPDATE "CityStreak" SET "lastDay"="lastDay" - 1 WHERE owner=$1', [owner])
+  const practice = () =>
+    practices.create(owner, {
+      topic: 'Coffee',
+      turns: [{ role: 'me', text: 'Hi' }],
+      review: { strength: 'Good', next: 'Practice', corrections: [] },
+    })
+  await finishWarmup(owner)
+  assert.deepEqual(await cityStamps.progress(owner), {
+    streak: 1,
+    activeToday: true,
+    collectedToday: false,
+  })
+  await yesterday()
+  await finishWarmup(owner)
+  assert.equal((await cityStamps.progress(owner)).activeToday, false)
+  await practice()
+  assert.deepEqual(await cityStamps.progress(owner), {
+    streak: 2,
+    activeToday: true,
+    collectedToday: false,
+  })
+  assert.deepEqual(await cityStamps.list(owner), [])
+  await Promise.all([practice(), cityStamps.add(owner, 'job')])
+  assert.deepEqual(await cityStamps.progress(owner), {
+    streak: 2,
+    activeToday: true,
+    collectedToday: true,
+  })
+  await yesterday()
+  await practice()
+  assert.deepEqual(await cityStamps.progress(owner), {
+    streak: 3,
+    activeToday: true,
+    collectedToday: false,
+  })
 })

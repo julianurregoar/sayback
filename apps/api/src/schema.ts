@@ -4,7 +4,7 @@ import { CityService } from './services/city.js'
 import { buildSchema, graphql } from 'graphql'
 import { allowed } from './operation.js'
 import { z } from 'zod'
-import { practices, cityStamps } from './storage/practice.js'
+import { practices, cityStamps, finishWarmup } from './storage/practice.js'
 import { practiceResolvers } from './resolvers/practice.js'
 import { PracticeError, PracticeService } from './services/practice.js'
 import * as coach from './services/coach.js'
@@ -29,9 +29,11 @@ const schema = buildSchema(`
  type Place {code:String!,name:String!,lat:Float!,lng:Float!,radius:Int!,visited:Boolean!}
  input Position {code:String!,lat:Float!,lng:Float!,accuracy:Float!,timestamp:Float!}
  type CheckIn {status:String!,meters:Int}
- type Collection {places:[Place!]!,streak:Int!,collectedToday:Boolean!}
+ type Collection {activeToday:Boolean!,places:[Place!]!,streak:Int!,collectedToday:Boolean!}
  type Query {collection:Collection!,city:[Place!]!,passport:Passport!, history:[Practice!]!,suggestion:SuggestedPractice}
+ input Warmup {goal:Int!,answers:[Int!]!,hints:Int!}
  type Mutation {
+  finishWarmup(input:Warmup!):Boolean!
   checkIn(input:Position!):CheckIn!
   removeVisit(code:String!):Boolean!
   connect(topic:String!,sdp:String!,coach:String):String!
@@ -50,7 +52,18 @@ export async function execute(owner: string, body: unknown) {
     .safeParse(body)
   if (!payload.success || !allowed(payload.data.query))
     return { errors: [{ message: 'Invalid request.' }] }
-  const rootValue = { ...practiceResolvers(owner, service), ...cityResolvers(owner, city) }
+  const rootValue = {
+    finishWarmup: ({ input }: { input: unknown }) => {
+      z.object({
+        goal: z.number().int().min(0).max(2),
+        answers: z.array(z.number().int().min(0).max(1)).length(2),
+        hints: z.number().int().min(0).max(2),
+      }).parse(input)
+      return finishWarmup(owner)
+    },
+    ...practiceResolvers(owner, service),
+    ...cityResolvers(owner, city),
+  }
   const result = await graphql({
     schema,
     source: payload.data.query,
