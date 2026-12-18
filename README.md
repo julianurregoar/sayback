@@ -1,3 +1,52 @@
 # SayBack
 
-Voice practice for real conversations. Rehearse in English, get help in Spanish and try again.
+[Try the live app](https://sayback-ten.vercel.app) · [Browser test guide](tests/e2e/README.md)
+
+My daughter moved to Toronto and started learning English. She often understands a question but needs a moment to find the words to answer. I built SayBack so she can rehearse those moments in private, with help in Spanish when she needs it.
+
+## Try a conversation
+
+1. Create an account with an email and a password of at least eight characters, or continue with Google. The hosted app provides the AI access.
+2. Choose **Apartment viewing** or describe your own situation in English or Spanish. **Free speech** starts a voice conversation without a script.
+3. Select **Start speaking**, allow microphone access, and wait for the first question. Speak naturally and pause for about two seconds. You can also choose **Use text**.
+4. Select **I’m stuck** to see the question in Spanish. Reveal a sentence starter and then a sample answer if needed. Voice input pauses while you read. Resume your mic to answer. In text mode, **Retry** replaces the last exchange.
+5. After at least one reply, select **Finish & review**. Listen to a suggested phrase, try writing it from memory, then revisit the report in **History**. You can delete individual reports.
+
+## What runs where
+
+- **Web**. Next.js and React render the conversation, subtitles, and a voice visualization driven by the audio signal. Supabase Auth manages the session.
+- **API**. NestJS verifies the session with Supabase on each GraphQL POST. The [schema](apps/api/src/schema.ts) uses GraphQL.js. [Resolvers](apps/api/src/resolvers) bind the verified account to [services](apps/api/src/services). [Storage](apps/api/src/storage) uses Prisma with the Supabase PostgreSQL connection pooler. The browser has no direct table access.
+- **Voice**. The server exchanges the browser's SDP offer with OpenAI. Audio then travels directly over WebRTC. The app uses gpt-realtime-mini for conversation and gpt-4o-mini-transcribe for learner captions.
+- **Text and feedback**. The Responses API uses gpt-4.1-mini and structured output validated with Zod. Suggested corrections must quote a learner turn. SayBack counts hints itself.
+- **Next practice**. For each topic in the 30 most recent reviews, take the latest attempt. Add the number of hints and one point for each corrected reply, then divide by the reply count. Suggest the topic with the highest positive result, breaking ties by recency. This prioritizes practice without assigning a proficiency score.
+
+## Run locally
+
+Use Node.js 24 and pnpm 10.33.4 from the package manifest. You need a separate Supabase project and a funded OpenAI API key with access to the models above.
+
+```sh
+git clone https://github.com/julianurregoar/sayback.git
+cd sayback
+pnpm install --frozen-lockfile
+cp .env.example .env.local
+```
+
+1. Run [setup.sql](apps/api/prisma/setup.sql) once in the new project's Supabase SQL Editor. The script creates two tables, enables row-level security, and revokes browser access. Use an owner connection for the API. It enforces the account filter on reads and deletes.
+2. Fill the root `.env.local` with the public Supabase URL and publishable key, a transaction pooler `DATABASE_URL` with a URL-encoded password, and server-only `OPENAI_API_KEY`. Use a hosted Supabase pooler compatible with the bundled Supabase CA.
+3. Enable email/password signup. Allow `http://localhost:3003/` under Auth redirect URLs. The assessment deployment allows immediate email signup. If email confirmation is enabled, confirm the account before signing in. Google is optional. Configure a Google web client with `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback` and store its credentials in Supabase Auth.
+4. Run `pnpm dev`. This generates Prisma and starts [Next.js](http://localhost:3003) and [NestJS](http://localhost:4000/graphql). Next.js proxies GraphQL locally. A GET checks API health. Send operations by authenticated POST.
+
+## Verification and deployment
+
+- `pnpm check` runs ESLint, Prettier verification, unit tests and both builds. Use `pnpm format` or `pnpm lint:fix` to apply fixes.
+- `pnpm test` runs offline tests for practice logic, quotas, validation, and owner-scoped service calls.
+- `pnpm test:e2e` runs Playwright with a running server. See [test setup and live voice opt-in](tests/e2e/README.md). Live checks create real test accounts and consume API quota.
+- Deploy from the repository root using Vercel Services. [vercel.json](vercel.json) sends /graphql to the coach service and pages to the web service. Set the same four environment variables on Vercel, allow the deployed origin in Supabase Auth, and deploy with `vercel deploy --prod`.
+
+## Boundaries and trade-offs
+
+The app stores completed transcripts and reports, with no raw audio saved by SayBack. OpenAI processes voice and text. Use fictional details. Leaving before review discards the session. Speech recognition can mishear words, so the feedback focuses on the transcript and does not score pronunciation.
+
+The demo limits each account to five voice starts and 60 text, hint or review requests per UTC day, with shared limits of 35 and 500. The five-minute voice timer is enforced in the browser. These are usage controls, not a billing guarantee. Before broader release, I would enforce call duration server-side, verify emails, and give the database runtime a dedicated least-privilege role.
+
+Built from scratch for the Casper Studios assessment with Codex assistance on implementation, testing and deployment. My existing projects informed the architecture.
