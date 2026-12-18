@@ -38,12 +38,7 @@ export function recommend(history: Sample[]) {
     if (seen.has(key)) continue
     seen.add(key)
     const result = summarize(sample)
-    if (
-      !sample.review ||
-      !result.priority ||
-      result.priority <= (best?.priority ?? 0)
-    )
-      continue
+    if (!sample.review || !result.priority || result.priority <= (best?.priority ?? 0)) continue
     best = { topic: sample.topic, focus: sample.review.next, ...result }
   }
   return best

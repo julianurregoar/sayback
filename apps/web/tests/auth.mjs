@@ -17,7 +17,10 @@ async function history(token) {
   return fetch(origin + '/graphql', {
     method: 'POST',
     redirect: 'error',
-    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { Authorization: 'Bearer ' + token }),
+    },
     body: JSON.stringify({ query: '{history{id}}' }),
   })
 }
@@ -26,11 +29,12 @@ test('practice history rejects unauthenticated requests', async () => {
   assert.equal((await history()).status, 401)
 })
 
-test('Google authorization points to the Supabase callback', { skip: !url || !key }, async t => {
+test('Google authorization points to the Supabase callback', { skip: !url || !key }, async (t) => {
   const headers = { apikey: key }
   const settings = await fetch(url + '/auth/v1/settings', { headers })
   assert.equal(settings.status, 200)
-  if (!(await settings.json()).external.google) return t.skip('Optional Google provider is disabled')
+  if (!(await settings.json()).external.google)
+    return t.skip('Optional Google provider is disabled')
   const params = new URLSearchParams({ provider: 'google', redirect_to: origin + '/' })
   const res = await fetch(url + '/auth/v1/authorize?' + params, { headers, redirect: 'manual' })
   assert.equal(res.status, 302)
@@ -39,19 +43,23 @@ test('Google authorization points to the Supabase callback', { skip: !url || !ke
   assert.equal(target.searchParams.get('redirect_uri'), url + '/auth/v1/callback')
 })
 
-test('email sign-in authorizes history and sign-out clears the local session', {
-  skip: !email || !password,
-}, async () => {
-  const { auth } = createClient(url, key, config)
-  const { data, error } = await auth.signInWithPassword({ email, password })
-  assert.equal(error?.code, undefined)
-  assert.ok(data.session)
-  try {
-    const result = await history(data.session.access_token)
-    assert.ok(result.ok)
-    assert.ok(Array.isArray((await result.json()).data?.history))
-  } finally {
-    assert.equal((await auth.signOut({ scope: 'local' })).error?.code, undefined)
-    assert.ok(!(await auth.getSession()).data.session)
-  }
-})
+test(
+  'email sign-in authorizes history and sign-out clears the local session',
+  {
+    skip: !email || !password,
+  },
+  async () => {
+    const { auth } = createClient(url, key, config)
+    const { data, error } = await auth.signInWithPassword({ email, password })
+    assert.equal(error?.code, undefined)
+    assert.ok(data.session)
+    try {
+      const result = await history(data.session.access_token)
+      assert.ok(result.ok)
+      assert.ok(Array.isArray((await result.json()).data?.history))
+    } finally {
+      assert.equal((await auth.signOut({ scope: 'local' })).error?.code, undefined)
+      assert.ok(!(await auth.getSession()).data.session)
+    }
+  },
+)

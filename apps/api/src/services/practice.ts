@@ -48,9 +48,7 @@ export class PracticeService {
       history.flatMap((row) => {
         const sample = conversation.safeParse(row)
         const feedback = report.safeParse(row.review)
-        return sample.success && feedback.success
-          ? [{ ...sample.data, review: feedback.data }]
-          : []
+        return sample.success && feedback.success ? [{ ...sample.data, review: feedback.data }] : []
       }),
     )
   }
@@ -84,8 +82,6 @@ export class PracticeService {
       throw new PracticeError('Respond at least once before finishing.')
     await this.reserve(owner)
     const feedback = await this.coach.review(c)
-    return present(
-      await this.repository.create(owner, { ...c, review: feedback }),
-    )
+    return present(await this.repository.create(owner, { ...c, review: feedback }))
   }
 }

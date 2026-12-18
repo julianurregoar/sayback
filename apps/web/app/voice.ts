@@ -76,7 +76,7 @@ export async function startVoice(topic: string, handlers: Handlers, signal: Abor
     window.removeEventListener('pagehide', stop)
     window.clearTimeout(timeout)
     cancelAnimationFrame(frame)
-    microphone?.getTracks().forEach(track => track.stop())
+    microphone?.getTracks().forEach((track) => track.stop())
     channel.close()
     pc.close()
     speaker.pause()
@@ -93,7 +93,9 @@ export async function startVoice(topic: string, handlers: Handlers, signal: Abor
   }
   function mute(value: boolean) {
     muted = value
-    microphone?.getAudioTracks().forEach(track => { track.enabled = !value })
+    microphone?.getAudioTracks().forEach((track) => {
+      track.enabled = !value
+    })
     state('Listening')
   }
   function deadline(ms: number, message: string) {
@@ -166,10 +168,10 @@ export async function startVoice(topic: string, handlers: Handlers, signal: Abor
   async function negotiate() {
     state('Connecting')
     const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true }
+      audio: { echoCancellation: true, noiseSuppression: true },
     })
     if (stopped) {
-      stream.getTracks().forEach(track => track.stop())
+      stream.getTracks().forEach((track) => track.stop())
       return
     }
     microphone = stream
@@ -201,7 +203,7 @@ export async function startVoice(topic: string, handlers: Handlers, signal: Abor
   }
 
   deadline(35000, 'Voice setup timed out. Check microphone access or try text.')
-  void negotiate().catch(error => {
+  void negotiate().catch((error) => {
     if (error.name === 'NotAllowedError') fail('Please allow the microphone or try text.')
     else if (error.name === 'NotFoundError') fail('No microphone found. Try text practice.')
     else if (error.message?.includes('Daily practice limit')) fail(error.message)

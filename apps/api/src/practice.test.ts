@@ -1,10 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  PracticeError,
-  PracticeService,
-  type PracticeRepository,
-} from './services/practice.js'
+import { PracticeError, PracticeService, type PracticeRepository } from './services/practice.js'
 import { practiceResolvers } from './resolvers/practice.js'
 
 const sample = {

@@ -25,11 +25,7 @@ test('a successful retry clears the previous need for hints', () => {
   assert.equal(recommend([sample('Café', [0]), sample('café', [3])]), null)
 })
 test('prioritize help per turn and prefer recent ties', () => {
-  const rec = recommend([
-    sample('Jobs', [2]),
-    sample('TTC', [2, 2]),
-    sample('Lunch', [3, 0, 0, 0]),
-  ])
+  const rec = recommend([sample('Jobs', [2]), sample('TTC', [2, 2]), sample('Lunch', [3, 0, 0, 0])])
   assert.equal(rec?.topic, 'Jobs')
 })
 test('two suggestions for the same line count once', () => {
@@ -37,8 +33,7 @@ test('two suggestions for the same line count once', () => {
   c.review.corrections.push({ said: 'Answer 0' }, { said: 'Answer 0' })
   assert.equal(recommend([c])?.priority, 1)
 })
-test('empty lessons carry no recommendation', () =>
-  assert.equal(recommend([]), null))
+test('empty lessons carry no recommendation', () => assert.equal(recommend([]), null))
 test('bound inputs and reject forged model roles', () => {
   for (const change of [
     { topic: ' ' },
@@ -46,8 +41,5 @@ test('bound inputs and reject forged model roles', () => {
     { turns: [{ role: 'me', text: 'hello', hints: 4 }] },
     { turns: Array(61).fill({ role: 'me', text: 'hi' }) },
   ])
-    assert.equal(
-      conversation.safeParse({ ...sample('Café', [0]), ...change }).success,
-      false,
-    )
+    assert.equal(conversation.safeParse({ ...sample('Café', [0]), ...change }).success, false)
 })

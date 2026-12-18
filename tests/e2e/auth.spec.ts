@@ -30,13 +30,15 @@ test('new learner can register, sign out and return with their password', async 
   await expect(signIn).toBeVisible()
 })
 
-test('Google login starts at Supabase and redirects to the Google consent screen', async ({ page }) => {
+test('Google login starts at Supabase and redirects to the Google consent screen', async ({
+  page,
+}) => {
   // Stop before the Google account picker. No browser credentials or OAuth consent needed.
-  await page.route('https://accounts.google.com/**', route => route.abort())
+  await page.route('https://accounts.google.com/**', (route) => route.abort())
   await page.goto('/')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   const origin = new URL(page.url()).origin
-  const redirect = page.waitForResponse(res => {
+  const redirect = page.waitForResponse((res) => {
     const url = new URL(res.url())
     return url.pathname === '/auth/v1/authorize' && url.searchParams.get('provider') === 'google'
   })

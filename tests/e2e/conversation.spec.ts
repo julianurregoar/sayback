@@ -3,8 +3,11 @@ import { test, expect } from '@playwright/test'
 
 // One live session with five model calls: opener, one hint bundle, two replies and review.
 // Assert learner actions and saved data, never exact model wording.
-test('practice with hints, retry a reply, save a review and remove it from history', async ({ page }) => {
-  const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' })
+test('practice with hints, retry a reply, save a review and remove it from history', async ({
+  page,
+}) => {
+  const button = (name: string | RegExp) =>
+    page.getByRole('button', { name, exact: typeof name === 'string' })
   const first = 'Can I coffee small?'
   const revised = 'Can I have a small coffee, please?'
   await page.goto('/')
@@ -48,10 +51,10 @@ test('practice with hints, retry a reply, save a review and remove it from histo
   await expect(review.locator('details')).not.toContainText(first)
   await button('Back').click()
   const remove = button(/^Delete Coffee run/)
-  page.once('dialog', dialog => dialog.dismiss())
+  page.once('dialog', (dialog) => dialog.dismiss())
   await remove.click()
   await expect(remove).toBeVisible()
-  page.once('dialog', dialog => dialog.accept())
+  page.once('dialog', (dialog) => dialog.accept())
   await remove.click()
   await expect(button('Choose a situation')).toBeVisible()
   await page.reload()

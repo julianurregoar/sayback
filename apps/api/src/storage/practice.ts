@@ -25,10 +25,7 @@ export async function reserve(user: string, voice = false) {
         create: { id },
         update: { count: { increment: 1 } },
       })
-      if (count > max)
-        throw new PracticeError(
-          'Daily practice limit reached. Please try tomorrow.',
-        )
+      if (count > max) throw new PracticeError('Daily practice limit reached. Please try tomorrow.')
     }
   })
 }
@@ -53,6 +50,5 @@ export const practices: PracticeRepository = {
       data: { owner, topic, transcript: turns, review },
       select,
     }),
-  remove: async (owner, id) =>
-    (await db.practice.deleteMany({ where: { owner, id } })).count === 1,
+  remove: async (owner, id) => (await db.practice.deleteMany({ where: { owner, id } })).count === 1,
 }

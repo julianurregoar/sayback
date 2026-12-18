@@ -14,9 +14,7 @@ export default defineConfig({
   reporter: 'list',
   preserveOutput: 'never',
   use: {
-    baseURL: target === 'production'
-      ? 'https://sayback-ten.vercel.app'
-      : 'http://localhost:3003',
+    baseURL: target === 'production' ? 'https://sayback-ten.vercel.app' : 'http://localhost:3003',
     trace: 'off',
     screenshot: 'off',
     video: 'off',
