@@ -45,7 +45,7 @@ test('switching languages keeps progress and remembers the preference', async ({
   await click('Español')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
   await page.reload()
-  await click('Empezar a practicar')
+  await click('Empezar a practicar con Mia')
   await click(/El día a día/)
   await click('I’d like a small coffee, please.')
   await expect(page.getByText('¡Correcto!')).toBeVisible()
