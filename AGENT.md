@@ -4,11 +4,25 @@ SayBack helps Spanish-speaking adults rehearse English conversations. Preserve t
 
 ## Where to make changes
 
-- `apps/web/app` contains the Next.js interface. Start with `page.tsx` for entry and authentication, `workspace.tsx` for navigation and history, and `library.tsx` for situations. Keep the public warmup independent of authenticated practice.
+- `apps/web/app` contains the Next.js interface. Start with `page.tsx` for entry and authentication, `workspace.tsx` for navigation and history, and `library.tsx` for situations. Keep the public exercises in `warmup.tsx` available before signup. Hand the selected situation to authenticated practice.
 - `practice.tsx` coordinates conversation state and hints. `voice.ts` manages WebRTC. Stop microphone tracks and close connections when leaving or switching to text. `report.tsx` renders saved feedback and runs the recall exercise locally.
 - `apps/web/app/client.ts` attaches the Supabase access token. Nested GraphQL fields and types must agree with the API. Check both the live review and the saved history view after response changes.
 - `apps/api/src` hosts the NestJS API. Follow requests from `main.ts` and `auth.ts` through `schema.ts` and `resolvers/practice.ts`. Put learning rules in `services/learning.ts`, orchestration in `services/practice.ts`, provider calls in `services/coach.ts`, and database operations in `storage/practice.ts`.
 - `vercel.json` routes pages to the web service and `/graphql` to the coach service. Local development uses a Next.js rewrite. A successful health GET says nothing about signed-in POSTs, database access or AI availability.
+
+## Adding a feature
+
+Follow a completed conversation end to end. Define its GraphQL shape, validate inputs on the server, and pass the verified learner to the service. Keep AI calls behind the coach service and all practice table access behind the repository. The web app uses Supabase for authentication and GraphQL for practice data. Return safe, actionable errors and preserve the learner’s draft on recoverable failures.
+
+Change the UI and its tests together. Update [README.md](README.md) when a workflow changes and `.env.example` when configuration changes. Verify the target before deploying or applying SQL. Use reference projects for patterns only. Keep their code, credentials and data out of this public repo.
+
+## Web conventions
+
+Tailwind CSS 4 and Playwright are installed. The current web app also uses native controls and CSS modules. **shadcn/ui and React Hook Form are conventions for new work.** The web package has no generated shadcn primitives or React Hook Form dependency yet. Set these up as part of the first feature that needs them.
+
+- **Tailwind CSS** handles layout, spacing and responsive states. Reuse the tokens in `apps/web/app/style.css` and the typography in [DESIGN.md](DESIGN.md). Keep specialized visual effects and exercise styles scoped to their components.
+- **shadcn/ui** provides reusable controls. Add the necessary primitives under `apps/web/components/ui/`, import each directly, and extend shared variants instead of copying controls across features. Keep these components presentational. Use links for destinations and buttons for actions. Preserve visible focus and accessible labels.
+- **React Hook Form** owns editable values for new or revised forms, including single-field forms. Use `useForm`, `register` or `Controller`, and `handleSubmit`. Avoid duplicate state or a second parsing step with `FormData`. Put reusable bindings in `components/forms/` and keep submission, reset and error handling in the feature. For structured validation, add Zod and `@hookform/resolvers` to the web package and use `zodResolver`. Show field errors next to their controls. Always validate and authorize at the API boundary.
 
 ## Data and identity
 
@@ -23,4 +37,5 @@ Use Node 24 and pnpm 10.33.4. Run `pnpm install --frozen-lockfile`, configure ro
 
 - `pnpm test` runs the offline API tests. `pnpm check` adds lint, formatting verification and both builds.
 - `pnpm test:rls` checks real PostgreSQL isolation with the restricted connection. It uses two random identities and rolls back its writes. Extend it when changing policies.
-- [Browser checks](tests/e2e/README.md) run separately with the app running. Use `pnpm test:e2e landing.spec.ts` for public desktop and mobile checks. Full tests create accounts and may incur AI charges. Report which checks ran and whether they targeted local or production.
+- **Playwright** runs separately against a running app. Extend `tests/e2e/` for changed flows. Prefer roles and labels, assert visible outcomes and cover a recovery path such as denied microphone permission. Keep the anonymous warmup and signup smoke in `landing.spec.ts` so both desktop and mobile projects run it.
+- Follow the [browser test guide](tests/e2e/README.md). Run `pnpm test:e2e landing.spec.ts` locally first. The full suite creates disposable accounts and can incur AI charges. Live voice requires `SAYBACK_LIVE_VOICE=1`. Report which checks ran and whether they targeted local or production.
