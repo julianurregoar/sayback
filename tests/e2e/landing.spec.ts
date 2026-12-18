@@ -130,3 +130,16 @@ test('each coach has a playable voice preview that stops on navigation', async (
     await expect(audio).toHaveJSProperty('paused', true)
   }
 })
+
+test('fictional progress examples open the matching warm-up', async ({ page }) => {
+  await page.goto('/')
+  const stories = page.getByRole('region', { name: 'What progress looks like' })
+  await expect(stories).toContainText('fictional learners')
+  await expect(stories.getByRole('article')).toHaveCount(3)
+  await expect(stories).toContainText('I worked at a bookstore last year.')
+  await page.getByRole('button', { name: 'Español' }).click()
+  const spanish = page.getByRole('region', { name: 'Así se ve el progreso' })
+  await expect(spanish).toContainText('estudiantes ficticios')
+  await spanish.getByRole('button', { name: 'Practica una entrevista' }).click()
+  await expect(page.getByRole('heading', { name: 'Where did you work before?' })).toBeVisible()
+})

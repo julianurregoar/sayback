@@ -13,7 +13,7 @@ import {
 import { auth } from './client'
 import styles from './warmup.module.css'
 
-const paths = [
+export const paths = [
   {
     goal: 'Everyday errands',
     es: 'Pedir algo en una cafetería',
@@ -117,17 +117,19 @@ function score(p: Progress) {
   return p.answers.filter((x, i) => paths[p.goal].steps[i].correct === x).length
 }
 export function Warmup({
+  initialGoal = -1,
   complete,
   skip,
   back,
 }: {
+  initialGoal?: number
   complete: (value: Progress) => void
   skip: () => void
   back: () => void
 }) {
   const { ui, translate } = useLanguage()
 
-  const [goal, pick] = useState(-1)
+  const [goal, pick] = useState(initialGoal)
   const [answers, answer] = useState<number[]>([])
   const [hints, hint] = useState<boolean[]>([])
   const [audioError, audio] = useState(false)

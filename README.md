@@ -12,6 +12,8 @@ Select **Install SayBack** in the footer. On iPhone or iPad, open the site in Sa
 
 ## Try a conversation
 
+Explore three fictional before-and-after examples on the landing page. Each opens the matching warm-up.
+
 Listen to the five AI coaches and choose a voice and style. Your browser remembers the initial selection. In the practice room, select **Change coach** to preview another voice. Confirm your choice to save it to your profile for future voice and text conversations. Closing the picker leaves your coach and custom situation unchanged. Select **Start practicing** and choose a situation. Try two replies, listen to the questions, and see a short explanation in Spanish. You can skip the warm-up or sign in directly.
 
 1. Select **Save my progress**. Create an account with an email and a password of at least eight characters, or continue with Google. The hosted app provides the AI access.

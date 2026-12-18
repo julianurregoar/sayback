@@ -1,3 +1,4 @@
+import { LearnerStories } from './learner-stories'
 import { useLanguage } from './language'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
@@ -70,7 +71,7 @@ export function Landing({
 }: {
   coach: Coach
   select: (coach: Coach) => void
-  start: () => void
+  start: (goal?: number) => void
 }) {
   const { ui, translate } = useLanguage()
   return (
@@ -88,7 +89,7 @@ export function Landing({
         {ui.coachIntro}
         <br /> {ui.coachSupport}
       </p>
-      <CoachPicker coach={coach} select={select} start={start} action={ui.coachStart} />
+      <CoachPicker coach={coach} select={select} start={() => start()} action={ui.coachStart} />
       <div className={styles.benefits}>
         {benefits.map(({ icon: Icon, title }) => (
           <span key={title}>
@@ -97,6 +98,7 @@ export function Landing({
           </span>
         ))}
       </div>
+      <LearnerStories start={start} />
     </section>
   )
 }
