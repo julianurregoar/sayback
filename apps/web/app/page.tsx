@@ -1,4 +1,5 @@
 'use client'
+import {Workspace} from './workspace'
 import {useState,useEffect} from 'react'
 import {ArrowRight,AudioLines,ChevronLeft,LoaderCircle} from 'lucide-react'
 import {auth} from './client'
@@ -20,7 +21,7 @@ export default function Page(){
  const [busy,wait]=useState(false),[error,alert]=useState('')
  useEffect(()=>{const sub=auth.onAuthStateChange((_,session)=>user(session)).data.subscription;return ()=>sub.unsubscribe()},[])
  function change(next:typeof mode){alert('');set(next)}
- if(session)return <main className="shell"><Logo/><button onClick={()=>auth.signOut()}>Sign out</button></main>
+ if(session)return <Workspace key={session.user.id}/>
  return <main className="shell">
  <header><button aria-label="Home" onClick={()=>change('home')}><Logo/></button><button className="ghost" onClick={()=>change(mode==='in'?'up':'in')}>{mode==='in'?'Create account':'Sign in'} <ArrowRight size={16}/></button></header>
  <section className="hero">
