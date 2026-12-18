@@ -275,3 +275,16 @@
     font-size: 13px;
   }
 }
+.grid button {
+  position: relative;
+}
+.seal {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  color: #fff;
+  background: #31674e;
+  border-radius: 50%;
+  padding: 5px;
+  box-shadow: 0 0 0 2px var(--paper);
+}

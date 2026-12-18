@@ -284,5 +284,6 @@
   "cityRepeat": "Pregunta el horario de dos formas distintas.",
   "cityFive": "Mantén una conversación sobre el parque durante cinco respuestas.",
   "cityPrev": "Lugar anterior",
-  "cityNext": "Lugar siguiente"
+  "cityNext": "Lugar siguiente",
+  "cityAll": "Ver todos"
 }

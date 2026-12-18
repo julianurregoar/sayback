@@ -151,46 +151,26 @@ function CheckIn({
 }
 export function City({
   designs,
-  initial,
+  places,
+  retry,
+  update,
+  selected,
+  select,
   start,
 }: {
   designs: Design[]
-  initial: string
+  places?: Place[]
+  retry: () => void
+  update: (code: string, visited: boolean) => void
+  selected: string
+  select: (code: string) => void
   start?: Start
 }) {
   const { ui, translate } = useLanguage()
-  const [places, setPlaces] = useState<Place[]>()
-  const [selected, select] = useState(initial)
-  const [attempt, retry] = useState(0)
-  const [failed, fail] = useState(false)
-  useEffect(() => {
-    let active = true
-    const timer = setTimeout(() => {
-      request<Place[]>('{result:city{code name lat lng radius visited}}')
-        .then((rows) => {
-          if (active) setPlaces(rows)
-        })
-        .catch(() => {
-          if (active) fail(true)
-        })
-    }, 0)
-    return () => {
-      active = false
-      clearTimeout(timer)
-    }
-  }, [attempt])
-  if (failed || places?.length === 0)
+  if (places?.length === 0)
     return (
       <div role="alert">
-        {ui.cityPlacesError}{' '}
-        <button
-          onClick={() => {
-            fail(false)
-            retry(attempt + 1)
-          }}
-        >
-          {ui.retry}
-        </button>
+        {ui.cityPlacesError} <button onClick={retry}>{ui.retry}</button>
       </div>
     )
   if (!places) return <div role="status">{ui.loading}</div>
@@ -199,9 +179,8 @@ export function City({
   if (!design || !challenges[place.code]) return <div role="alert">{ui.cityPlacesError}</div>
   const [prompt, example] = challenges[place.code]
   const count = places.filter((p) => p.visited).length
-  function step(delta: number) {
-    select(places![(places!.indexOf(place) + delta + places!.length) % places!.length].code)
-  }
+  const step = (delta: number) =>
+    select(places[(places.indexOf(place) + delta + places.length) % places.length].code)
   return (
     <>
       <div className={styles.intro}>
@@ -256,9 +235,7 @@ export function City({
           <CheckIn
             key={place.code}
             place={place}
-            update={(visited) =>
-              setPlaces(places.map((p) => (p === place ? { ...p, visited } : p)))
-            }
+            update={(visited) => update(place.code, visited)}
             start={start}
           />
         </div>

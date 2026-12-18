@@ -284,5 +284,6 @@
   "cityRepeat": "Ask about opening hours in two different ways.",
   "cityFive": "Keep a conversation about the park going for five replies.",
   "cityPrev": "Previous place",
-  "cityNext": "Next place"
+  "cityNext": "Next place",
+  "cityAll": "All places"
 }

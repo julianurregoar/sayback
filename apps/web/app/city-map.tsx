@@ -102,6 +102,7 @@ export function CityMap({
   select: (code: string) => void
 }) {
   const { ui } = useLanguage()
+  const prior = useRef(selected.code)
   const node = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<google.maps.Map>()
   const [failed, fail] = useState(false)
@@ -151,9 +152,13 @@ export function CityMap({
       strokeColor: '#6746bf',
       strokeWeight: 1,
     })
-    if (map.getBounds() && !map.getBounds()?.contains(center)) map.panTo(center)
+    if (selected.code !== prior.current) {
+      prior.current = selected.code
+      map.setCenter(center)
+      map.setZoom(16)
+    }
     return () => circle.setMap(null)
-  }, [lat, lng, radius, map])
+  }, [lat, lng, radius, map, selected.code])
   if (failed)
     return (
       <div className={styles.fallback} role="status">
@@ -162,7 +167,21 @@ export function CityMap({
     )
   return (
     <>
-      <div className={styles.map} ref={node} aria-label={ui.cityMap} />
+      <div className={styles.frame}>
+        <div className={styles.map} ref={node} aria-label={ui.cityMap} />
+        {map && (
+          <button
+            className={styles.reset}
+            onClick={() => {
+              const all = new google.maps.LatLngBounds()
+              bounds.forEach((point) => all.extend(point))
+              map.fitBounds(all, 35)
+            }}
+          >
+            {ui.cityAll}
+          </button>
+        )}
+      </div>
       {map &&
         places.map((place) => {
           const design = designs.find((d) => d.code === place.code)

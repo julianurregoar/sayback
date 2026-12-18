@@ -206,3 +206,17 @@
     grid-column: 1/-1;
   }
 }
+.frame {
+  position: relative;
+  min-width: 0;
+}
+.reset {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 1px 6px #231a3d30;
+  padding: 8px 12px;
+  font-size: 13px;
+}

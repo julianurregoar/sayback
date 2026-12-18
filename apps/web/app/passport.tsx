@@ -1,3 +1,4 @@
+import type { Place } from './city-map'
 import dynamic from 'next/dynamic'
 import { MapPinned, BookOpen } from 'lucide-react'
 import { Stamp, type Design } from './stamp'
@@ -29,6 +30,24 @@ export function Passport({
   practiceId?: string
 }) {
   const { ui, translate, locale } = useLanguage()
+  const [places, setPlaces] = useState<Place[]>()
+  const [visible, setVisible] = useState(false)
+  const [reload, refresh] = useState(0)
+  useEffect(() => {
+    if (!visible) return
+    let active = true
+    request<Place[]>('{result:city{code name lat lng radius visited}}')
+      .then((rows) => {
+        if (active) setPlaces(rows)
+      })
+      .catch(() => {
+        if (active) setPlaces([])
+      })
+    return () => {
+      active = false
+    }
+  }, [visible, reload])
+  const visited = new Set(places?.filter((p) => p.visited).map((p) => p.code))
   const [city, showCity] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const [data, setData] = useState<Collection>()
@@ -159,7 +178,10 @@ export function Passport({
       <div className={styles.route}>
         <button
           className={styles.strip}
-          onClick={() => dialog.current?.showModal()}
+          onClick={() => {
+            setVisible(true)
+            dialog.current?.showModal()
+          }}
           aria-haspopup="dialog"
         >
           <span className={styles.stack} data-earned={!!here.length}>
@@ -188,6 +210,7 @@ export function Passport({
           className={styles.explore}
           aria-haspopup="dialog"
           onClick={() => {
+            setVisible(true)
             showCity(true)
             dialog.current?.showModal()
           }}
@@ -201,7 +224,10 @@ export function Passport({
         className={styles.book}
         data-city={city}
         aria-label={city ? ui.cityTitle : ui.passport}
-        onClose={() => showCity(false)}
+        onClose={() => {
+          setVisible(false)
+          showCity(false)
+        }}
       >
         <div className="row">
           <span className="label">
@@ -224,7 +250,16 @@ export function Passport({
         {city ? (
           <City
             designs={designs}
-            initial={selected || 'first'}
+            places={places}
+            retry={() => {
+              setPlaces(undefined)
+              refresh((n) => n + 1)
+            }}
+            update={(code, visited) =>
+              setPlaces((list) => list?.map((p) => (p.code === code ? { ...p, visited } : p)))
+            }
+            selected={selected || 'first'}
+            select={pick}
             start={
               start
                 ? (topic) => {
@@ -245,10 +280,20 @@ export function Passport({
                 <button
                   key={d.code}
                   aria-pressed={d === current}
-                  aria-label={d.title + ' · ' + (earned.has(d.code) ? ui.collected : ui.toCollect)}
+                  aria-label={
+                    d.title +
+                    ' · ' +
+                    (earned.has(d.code) ? ui.collected : ui.toCollect) +
+                    (visited.has(d.code) ? ' · ' + ui.cityCollected : '')
+                  }
                   onClick={() => pick(d.code)}
                 >
-                  <Stamp design={d} earned={earned.has(d.code)} />
+                  <Stamp design={d} earned={earned.has(d.code) || visited.has(d.code)} />
+                  {visited.has(d.code) && (
+                    <span className={styles.seal} title={ui.cityCollected}>
+                      <MapPinned size={15} />
+                    </span>
+                  )}
                   {d.title}
                 </button>
               ))}
@@ -262,6 +307,11 @@ export function Passport({
                     : ui.toCollect}
                 </strong>
                 <div>{current.rule}</div>
+                {visited.has(current.code) && (
+                  <div className="mt-1 text-green-800">
+                    {ui.cityCollected} · {places?.find((p) => p.code === current.code)?.name}
+                  </div>
+                )}
               </div>
               {start && (
                 <button
