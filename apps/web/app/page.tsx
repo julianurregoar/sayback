@@ -8,6 +8,13 @@ import type {Session} from '@supabase/supabase-js'
 export function Logo(){return <span className="logo"><AudioLines size={29} strokeWidth={2.6}/>SayBack</span>}
 
 export default function Page(){
+ const [google,enableGoogle]=useState(false)
+ useEffect(()=>{
+  fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!}})
+   .then(res=>res.json()).then(config=>enableGoogle(Boolean(config.external?.google))).catch(()=>{})
+  const reason=new URLSearchParams(location.hash.slice(1)).get('error_description')
+  if(reason){set('in');alert('Google sign-in was cancelled. You can try again.')}
+ },[])
  const [session,user]=useState<Session|null|undefined>()
  const [mode,set]=useState<'in'|'up'|'home'>('home')
  const [busy,wait]=useState(false),[error,alert]=useState('')
@@ -36,6 +43,15 @@ export default function Page(){
  }}>
  <button type="button" className="quiet" onClick={()=>change('home')}><ChevronLeft size={15}/> Back</button>
  <h2>{mode==='in'?'Welcome back.':'Let’s get talking.'}</h2>
+ {google&&<>
+ <button type="button" className="ghost bg-white" disabled={busy} onClick={async()=>{
+ wait(true)
+ try{
+ const {error}=await auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}})
+ if(error)throw error
+ }catch{alert('Could not open Google. Try email instead.');wait(false)}
+ }}>Continue with Google</button>
+ <span className="text-center text-sm text-stone-500">or use your email</span></>}
  <label>Email<input type="email" name="email" autoComplete="email" placeholder="you@example.com" required/></label>
  <label>Password<input type="password" minLength={8} name="password" autoComplete={mode==='in'?'current-password':'new-password'} placeholder="At least 8 characters" required/></label>
  {error&&<p role="alert">{error}</p>}
