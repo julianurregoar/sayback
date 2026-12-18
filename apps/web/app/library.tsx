@@ -1,4 +1,5 @@
-import {useState} from 'react'
+import {useState,useEffect} from 'react'
+import {request} from './client'
 import {Mic,ArrowUpRight,ArrowRight} from 'lucide-react'
 const scenes=[
  ['Coffee run','Order your usual and ask for a change.','Café • Beginner','#f7deca','M27 45Q52 51 82 42L78 70Q56 93 33 74ZM82 50Q104 43 91 62L79 67M18 80Q50 95 94 77M42 35C51 28 34 24 48 15M58 33C73 23 52 18 64 8M37 51L42 71M43 53L48 76'],
@@ -8,6 +9,24 @@ const scenes=[
  ['On the streetcar','Find the right stop and ask about fares.','Transit • Beginner','#d7e7f1','M26 71V25Q27 17 66 16Q80 15 81 26L83 69ZM32 28H75L76 51L32 53ZM52 29V52M33 61H41M66 61H76M34 74L15 89M76 74L95 88M25 83H87M50 15L42 7H64L56 15'],
  ['At the counter','Exchange a jacket that doesn’t fit.','Shopping • Intermediate','#f3dce4','M23 35L78 30L89 80L27 88ZM28 40L35 82M39 45Q32 11 50 10Q66 11 65 42M46 32Q44 19 53 15M48 54L58 69L72 55L67 46L52 46ZM58 51L60 52']
 ]
+type Suggestion={topic:string,focus:string,assisted:number,replies:number}
+function ReviewPrompt({start}:{start:(topic:string)=>void}){
+ const [tip,setTip]=useState<Suggestion|null>(null)
+ useEffect(()=>{
+ let active=true
+ request<Suggestion|null>('{result:suggestion{topic focus assisted replies}}').then(t=>{if(active)setTip(t)}).catch(()=>{})
+ return ()=>{active=false}
+ },[])
+ if(!tip)return null
+ return <aside className="recommend">
+ <div>
+ <div className="label"><i/> Try again · {tip.topic.split(' · ')[0]}</div>
+ <p lang="es">{tip.focus}</p>
+ {tip.assisted>0&&<small>Last time you used hints on {tip.assisted} of {tip.replies} {tip.replies===1?'reply':'replies'}.</small>}
+ </div>
+ <button className="ghost" onClick={()=>start(tip.topic)}>Rehearse again <ArrowRight size={16}/></button>
+ </aside>
+}
 export function Library({start}:{start:(topic:string)=>void}){
  const [custom,write]=useState('')
  return <section className="library">
@@ -20,6 +39,7 @@ export function Library({start}:{start:(topic:string)=>void}){
  </form>
  <button className="primary free" onClick={()=>start('Free speech')}><Mic size={19}/> Free speech</button>
  </div>
+ <ReviewPrompt start={start}/>
  <h3>Everyday conversations</h3>
  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
  {scenes.map(([name,goal,tag,color,path])=><button key={name} style={{backgroundColor:color}} className="tile" onClick={()=>start(name+' · '+goal)}>

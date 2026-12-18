@@ -78,3 +78,10 @@ h3{font-size:19px;letter-spacing:-.5px;font-weight:550;margin:34px 0 18px}
 .launch form{flex:1;min-width:0}
 .launch .free{gap:10px;border-radius:22px}
 @media(max-width:680px){.launch{flex-direction:column;gap:10px}.launch .free{border-radius:18px}.library form{padding:7px}.library form input{font-size:15px;padding:6px}}
+.recommend{margin-top:24px;border-radius:20px;border:1px solid var(--line);background:#ffffff8c;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px}
+.recommend .label{font-size:14px;color:#51487b}
+.recommend p{margin:7px 0 0;max-width:630px}
+.recommend div{overflow-wrap:anywhere;min-width:0}
+.recommend small{color:var(--muted)}
+.recommend button{flex-shrink:0}
+@media(max-width:650px){.recommend{align-items:start;flex-direction:column;padding:16px}}
