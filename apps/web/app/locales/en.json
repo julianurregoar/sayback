@@ -182,5 +182,6 @@
   "registeredError": "User already registered",
   "unconfirmed": "Email not confirmed",
   "network": "Failed to fetch",
-  "unknown": "Something went wrong. Please try again."
+  "unknown": "Something went wrong. Please try again.",
+  "remaining": "left"
 }

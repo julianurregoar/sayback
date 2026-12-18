@@ -182,5 +182,6 @@
   "registeredError": "Este correo ya está registrado",
   "unconfirmed": "Correo sin confirmar",
   "network": "No se pudo conectar. Inténtalo de nuevo.",
-  "unknown": "Algo salió mal. Inténtalo de nuevo."
+  "unknown": "Algo salió mal. Inténtalo de nuevo.",
+  "remaining": "restantes"
 }

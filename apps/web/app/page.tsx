@@ -1,4 +1,6 @@
 'use client'
+import { useLanguage, LanguageSwitch } from './language'
+
 import { Warmup, keepWarmup, readWarmup, type Progress } from './warmup'
 import { Workspace } from './workspace'
 import { useState, useEffect } from 'react'
@@ -17,6 +19,8 @@ export function Logo() {
 }
 
 export default function Page() {
+  const { ui, message } = useLanguage()
+
   const [google, enableGoogle] = useState(false)
   const [session, user] = useState<Session | null | undefined>()
   const [mode, set] = useState<'in' | 'up' | 'warm' | 'home'>('home')
@@ -77,11 +81,12 @@ export default function Page() {
   return (
     <main className="shell">
       <header>
-        <button aria-label="Home" onClick={() => change('home')}>
+        <button aria-label={ui.home} onClick={() => change('home')}>
           <Logo />
         </button>
+        <LanguageSwitch />
         <button className="ghost" onClick={() => change(mode === 'in' ? 'up' : 'in')}>
-          {mode === 'in' ? 'Create account' : 'Sign in'} <ArrowRight size={16} />
+          {mode === 'in' ? ui.create : ui.signIn} <ArrowRight size={16} />
         </button>
       </header>
       {mode === 'warm' ? (
@@ -99,19 +104,16 @@ export default function Page() {
           {mode === 'home' ? (
             <article>
               <div className="label">
-                <i /> English conversation practice
+                <i /> {ui.tagline}
               </div>
               <h1>
-                Find your words.
+                {ui.words}
                 <br />
-                <em>Find your confidence.</em>
+                <em>{ui.confidence}</em>
               </h1>
-              <p>
-                Rehearse real conversations in English. Get a little help in Spanish when you’re
-                stuck, then try again in your own words.
-              </p>
+              <p>{ui.intro}</p>
               <button className="primary" onClick={() => change('warm')}>
-                Start practicing <ArrowRight size={19} />
+                {ui.start} <ArrowRight size={19} />
               </button>
             </article>
           ) : (
@@ -147,15 +149,9 @@ export default function Page() {
               }}
             >
               <button type="button" className="quiet" onClick={() => change('home')}>
-                <ChevronLeft size={15} /> Back
+                <ChevronLeft size={15} /> {ui.back}
               </button>
-              <h2>
-                {mode === 'in'
-                  ? 'Welcome back.'
-                  : draft
-                    ? 'Save your progress.'
-                    : 'Let’s get talking.'}
-              </h2>
+              <h2>{mode === 'in' ? ui.welcome : draft ? ui.saveTitle : ui.talk}</h2>
               {google && (
                 <>
                   <button
@@ -177,13 +173,13 @@ export default function Page() {
                       }
                     }}
                   >
-                    Continue with Google
+                    {ui.google}
                   </button>
-                  <span className="text-center text-sm text-stone-500">or use your email</span>
+                  <span className="text-center text-sm text-stone-500">{ui.orEmail}</span>
                 </>
               )}
               <label>
-                Email
+                {ui.email}
                 <input
                   type="email"
                   name="email"
@@ -193,24 +189,24 @@ export default function Page() {
                 />
               </label>
               <label>
-                Password
+                {ui.password}
                 <input
                   type="password"
                   minLength={mode === 'up' ? 8 : 1}
                   name="password"
                   autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-                  placeholder={mode === 'up' ? 'At least 8 characters' : 'Your password'}
+                  placeholder={mode === 'up' ? ui.minPassword : ui.yourPassword}
                   required
                 />
               </label>
-              {error && <p role="alert">{error}</p>}
+              {error && <p role="alert">{message(error)}</p>}
               <button className="primary" disabled={busy}>
                 {busy ? (
                   <LoaderCircle className="animate-spin" />
                 ) : mode === 'in' ? (
-                  'Sign in'
+                  ui.signIn
                 ) : (
-                  'Create account'
+                  ui.create
                 )}{' '}
                 <ArrowRight size={18} />
               </button>
@@ -219,7 +215,7 @@ export default function Page() {
                 className="quiet"
                 onClick={() => change(mode === 'in' ? 'up' : 'in')}
               >
-                {mode === 'in' ? 'New here? Create an account' : 'Already registered? Sign in'}
+                {mode === 'in' ? ui.newHere : ui.registered}
               </button>
             </form>
           )}
@@ -229,7 +225,7 @@ export default function Page() {
         </section>
       )}
       <footer>
-        SayBack <span>Made in Toronto · English / Español</span>
+        SayBack <span>{ui.footer}</span>
       </footer>
     </main>
   )

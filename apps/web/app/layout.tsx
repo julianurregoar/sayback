@@ -1,3 +1,4 @@
+import { LanguageProvider } from './language'
 import './style.css'
 import '@fontsource/instrument-serif'
 import '@fontsource/instrument-serif/400-italic.css'
@@ -9,7 +10,9 @@ export const metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={GeistSans.className}>{children}</body>
+      <body className={GeistSans.className}>
+        <LanguageProvider>{children}</LanguageProvider>
+      </body>
     </html>
   )
 }

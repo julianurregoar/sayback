@@ -38,3 +38,26 @@ test('a visitor can review a mistake and try the question again', async ({ page 
     true,
   )
 })
+
+test('switching languages keeps progress and remembers the preference', async ({ page }) => {
+  await page.goto('/')
+  const click = (name: string | RegExp) => page.getByRole('button', { name, exact: true }).click()
+  await click('Español')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+  await page.reload()
+  await click('Empezar a practicar')
+  await click(/El día a día/)
+  await click('I’d like a small coffee, please.')
+  await expect(page.getByText('¡Correcto!')).toBeVisible()
+  await click('English')
+  await click('Next question')
+  await click('Español')
+  await expect(page.getByText('Respuesta 2 de 2')).toBeVisible()
+  await click('That’s all, thank you.')
+  await click('Ver mi progreso')
+  await click('Guardar mi progreso')
+  await expect(page.getByLabel('Correo electrónico', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  )
+})
