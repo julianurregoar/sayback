@@ -25,3 +25,5 @@ SAYBACK_E2E_TARGET=production pnpm test:e2e landing.spec.ts
 Run the full desktop suite and the mobile landing check with `pnpm test:e2e`. Authentication and conversation tests can create real disposable accounts and reviews, use AI quota, and incur API charges even on localhost if it uses hosted services. Prefer a dedicated test backend. No personal account or browser profile is needed.
 
 The target defaults to http://localhost:3003. The only alternate target is https://sayback-ten.vercel.app via `SAYBACK_E2E_TARGET=production`. Tests run sequentially without retries. Screenshots, video and tracing are disabled to avoid retaining sign-in or conversation data.
+
+The microphone-denial test checks the text recovery path. For a real WebRTC handshake and first spoken response, run `SAYBACK_LIVE_VOICE=1 pnpm test:e2e voice.spec.ts`. The browser supplies a silent MediaStream so no personal microphone is accessed. The live call uses one voice allowance.
