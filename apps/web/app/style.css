@@ -48,3 +48,20 @@ h3{font-size:19px;letter-spacing:-.5px;font-weight:550;margin:34px 0 18px}
 .tile svg[viewBox="0 0 108 96"]{margin:6px auto 18px;transform:rotate(-5deg);transition:transform .25s}
 .tile:hover svg[viewBox="0 0 108 96"]{transform:rotate(4deg)}
 .tile .label{color:#3f403c}
+.practice{margin:24px auto 50px;max-width:1070px}
+.studio{display:grid;grid-template-columns:42% 55%;gap:3%;margin-top:28px}
+.presence{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;min-width:0}
+.presence h2{font-size:clamp(30px,4vw,50px);margin:12px auto;overflow-wrap:anywhere;max-width:100%}
+.presence p,.subtle{font-size:15px;color:var(--muted)}
+.presence .orb{width:min(100%,38vh)}
+.dialogue{background:white;border:1px solid var(--line);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.lines{height:clamp(290px,52svh,600px);overflow:auto;padding:6px;scrollbar-width:thin}
+.turn{margin-bottom:15px;max-width:93%;width:fit-content}
+.turn p,.hint p{overflow-wrap:anywhere;font-size:18px;line-height:1.45}
+.turn.me{margin-left:auto;background:#f1effd;padding:12px 18px;border-radius:18px 18px 3px 18px}
+.turn small,.hint small{color:#65635c;font-weight:550;display:block;margin-bottom:5px}
+.turn .quiet{padding:6px 0;font-size:13px}
+.hint{padding:16px;border-radius:16px;background:#fff5dd;margin-top:10px}
+.hint p{margin-bottom:10px;font-size:16px}
+.dialogue .quiet{font-size:13px}
+@media(max-width:760px){.studio{display:flex;flex-direction:column;gap:14px;margin-top:0}.practice{margin:10px auto}.presence .orb{width:110px}.presence p{display:none}.presence h2{font-size:30px;margin:6px}.dialogue{padding:10px}.lines{height:35svh;min-height:200px}.turn p{font-size:16px}.dialogue .row{gap:2px}.dialogue .quiet{padding:5px}.composer{padding:4px}}
