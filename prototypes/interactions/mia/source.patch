@@ -1,0 +1,420 @@
+diff --git a/apps/web/app/mia-preview/page.tsx b/apps/web/app/mia-preview/page.tsx
+new file mode 100644
+index 0000000..f01b3c9
+--- /dev/null
++++ b/apps/web/app/mia-preview/page.tsx
+@@ -0,0 +1,104 @@
++'use client'
++
++import { useEffect, useRef, useState } from 'react'
++import { AudioLines, Pause, Play, RotateCcw } from 'lucide-react'
++import { Mia } from '../mia'
++import { LanguageSwitch, useLanguage } from '../language'
++
++export default function Preview() {
++  const { locale } = useLanguage()
++  const es = locale === 'es'
++  const audio = useRef<HTMLAudioElement>(null)
++  const context = useRef<AudioContext | null>(null)
++  const meter = useRef<AnalyserNode | null>(null)
++  const [playing, play] = useState(false)
++  const [finished, finish] = useState(false)
++  const [error, fail] = useState(false)
++  useEffect(() => {
++    const player = audio.current!
++    return () => {
++      player.pause()
++      void context.current?.close()
++    }
++  }, [])
++  async function toggle() {
++    const player = audio.current!
++    if (!player.paused) {
++      player.pause()
++      return
++    }
++    try {
++      fail(false)
++      if (!context.current) {
++        const ctx = new AudioContext()
++        context.current = ctx
++        const source = ctx.createMediaElementSource(player)
++        meter.current = ctx.createAnalyser()
++        meter.current.fftSize = 1024
++        meter.current.smoothingTimeConstant = 0.35
++        source.connect(meter.current)
++        source.connect(ctx.destination)
++      }
++      await context.current.resume()
++      await player.play()
++    } catch {
++      fail(true)
++    }
++  }
++  return (
++    <main className="shell">
++      <header>
++        <span className="logo">
++          <AudioLines size={29} color="var(--accent)" /> SayBack
++        </span>
++        <LanguageSwitch />
++      </header>
++      <section className="choose min-h-[72svh] justify-center">
++        <Mia meter={meter} />
++        <div className="label mt-3">
++          <i />
++          {es ? 'Coach de inglés con IA' : 'AI English coach'}
++        </div>
++        <h2>
++          {es ? 'Conoce a' : 'Meet'} <em className="text-[var(--accent)]">Mia</em>
++        </h2>
++        <p lang="en" className="max-w-sm text-balance">
++          “Hi, I’m Mia. Take your time. Let’s start with something easy. How was your day?”
++        </p>
++        <audio
++          ref={audio}
++          src="/coaches/mia.mp3"
++          onPlay={() => {
++            play(true)
++            finish(false)
++          }}
++          onPause={() => play(false)}
++          onEnded={() => finish(true)}
++        />
++        <button className="primary" onClick={toggle}>
++          {playing ? (
++            <Pause size={17} />
++          ) : finished ? (
++            <RotateCcw size={17} />
++          ) : (
++            <Play size={17} fill="currentColor" />
++          )}
++          {playing
++            ? es
++              ? 'Pausar'
++              : 'Pause'
++            : finished
++              ? es
++                ? 'Repetir'
++                : 'Replay'
++              : es
++                ? 'Escucha a Mia'
++                : 'Listen to Mia'}
++        </button>
++        {error && (
++          <p role="alert">{es ? 'No se pudo reproducir el audio.' : 'Unable to play the audio.'}</p>
++        )}
++      </section>
++    </main>
++  )
++}
+diff --git a/apps/web/app/mia.module.css b/apps/web/app/mia.module.css
+new file mode 100644
+index 0000000..ce60ec3
+--- /dev/null
++++ b/apps/web/app/mia.module.css
+@@ -0,0 +1,22 @@
++.mia::before {
++  display: none;
++}
++.mia video {
++  position: absolute;
++  opacity: 0;
++  width: 1px;
++  height: 1px;
++  pointer-events: none;
++}
++.mia.mia canvas {
++  position: absolute;
++  inset: 5%;
++  width: 90%;
++  height: 90%;
++  border-radius: 50%;
++  background: center/cover url(/coaches/mia.webp);
++  box-shadow:
++    0 0 0 4px #fff,
++    0 0 0 6px #d5c6f6,
++    0 14px 36px #7945301a;
++}
+diff --git a/apps/web/app/mia.tsx b/apps/web/app/mia.tsx
+new file mode 100644
+index 0000000..ac2c183
+--- /dev/null
++++ b/apps/web/app/mia.tsx
+@@ -0,0 +1,117 @@
++'use client'
++
++import { useEffect, useRef, type RefObject } from 'react'
++import styles from './mia.module.css'
++
++// Each frame contains the same head pose with six independently rendered expressions.
++const rest = 0,
++  closed = 1,
++  parted = 2,
++  open = 3,
++  round = 4,
++  wide = 5
++
++function expression(
++  meter: AnalyserNode,
++  samples: Float32Array<ArrayBuffer>,
++  spectrum: Float32Array<ArrayBuffer>,
++) {
++  meter.getFloatTimeDomainData(samples)
++  const rms = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length)
++  if (rms < 0.006) return rest
++  meter.getFloatFrequencyData(spectrum)
++  const bin = meter.context.sampleRate / meter.fftSize
++  function energy(lo: number, hi: number) {
++    let total = 0
++    for (let i = Math.ceil(lo / bin); i < Math.min(spectrum.length, hi / bin); i++)
++      total += 10 ** (spectrum[i] / 10)
++    return total
++  }
++  const low = energy(100, 500),
++    middle = energy(500, 1300),
++    upper = energy(1600, 4000)
++  if (energy(4000, 9000) > 0.5 * (low + middle)) return wide
++  if (rms < 0.018) return closed
++  if (upper > 0.16 * (low + middle)) return wide
++  if (low > middle * 8 && upper < low * 0.009) return round
++  return rms > 0.085 && middle > low * 0.38 ? open : parted
++}
++
++export function Mia({ meter }: { meter?: RefObject<AnalyserNode | null> }) {
++  const canvas = useRef<HTMLCanvasElement>(null)
++  const movie = useRef<HTMLVideoElement>(null)
++  useEffect(() => {
++    const video = movie.current!
++    const ctx = canvas.current!.getContext('2d')
++    if (!ctx) return
++    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
++    let frame = 0,
++      last = 0,
++      lastVoice = -Infinity
++    let current = rest,
++      previous = rest,
++      changed = 0
++    const samples = new Float32Array(1024),
++      spectrum = new Float32Array(512)
++    function draw(now: number) {
++      frame = requestAnimationFrame(draw)
++      if (!ctx || now - last < 24 || video.readyState < 2) return
++      last = now
++      let next = meter?.current ? expression(meter.current, samples, spectrum) : rest
++      if (next !== rest) lastVoice = now
++      else if (now - lastVoice < 120) next = closed
++      if (current !== next && now - changed >= 72) {
++        previous = current
++        current = next
++        changed = now
++      }
++      function paint(cell: number) {
++        ctx!.drawImage(
++          video,
++          (cell % 3) * 384,
++          Math.floor(cell / 3) * 384,
++          384,
++          384,
++          0,
++          0,
++          384,
++          384,
++        )
++      }
++      const blend = Math.min(1, (now - changed + 17) / 64)
++      if (blend < 1) paint(previous)
++      ctx.globalAlpha = blend
++      paint(current)
++      ctx.globalAlpha = 1
++    }
++    function sync() {
++      cancelAnimationFrame(frame)
++      if (reduced.matches || document.hidden) {
++        video.pause()
++        ctx?.clearRect(0, 0, 384, 384)
++        return
++      }
++      void video
++        .play()
++        .then(() => {
++          if (!video.paused) frame = requestAnimationFrame(draw)
++        })
++        .catch(() => {})
++    }
++    sync()
++    reduced.addEventListener('change', sync)
++    document.addEventListener('visibilitychange', sync)
++    return () => {
++      cancelAnimationFrame(frame)
++      video.pause()
++      reduced.removeEventListener('change', sync)
++      document.removeEventListener('visibilitychange', sync)
++    }
++  }, [meter])
++  return (
++    <div className={'orb ' + styles.mia} role="img" aria-label="Mia">
++      <video ref={movie} muted loop playsInline aria-hidden="true" src="/coaches/mia-motion.mp4" />
++      <canvas ref={canvas} width={384} height={384} />
++    </div>
++  )
++}
+diff --git a/apps/web/app/practice.tsx b/apps/web/app/practice.tsx
+index 41c041f..ac8c9dd 100644
+--- a/apps/web/app/practice.tsx
++++ b/apps/web/app/practice.tsx
+@@ -14,6 +14,7 @@ import {
+ } from 'lucide-react'
+ import { type Turn, type Entry, request } from './client'
+ import { startVoice } from './voice'
++import { Mia } from './mia'
+ import { Orb } from './orb'
+
+ type Hint = { translation: string; starter: string; example: string }
+@@ -61,6 +62,7 @@ export function Practice({
+   }, [liveCall])
+   const controller = useRef<AbortController | null>(null)
+   const voice = useRef<Awaited<ReturnType<typeof startVoice>> | null>(null)
++  const speech = useRef<AnalyserNode | null>(null)
+   const power = useRef(0),
+     hintCount = useRef(0)
+   function disconnect() {
+@@ -93,6 +95,12 @@ export function Practice({
+       const live = await startVoice(
+         topic,
+         {
++          onCoachAudio:
++            coach === 'Mia'
++              ? (node) => {
++                  speech.current = node
++                }
++              : undefined,
+           onLevel: (v) => {
+             power.current = v
+           },
+@@ -205,10 +213,11 @@ export function Practice({
+     const timer = setTimeout(() => void speak(), 0)
+     return () => clearTimeout(timer)
+   }, [free, speak])
++  const portrait = coach === 'Mia' ? <Mia meter={speech} /> : <Orb level={power} />
+   if (mode === 'choose' && free)
+     return (
+       <div className="choose">
+-        <Orb />
++        {portrait}
+         {ui.starting}
+       </div>
+     )
+@@ -218,7 +227,7 @@ export function Practice({
+         <button className="quiet" onClick={close}>
+           <ArrowLeft size={16} /> {ui.all}
+         </button>
+-        <Orb />
++        {portrait}
+         <div className="label justify-center">
+           {ui.practiceWith} {coach}
+         </div>
+@@ -257,7 +266,7 @@ export function Practice({
+       </div>
+       <div className="studio">
+         <div className="presence">
+-          <Orb level={power} />
++          {portrait}
+           <div role="status" className="label">
+             <i />
+             {translate(busy || (mode === 'voice' ? status : ui.textPractice))}
+diff --git a/apps/web/app/voice.ts b/apps/web/app/voice.ts
+index e256f40..adf1f48 100644
+--- a/apps/web/app/voice.ts
++++ b/apps/web/app/voice.ts
+@@ -5,6 +5,7 @@ import { request, type Turn } from './client'
+ type Handlers = {
+   onTurn: (turn: Turn) => void
+   onState: (state: string) => void
++  onCoachAudio?: (meter: AnalyserNode | null) => void
+   onLevel: (level: number) => void
+   onError: (message: string) => void
+ }
+@@ -87,6 +88,7 @@ export async function startVoice(
+     speaker.pause()
+     speaker.srcObject = null
+     void context?.close()
++    handlers.onCoachAudio?.(null)
+     handlers.onLevel(0)
+     if (!opened) rejectStart(new DOMException('Voice cancelled', 'AbortError'))
+   }
+@@ -120,7 +122,7 @@ export async function startVoice(
+     const stream = streams[0] ?? new MediaStream([track])
+     speaker.srcObject = stream
+     void speaker.play().catch(() => fail('Allow audio playback or switch to text.'))
+-    if (context) context.createMediaStreamSource(stream).connect(meter!)
++    if (context && meter) context.createMediaStreamSource(stream).connect(meter)
+   }
+
+   channel.onmessage = ({ data }) => {
+@@ -186,18 +188,26 @@ export async function startVoice(
+
+     if (window.AudioContext) {
+       context = new AudioContext()
++      void context.resume().catch(() => {})
+       meter = context.createAnalyser()
+-      meter.fftSize = 512
+-      context.createMediaStreamSource(stream).connect(meter)
+-      const samples = new Float32Array(meter.fftSize)
+-      const update = () => {
+-        if (!meter || stopped) return
+-        meter.getFloatTimeDomainData(samples)
+-        const power = samples.reduce((sum, value) => sum + value * value, 0)
+-        handlers.onLevel(Math.min(1, Math.sqrt(power / samples.length) * 8))
+-        frame = requestAnimationFrame(update)
++      if (handlers.onCoachAudio) {
++        // A talking face should only respond to the remote speaker.
++        meter.fftSize = 1024
++        meter.smoothingTimeConstant = 0.35
++        handlers.onCoachAudio(meter)
++      } else {
++        meter.fftSize = 512
++        context.createMediaStreamSource(stream).connect(meter)
++        const samples = new Float32Array(meter.fftSize)
++        const update = () => {
++          if (!meter || stopped) return
++          meter.getFloatTimeDomainData(samples)
++          const power = samples.reduce((sum, value) => sum + value * value, 0)
++          handlers.onLevel(Math.min(1, Math.sqrt(power / samples.length) * 8))
++          frame = requestAnimationFrame(update)
++        }
++        update()
+       }
+-      update()
+     }
+
+     const offer = await pc.createOffer()
+diff --git a/tests/e2e/mia-preview.spec.ts b/tests/e2e/mia-preview.spec.ts
+new file mode 100644
+index 0000000..22c3c57
+--- /dev/null
++++ b/tests/e2e/mia-preview.spec.ts
+@@ -0,0 +1,23 @@
++import { test, expect } from '@playwright/test'
++
++test('Mia animates without microphone permission and respects reduced motion', async ({ page }) => {
++  await page.goto('/mia-preview')
++  const portrait = page.getByRole('img', { name: 'Mia' })
++  const movie = portrait.locator('video')
++  await expect.poll(() => movie.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0)
++  const frame = () =>
++    portrait
++      .locator('canvas')
++      .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL().slice(-800))
++  const first = await frame()
++  await expect.poll(frame).not.toBe(first)
++  await page.getByRole('button', { name: 'Listen to Mia' }).click()
++  const audio = page.locator('audio')
++  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0)
++  await page.getByRole('button', { name: 'Pause' }).click()
++  await expect(audio).toHaveJSProperty('paused', true)
++  await page.emulateMedia({ reducedMotion: 'reduce' })
++  await expect(movie).toHaveJSProperty('paused', true)
++  await page.emulateMedia({ reducedMotion: 'no-preference' })
++  await expect(movie).toHaveJSProperty('paused', false)
++})
