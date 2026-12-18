@@ -1,69 +1,52 @@
 import Image from 'next/image'
-import { ArrowRight } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, Check } from 'lucide-react'
 import { useLanguage } from './language'
 import { paths } from './warmup'
 import styles from './learner-stories.module.css'
 
 export function LearnerStories({ start }: { start: (goal: number) => void }) {
   const { ui } = useLanguage()
-  const stories = [
-    {
-      portrait: 'sofia',
-      title: ui.coffeeStory,
-      lesson: ui.coffeeLesson,
-      action: ui.tryCoffee,
-      goal: 0,
-      step: 0,
-    },
-    {
-      portrait: 'mateo',
-      title: ui.interviewStory,
-      lesson: ui.interviewLesson,
-      action: ui.tryInterview,
-      goal: 1,
-      step: 0,
-    },
-    {
-      portrait: 'elena',
-      title: ui.neighbourStory,
-      lesson: ui.neighbourLesson,
-      action: ui.neighbour,
-      goal: 2,
-      step: 1,
-    },
+  const [goal, choose] = useState(0)
+  const examples = [
+    { portrait: 'sofia', name: 'Sofía', action: ui.tryCoffee, step: 0 },
+    { portrait: 'mateo', name: 'Mateo', action: ui.tryInterview, step: 0 },
+    { portrait: 'elena', name: 'Elena', action: ui.neighbour, step: 1 },
   ]
+  const { action, step } = examples[goal]
+  const { answers, correct } = paths[goal].steps[step]
   return (
-    <section aria-labelledby="progress-title" className={styles.stories}>
+    <section className={styles.stories} aria-labelledby="progress-title">
       <h2 id="progress-title">{ui.progressHeading}</h2>
-      <p>{ui.progressNote}</p>
-      <div className={styles.grid}>
-        {stories.map(({ portrait, title, lesson, action, goal, step }) => {
-          const { answers, correct } = paths[goal].steps[step]
-          return (
-            <article key={portrait}>
-              <Image
-                src={'/learners/' + portrait + '.webp'}
-                width={104}
-                height={104}
-                alt=""
-                unoptimized
-              />
-              <h3>{title}</h3>
-              <p>{lesson}</p>
-              <dl>
-                <dt>{ui.firstAttempt}</dt>
-                <dd lang="en">“{answers[1 - correct]}”</dd>
-                <dt>{ui.afterPractice}</dt>
-                <dd lang="en">“{answers[correct]}”</dd>
-              </dl>
-              <button onClick={() => start(goal)}>
-                {action}
-                <ArrowRight size={16} />
-              </button>
-            </article>
-          )
-        })}
+      <div className={styles.choices}>
+        {examples.map(({ portrait, name }, i) => (
+          <button key={name} aria-pressed={goal === i} onClick={() => choose(i)}>
+            <Image
+              src={'/learners/' + portrait + '.webp'}
+              alt=""
+              width={56}
+              height={56}
+              unoptimized
+            />
+            {name}
+          </button>
+        ))}
       </div>
+      <div aria-live="polite" className={styles.example}>
+        <div>
+          <span className="sr-only">{ui.firstAttempt}</span>
+          <s lang="en">{answers[1 - correct]}</s>
+        </div>
+        <div className={styles.better}>
+          <Check size={19} />
+          <span className="sr-only">{ui.afterPractice}</span>
+          <span lang="en">{answers[correct]}</span>
+        </div>
+      </div>
+      <button className="ghost bg-white" onClick={() => start(goal)}>
+        {action}
+        <ArrowRight size={16} />
+      </button>
     </section>
   )
 }

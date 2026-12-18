@@ -219,16 +219,9 @@
   "previewCoach": "Escucha las voces y elige con quién practicar. Puedes cambiar de coach entre conversaciones.",
   "savingCoach": "Guardando a",
   "coachFailed": "No se pudo guardar tu elección. Inténtalo de nuevo.",
-  "progressHeading": "Así se ve el progreso",
-  "progressNote": "Tres estudiantes ficticios con ejemplos de la práctica inicial de SayBack.",
+  "progressHeading": "Antes y después",
   "firstAttempt": "Primer intento",
   "afterPractice": "Después de practicar",
-  "coffeeStory": "Sofía pide su café",
-  "interviewStory": "Mateo habla de su último trabajo",
-  "neighbourStory": "Elena conoce a un vecino",
-  "coffeeLesson": "Sofía dice el tamaño antes del nombre de la bebida.",
-  "interviewLesson": "Mateo usa el pasado para describir su experiencia laboral.",
-  "neighbourLesson": "Elena hace otra pregunta para continuar la conversación.",
   "tryCoffee": "Pide un café",
   "tryInterview": "Practica una entrevista",
   "coachProfile": "Vista previa del coach",
@@ -253,7 +246,6 @@
   "sceneRule": "Termina «{topic}» por voz o por escrito.",
   "stampNote": "Puedes usar pistas. Los sellos dependen de tus evaluaciones guardadas y pueden cambiar si borras una.",
   "stampStart": "Practicar ahora",
-  "stampRetry": "No se pudieron cargar los sellos. Reintentar",
   "collected": "Conseguido",
   "toCollect": "Por conseguir",
   "stampTitle": "Toronto · Vol. 01",
@@ -261,5 +253,6 @@
   "reconnectTip": "Espera mientras recuperamos la llamada.",
   "voicePaused": "Voz en pausa",
   "audioTip": "Toca para escuchar a tu coach.",
-  "enableSound": "Activar audio"
+  "enableSound": "Activar audio",
+  "passportUnavailable": "Los sellos no están disponibles en este momento."
 }
