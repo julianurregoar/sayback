@@ -282,5 +282,7 @@
   "cityCounter": "Ask a market vendor about a price.",
   "cityFree": "Describe the view in your own words.",
   "cityRepeat": "Ask about opening hours in two different ways.",
-  "cityFive": "Keep a conversation about the park going for five replies."
+  "cityFive": "Keep a conversation about the park going for five replies.",
+  "cityPrev": "Previous place",
+  "cityNext": "Next place"
 }

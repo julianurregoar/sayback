@@ -59,3 +59,150 @@
     height: 35px;
   }
 }
+.intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.intro strong {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-weight: 550;
+}
+.explore {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 22px;
+}
+.panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 15px;
+}
+.chooser {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.chooser select {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line);
+  background: white;
+  font-size: 15px;
+  font-weight: 550;
+  border-radius: 14px;
+  padding: 10px;
+}
+.chooser button {
+  width: 34px;
+  height: 36px;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid var(--line);
+}
+.chooser button:hover {
+  background: #efe8ff;
+}
+.challenge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.challenge svg {
+  width: 68px;
+  rotate: -6deg;
+}
+.challenge strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+.challenge p {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 3px 0 0;
+  line-height: 1.42;
+}
+.panel blockquote {
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: #eee8fa;
+  color: #563795;
+  font-size: 16px;
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 14px;
+  width: fit-content;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.actions {
+  display: grid;
+  gap: 10px;
+}
+.actions button {
+  gap: 9px;
+  padding: 12px;
+}
+.actions small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.actions p {
+  font-size: 14px;
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .explore {
+    grid-template-columns: 100%;
+    gap: 14px;
+  }
+  .intro {
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .panel {
+    gap: 10px;
+  }
+  .challenge svg {
+    width: 48px;
+  }
+  .challenge strong {
+    font-size: 16px;
+  }
+  .challenge p {
+    font-size: 14px;
+  }
+  .panel blockquote {
+    font-size: 15px;
+    padding: 9px 12px;
+  }
+  .actions {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .actions > :not(button),
+  .actions .quiet {
+    grid-column: 1/-1;
+  }
+  .actions button {
+    padding: 11px 8px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .actions button:only-of-type {
+    grid-column: 1/-1;
+  }
+}
