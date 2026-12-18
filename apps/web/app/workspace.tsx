@@ -65,7 +65,7 @@ function Archive({ open, start }: { open: (entry: Entry) => void; start: () => v
     </section>
   )
 }
-export function Workspace() {
+export function Workspace({ stored }: { stored: unknown }) {
   const [topic, start] = useState(''),
     [entry, open] = useState<Entry>(),
     [archive, show] = useState(false)
@@ -125,7 +125,7 @@ export function Workspace() {
       ) : archive ? (
         <Archive open={open} start={home} />
       ) : (
-        <Library start={start} />
+        <Library stored={stored} start={start} />
       )}
     </main>
   )
