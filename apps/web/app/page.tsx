@@ -13,13 +13,24 @@ export default function Page(){
  useEffect(()=>{
   fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!}})
    .then(res=>res.json()).then(config=>enableGoogle(Boolean(config.external?.google))).catch(()=>{})
-  const reason=new URLSearchParams(location.hash.slice(1)).get('error_description')
-  if(reason){set('in');alert('Google sign-in was cancelled. You can try again.')}
+  const rejected=[location.search,location.hash.slice(1)].some(value=>{
+   const params=new URLSearchParams(value)
+   return params.has('error')||params.has('error_description')
+  })
+  if(rejected){
+   set('in')
+   alert('Google sign-in did not finish. Try again or use your email.')
+   history.replaceState(history.state,'',location.pathname)
+  }
+  // Browsers may restore this page, including its disabled submit button, on Back.
+  const restored=()=>wait(false)
+  window.addEventListener('pageshow',restored)
+  return ()=>window.removeEventListener('pageshow',restored)
  },[])
  const [session,user]=useState<Session|null|undefined>()
  const [mode,set]=useState<'in'|'up'|'home'>('home')
  const [busy,wait]=useState(false),[error,alert]=useState('')
- useEffect(()=>{const sub=auth.onAuthStateChange((_,session)=>user(session)).data.subscription;return ()=>sub.unsubscribe()},[])
+ useEffect(()=>{const sub=auth.onAuthStateChange((event,session)=>{user(session);if(event==='SIGNED_OUT'){wait(false);change('home')}}).data.subscription;return ()=>sub.unsubscribe()},[])
  function change(next:typeof mode){alert('');set(next)}
  if(session)return <Workspace key={session.user.id}/>
  return <main className="shell">
@@ -30,7 +41,7 @@ export default function Page(){
  <h1>Find your words.<br/><em>Find your confidence.</em></h1>
  <p>Rehearse real conversations in English. Get a little help in Spanish when you’re stuck, then try again in your own words.</p>
  <button className="primary" onClick={()=>change('up')}>Start practicing <ArrowRight size={19}/></button>
- </article>:<form className="auth" onSubmit={async e=>{
+ </article>:<form key={mode} className="auth" aria-busy={busy} onSubmit={async e=>{
  e.preventDefault()
  const form=new FormData(e.currentTarget)
  const credentials={email:String(form.get('email')).trim(),password:String(form.get('password'))}
@@ -46,7 +57,7 @@ export default function Page(){
  <h2>{mode==='in'?'Welcome back.':'Let’s get talking.'}</h2>
  {google&&<>
  <button type="button" className="ghost bg-white" disabled={busy} onClick={async()=>{
- wait(true)
+ wait(true);alert('')
  try{
  const {error}=await auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}})
  if(error)throw error
@@ -54,7 +65,7 @@ export default function Page(){
  }}>Continue with Google</button>
  <span className="text-center text-sm text-stone-500">or use your email</span></>}
  <label>Email<input type="email" name="email" autoComplete="email" placeholder="you@example.com" required/></label>
- <label>Password<input type="password" minLength={8} name="password" autoComplete={mode==='in'?'current-password':'new-password'} placeholder="At least 8 characters" required/></label>
+ <label>Password<input type="password" minLength={mode==='up'?8:1} name="password" autoComplete={mode==='in'?'current-password':'new-password'} placeholder={mode==='up'?'At least 8 characters':'Your password'} required/></label>
  {error&&<p role="alert">{error}</p>}
  <button className="primary" disabled={busy}>{busy?<LoaderCircle className="animate-spin"/>:mode==='in'?'Sign in':'Create account'} <ArrowRight size={18}/></button>
  <button type="button" className="quiet" onClick={()=>change(mode==='in'?'up':'in')}>{mode==='in'?'New here? Create an account':'Already registered? Sign in'}</button>
