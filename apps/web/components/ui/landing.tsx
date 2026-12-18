@@ -1,3 +1,5 @@
+import { OpenDoors } from './open-doors'
+import { ComingSoon } from './coming-soon'
 import { useRef } from 'react'
 import { MessagesSquare, Languages, MessageCircleHeart, X } from 'lucide-react'
 import type { Coach } from '../../app/coaches'
@@ -81,6 +83,8 @@ export function Landing({
         ))}
       </div>
       <LearnerStories start={start} />
+      <OpenDoors start={start} />
+      <ComingSoon />
     </section>
   )
 }
