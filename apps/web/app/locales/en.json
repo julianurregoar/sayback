@@ -183,5 +183,11 @@
   "unconfirmed": "Email not confirmed",
   "network": "Failed to fetch",
   "unknown": "Something went wrong. Please try again.",
-  "remaining": "left"
+  "remaining": "left",
+  "install": "Install SayBack",
+  "appleInstall": "Open SayBack in Safari, tap Share, then Add to Home Screen. Choose Open as Web App if shown and tap Add.",
+  "chromeInstall": "Open the browser menu and choose Install SayBack or Add to Home screen if available.",
+  "online": "You need an internet connection for sign-in and live practice.",
+  "offline": "You’re offline. Reconnect to continue practicing.",
+  "reconnect": "Try again"
 }

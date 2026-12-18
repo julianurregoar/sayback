@@ -1,3 +1,4 @@
+import { InstallFooter } from './install'
 import { LanguageProvider } from './language'
 import './style.css'
 import '@fontsource/instrument-serif'
@@ -14,7 +15,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={GeistSans.className}>
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          {children}
+          <InstallFooter />
+        </LanguageProvider>
       </body>
     </html>
   )

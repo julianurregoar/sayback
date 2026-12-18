@@ -28,7 +28,7 @@ test('a visitor can review a mistake and try the question again', async ({ page 
     page.getByRole('status').filter({ hasText: 'Try the highlighted reply.' }),
   ).toContainText('Usa el pasado')
   await click('Next question')
-  await click('Back')
+  await click(/^Back$/)
   await click('I worked at a bookstore last year.')
   await click('Next question')
   await click('I enjoyed helping people.')
@@ -60,4 +60,40 @@ test('switching languages keeps progress and remembers the preference', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   )
+})
+
+test('standalone installation uses the SayBack manifest and home screen icons', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/')
+  const url = await page.locator('link[rel=manifest]').getAttribute('href')
+  expect(url).toBe('/manifest.webmanifest')
+  const manifest = await (await request.get(url!)).json()
+  expect(manifest).toMatchObject({
+    id: '/',
+    start_url: '/',
+    scope: '/',
+    display: 'standalone',
+    name: 'SayBack',
+  })
+  expect(manifest.icons).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ sizes: '192x192' }),
+      expect.objectContaining({ sizes: '512x512', purpose: 'any' }),
+      expect.objectContaining({ sizes: '512x512', purpose: 'maskable' }),
+    ]),
+  )
+  const apple = await page.locator('link[rel=apple-touch-icon]').getAttribute('href')
+  expect(apple).toBe('/icons/apple-touch-icon.png')
+  for (const icon of [...manifest.icons, { src: apple, sizes: '180x180' }]) {
+    const response = await request.get(icon.src)
+    expect(response.headers()['content-type']).toContain('image/png')
+    const data = await response.body()
+    expect(data.readUInt32BE(16) + 'x' + data.readUInt32BE(20)).toBe(icon.sizes)
+  }
+  const worker = await request.get('/sw.js')
+  expect(worker.headers()['content-type']).toContain('javascript')
+  await page.getByRole('button', { name: 'Español', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Instalar SayBack' })).toBeVisible()
 })

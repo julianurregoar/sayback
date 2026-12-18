@@ -224,9 +224,6 @@ export default function Page() {
           </aside>
         </section>
       )}
-      <footer>
-        SayBack <span>{ui.footer}</span>
-      </footer>
     </main>
   )
 }

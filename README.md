@@ -4,6 +4,12 @@
 
 My daughter moved to Toronto and started learning English. She often understands a question but needs a moment to find the words to answer. I built SayBack so she can rehearse those moments in private, with help in Spanish when she needs it.
 
+## Language and installation
+
+Switch between **EN** and **ES** in the header at any time. SayBack starts with the browser language when supported and remembers your choice on this device. Practice stays in English and coaching stays in Spanish. Interface copy lives in [the locale files](apps/web/app/locales).
+
+Select **Install SayBack** in the footer. On iPhone or iPad, open the site in Safari and choose **Share → Add to Home Screen**. The installed app opens in a standalone window. It needs an internet connection for authentication and practice. The production service worker provides a bilingual reconnect screen without caching transcripts or API responses.
+
 ## Try a conversation
 
 Select **Start practicing** and choose a situation. Try two replies, listen to the questions, and see a short explanation in Spanish. You can skip the warm-up or sign in directly.
