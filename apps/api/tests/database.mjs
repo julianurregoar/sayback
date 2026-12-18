@@ -69,3 +69,51 @@ test('concurrent voice reservations enforce the cap and roll back both counters'
   )
   await reserve(owner, false)
 })
+
+test('GraphQL binds ownership to the verified user and masks execution errors', async (t) => {
+  const { execute } = await import('../src/schema.ts')
+  const a = randomUUID(),
+    b = randomUUID()
+  const warnings = t.mock.method(console, 'warn', () => {})
+  const run = (owner, query, variables = {}) => execute(owner, { query, variables, owner: b })
+  for (const body of [null, [], { query: 'x'.repeat(2501) }, { query: '{history{id} city{code}}' }])
+    assert.deepEqual(await execute(a, body), { errors: [{ message: 'Invalid request.' }] })
+  const privateText = 'private-sample'
+  const input = { topic: 'Coffee', coach: 'Mia', turns: [{ role: 'me', text: privateText }] }
+  const finish = 'mutation($input:Conversation!){result:finish(input:$input){id review{coach}}}'
+  assert.deepEqual(await run(a, finish, { input: { ...input, turns: [] } }), {
+    errors: [{ message: 'Respond at least once before finishing.' }],
+  })
+  const failed = {
+    errors: [
+      {
+        message: 'Could not complete this request. Try again or switch to text.',
+        extensions: { code: 'REQUEST_FAILED' },
+      },
+    ],
+  }
+  const fetcher = t.mock.method(globalThis, 'fetch', async () => {
+    throw Object.assign(new Error('timeout ' + privateText), { code: 'PRIVATE_SAMPLE' })
+  })
+  assert.deepEqual(await run(a, finish, { input }), failed)
+  assert.deepEqual(await practices.recent(a), [])
+  assert.deepEqual(await run(a, '{privateAlias:unknown}'), failed)
+  assert.deepEqual(await run(a, finish, { input: { ...input, owner: b } }), failed)
+  assert.doesNotMatch(
+    JSON.stringify(warnings.mock.calls.map((c) => c.arguments)),
+    /private-sample|PRIVATE_SAMPLE|privateAlias/,
+  )
+  const feedback = { strength: 'Bien', next: 'Practica', corrections: [] }
+  fetcher.mock.mockImplementation(async () =>
+    Response.json({ output: [{ type: 'message', content: [{ text: JSON.stringify(feedback) }] }] }),
+  )
+  const saved = await run(a, finish, { input })
+  const { id, review } = saved.data.result
+  assert.equal(review.coach, 'Mia')
+  const history = '{result:history{id}}'
+  assert.equal((await run(a, history)).data.result[0].id, id)
+  assert.deepEqual((await run(b, history)).data.result, [])
+  const remove = 'mutation($id:ID!){result:remove(id:$id)}'
+  assert.equal((await run(b, remove, { id })).data.result, false)
+  assert.equal((await run(a, remove, { id })).data.result, true)
+})

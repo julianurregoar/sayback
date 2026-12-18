@@ -57,7 +57,11 @@ export async function execute(owner: string, body: unknown) {
       errors: result.errors.map((e) => {
         if (e.originalError instanceof PracticeError) return { message: e.message }
         const cause = e.originalError as Error & { code?: string }
-        const code = cause?.code?.match(/^[A-Z0-9_]+$/)?.[0] || 'unknown'
+        const code =
+          typeof cause?.code === 'string' &&
+          /^(P[0-9]{4}|ECONNRESET|ETIMEDOUT|ECONNREFUSED)$/.test(cause.code)
+            ? cause.code
+            : 'unknown'
         const category =
           cause?.message
             .match(
