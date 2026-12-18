@@ -145,7 +145,7 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  </section>}
  </div>
  {error&&<p role="alert">{error}</p>}
- {mode==='text'&&!turns.length&&!busy&&<div className="row"><button onClick={answer} className="ghost"><Keyboard size={15}/> Start text</button><button onClick={speak} className="ghost"><Mic size={15}/> Retry voice</button></div>}}
+ {mode==='text'&&!turns.length&&!busy&&<div className="row"><button onClick={answer} className="ghost"><Keyboard size={15}/> Start text</button><button onClick={speak} className="ghost"><Mic size={15}/> Retry voice</button></div>}
  <div className="row">
  <button disabled={locked||question?.role!=='coach'||depth>=3} className="quiet" onClick={stuck}><Lightbulb size={17}/>{["I’m stuck","Give me a start","Show an example","Try it in your own words"][depth]}</button>
  {mode==='text'&&turns.length>=3&&question?.role==='coach'&&<button className="quiet" disabled={locked} onClick={()=>{setTurns(turns.slice(0,-2));write(turns.at(-2)!.text);show(null);reveal(0)}}><RotateCcw size={15}/> Retry</button>}
