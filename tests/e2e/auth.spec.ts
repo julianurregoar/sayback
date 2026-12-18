@@ -53,8 +53,12 @@ test('new learner can register, sign out and return with their password', async 
   await page.reload()
   await warmup.click()
   await expect(progress).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  await expect(signOut).toBeInViewport({ ratio: 1 })
   await signOut.click()
   await expect(signIn).toBeVisible()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 
   await signIn.click()
   await expect(page.getByRole('complementary', { name: 'Coach preview' })).toContainText('James')

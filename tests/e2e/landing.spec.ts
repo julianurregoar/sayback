@@ -180,3 +180,49 @@ test('the authentication preview follows the selected coach and preserves form i
   await expect(page.getByText('Relajada y amable')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test('navigation stays pinned to the viewport and opens sign-in at the top', async ({ page }) => {
+  await page.goto('/')
+  const nav = page.getByRole('navigation')
+  const signIn = nav.getByRole('button', { name: 'Sign in', exact: true })
+  await expect(signIn).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  await expect.poll(() => nav.evaluate((element) => element.getBoundingClientRect().top)).toBe(0)
+  await expect(signIn).toBeInViewport({ ratio: 1 })
+  await signIn.click()
+  await expect(page.getByLabel('Email', { exact: true })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  await expect(nav.getByRole('button', { name: 'Create account' })).toBeVisible()
+})
+
+test('life goals open the matching warm-up and AI connections are preview only', async ({
+  page,
+}) => {
+  for (const [label, question] of [
+    ['Career', 'Where did you work before?'],
+    ['Friendships', 'Have you lived here long?'],
+    ['Daily life', 'Hi! What can I get you?'],
+  ]) {
+    await page.goto('/')
+    const section = page.getByRole('region', { name: 'Open more doors with English' })
+    await section.getByRole('button', { name: label }).click()
+    await expect(section.getByRole('button', { pressed: true })).toHaveText(label)
+    await expect(section.locator('q')).toHaveText(question)
+    await expect
+      .poll(() => section.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+    await section.getByRole('button', { name: /Practice my|Start a conversation/ }).click()
+    await expect(page.getByRole('heading', { name: question })).toBeVisible()
+  }
+  await page.goto('/')
+  const preview = page.getByRole('region', { name: 'SayBack meets you where you are' })
+  await expect(preview).toContainText('Coming soon')
+  await expect(preview.getByRole('listitem')).toHaveText(['ChatGPT', 'Claude', 'Gemini'])
+  await expect(preview.locator('a, button')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Español' }).click()
+  await expect(page.getByRole('region', { name: 'SayBack te acompaña donde estés' })).toContainText(
+    'Próximamente',
+  )
+  await expect(page.getByRole('heading', { name: 'El inglés te abre más puertas' })).toBeVisible()
+})
