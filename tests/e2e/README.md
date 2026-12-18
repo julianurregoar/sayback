@@ -15,7 +15,7 @@ pnpm --filter api dev
 pnpm --filter web dev
 ```
 
-The landing smoke opens signup on desktop and a Pixel 5 viewport. It does not submit credentials or start a conversation.
+The landing checks cover skipping to signup and correcting a warm-up mistake on desktop and a Pixel 5 viewport. They run without credentials or AI calls. The authentication test also checks that saved phrases survive a new session and lead into the matching practice situation.
 
 ```sh
 pnpm test:e2e landing.spec.ts

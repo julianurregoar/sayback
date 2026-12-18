@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 async function openPractice(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Start practicing' }).click()
+  await page.getByRole('button', { name: 'Skip warm-up' }).click()
   await page.getByLabel('Email', { exact: true }).fill('speech-' + randomUUID() + '@example.org')
   await page.getByLabel('Password', { exact: true }).fill(randomUUID())
   await page.getByRole('button', { name: 'Create account', exact: true }).click()
