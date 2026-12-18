@@ -1,3 +1,4 @@
+import { Stamp, type Design } from './stamp'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ChevronRight, X, Stamp as StampIcon } from 'lucide-react'
 import { request, SessionError, auth } from './client'
@@ -17,75 +18,6 @@ const paths = {
   five: 'M21 68L12 47Q10 37 20 40L32 51L25 21Q26 11 34 18L44 40L42 10Q46 1 52 12L56 38L61 12Q68 4 70 17L68 42L79 25Q89 21 86 34L78 65Q66 88 41 83ZM36 53Q54 47 58 66',
   free: 'M40 22Q40 7 54 7Q68 7 68 23L67 46Q65 59 54 59Q40 59 40 45ZM28 41Q27 72 54 72Q80 71 80 40M54 72V86M40 87H69M41 25H50M41 35H51M17 21L24 29M86 27L94 18',
 }
-type Design = {
-  code: string
-  title: string
-  rule: string
-  topic: string
-  path: string
-  ink: string
-  paper: string
-}
-function Stamp({ design, earned }: { design: Design; earned: boolean }) {
-  const { ink, paper, path } = design
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 110 120"
-      fill="none"
-      stroke="currentColor"
-      style={{ color: earned ? ink : '#939087' }}
-      className={styles.stamp}
-    >
-      <rect x="6" y="6" width="98" height="108" fill={earned ? paper : '#f2f0ea'} stroke="none" />
-      <rect
-        x="6"
-        y="6"
-        width="98"
-        height="108"
-        stroke={earned ? paper : '#f2f0ea'}
-        strokeWidth="8"
-        strokeDasharray="1 9.3"
-        strokeLinecap="round"
-      />
-      <rect
-        x="11"
-        y="11"
-        width="88"
-        height="98"
-        rx="2"
-        strokeWidth="1.6"
-        strokeDasharray={earned ? undefined : '4 3'}
-      />
-      <path d="M18 24h13m48 0h13M18 96h16m42 0h16" />
-      <text
-        x="55"
-        y="27"
-        textAnchor="middle"
-        fontSize="10"
-        fontWeight="650"
-        letterSpacing="1"
-        stroke="none"
-        fill="currentColor"
-      >
-        TORONTO
-      </text>
-      <path
-        transform="translate(17 28) scale(.7)"
-        d={path}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="3.5"
-      />
-      <path
-        fill="currentColor"
-        stroke="none"
-        d="M55 88l2.4 5 5.6.7-4 4 .9 5.3-4.9-2.6-4.9 2.6.9-5.3-4-4 5.6-.7Z"
-      />
-    </svg>
-  )
-}
-
 export function Passport({
   start,
   practiceId,

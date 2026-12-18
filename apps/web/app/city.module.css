@@ -1,0 +1,61 @@
+.map,
+.fallback {
+  height: 100%;
+  min-height: 360px;
+  border-radius: 20px;
+  background: #eeeaf4;
+  overflow: hidden;
+}
+.fallback {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  min-height: 110px;
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 5px;
+  border-radius: 50%;
+  width: 33px;
+  height: 33px;
+  border: 2px solid white;
+  box-shadow: 0 1px 6px #30244960;
+}
+.pin svg {
+  width: 100%;
+}
+.pin[aria-pressed='true'] {
+  outline: 3px solid var(--accent);
+  width: 42px;
+  height: 42px;
+}
+.pin[data-visited='true']::after {
+  content: '✓';
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  padding: 2px;
+  color: white;
+  background: #32674b;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+  font: 600 11px/13px sans-serif;
+}
+@media (max-width: 720px) {
+  .map {
+    height: clamp(215px, 32dvh, 325px);
+    min-height: 0;
+  }
+  .pin {
+    width: 29px;
+    height: 29px;
+    padding: 4px;
+  }
+  .pin[aria-pressed='true'] {
+    width: 35px;
+    height: 35px;
+  }
+}
