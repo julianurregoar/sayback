@@ -1,6 +1,6 @@
 # Working on SayBack
 
-SayBack helps Spanish-speaking adults rehearse English conversations. Preserve the short path from a public warmup to signup, a real practice session, Spanish coaching and another attempt. Read [DESIGN.md](DESIGN.md) before changing that journey and [README.md](README.md) for setup and deployment.
+SayBack helps Spanish-speaking adults rehearse English conversations. Preserve the short path from a public warmup to signup, a real practice session, Spanish coaching and another attempt. Read [the product core](docs/product.md) for coaching and progress rules, [DESIGN.md](DESIGN.md) before changing that journey and [README.md](README.md) for setup and deployment.
 
 ## Where to make changes
 
