@@ -34,3 +34,14 @@ test('each stamp is awarded once across the whole saved record, even beyond hist
     ['first', 'free', 'repeat'],
   )
 })
+
+test('the six built-in practice cards all unlock their own stamp', async () => {
+  const { scenes } = await import('../../web/app/scenes.js')
+  const { stamps } = passport(
+    scenes.map(([name, goal], index) => sample(index, name + ' · ' + goal)),
+  )
+  assert.deepEqual(
+    stamps.map((s) => s.code),
+    ['first', 'coffee', 'apartment', 'job', 'neighbour', 'streetcar', 'counter'],
+  )
+})
