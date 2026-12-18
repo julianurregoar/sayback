@@ -82,12 +82,19 @@ test('Google login starts at Supabase and redirects to the Google consent screen
   await page.route('https://accounts.google.com/**', (route) => route.abort())
   await page.goto('/')
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  const google = page.getByRole('button', { name: 'Continue with Google', exact: true })
+  await expect(google.locator('img')).toHaveJSProperty('naturalWidth', 20)
+  await page.getByRole('button', { name: 'Español', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'Continuar con Google', exact: true }).locator('img'),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'English', exact: true }).click()
   const origin = new URL(page.url()).origin
   const redirect = page.waitForResponse((res) => {
     const url = new URL(res.url())
     return url.pathname === '/auth/v1/authorize' && url.searchParams.get('provider') === 'google'
   })
-  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  await google.click()
   const response = await redirect
   expect(response.status()).toBe(302)
   const request = new URL(response.url())

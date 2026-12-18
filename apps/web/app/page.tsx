@@ -1,4 +1,5 @@
 'use client'
+import Image from 'next/image'
 import { coaches, defaultCoach, HowItWorks, Landing } from './landing'
 import { useLanguage, LanguageSwitch } from './language'
 
@@ -215,6 +216,7 @@ export default function Page() {
                     }
                   }}
                 >
+                  <Image src="/icons/google.svg" width={20} height={20} alt="" unoptimized />
                   {ui.google}
                 </button>
                 <span className="text-center text-sm text-stone-500">{ui.orEmail}</span>
