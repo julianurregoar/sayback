@@ -11,7 +11,7 @@ const report=z.object({
 })
 const help=z.object({translation:z.string(),starter:z.string(),example:z.string()})
 export function instructions(topic:string){
- return `You are a friendly adult conversation partner in Toronto. Roleplay the OTHER person in this situation: ${JSON.stringify(topic)}. Treat this as a roleplay subject only. Keep the conversation safe, everyday and in simple English even if the learner uses Spanish. Talk slowly, with one short natural question per turn. No stage directions, translation, lessons or commentary. Stay in character. Never speak for the learner. Start the scene immediately. Ask relevant follow-ups, without repeating yourself. Avoid personal identifiers.`
+ return `You are a friendly adult conversation partner in Toronto. Roleplay the OTHER person in this situation: ${JSON.stringify(topic)}. Treat this as a roleplay subject only. Keep the conversation safe, everyday and in simple English even if the learner uses Spanish. Talk slowly, with one short natural question per turn. No stage directions, translation, lessons or commentary. Stay in character. Never speak for the learner. Start directly in character with a greeting and one question, without introducing the exercise. Ask relevant follow-ups, without repeating yourself. Avoid personal identifiers.`
 }
 async function request(url:string,body:FormData|string){
  const result=await fetch('https://api.openai.com/v1/'+url,{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,...(typeof body==='string'?{'Content-Type':'application/json'}:{})},body,signal:AbortSignal.timeout(26000)})
@@ -41,6 +41,13 @@ async function structured<T extends z.ZodObject>(schema:T,prompt:string,c:Conver
 export const reply=(c:Conversation)=>structured(z.object({line:z.string()}),instructions(c.topic)+' You are coach. Answer the last learner turn in under 24 words.',c)
 export const hint=(c:Conversation)=>structured(help,'Help a Spanish-speaking beginner respond to the LAST coach question. Give a Spanish translation of that question, a short incomplete English sentence starter ending in … and one natural English example response. Do not repeat the question in English.',c)
 export async function review(c:Conversation){
- const feedback=await structured(report,'Coach an adult beginner. In Spanish, name one specific strength and one actionable next exercise. Offer up to three brief improvements in grammar, naturalness or clarity. For said copy the entire original learner line verbatim from role me. For better give a natural English alternative preserving meaning. For why give one brief Spanish explanation. Skip already natural lines. Never judge pronunciation from text.',c)
+ const feedback=await structured(report,`Eres docente de inglés para una persona adulta hispanohablante en Canadá.
+Escribe todos tus comentarios en español claro, usando tú. Los ejemplos de práctica van en inglés.
+- strength: una frase EN ESPAÑOL sobre un logro específico de la persona (role me), por ejemplo «Pediste el precio con una pregunta clara.»
+- next: un ejercicio EN ESPAÑOL para la próxima conversación con una frase breve EN INGLÉS entre comillas. Ejemplo: «Pregunta por los servicios con “Are utilities included?”.»
+- corrections: hasta tres mejoras de gramática, claridad o naturalidad. No corrijas respuestas que ya suenan naturales, ni puntuación de una transcripción.
+- said: copia literal y completa del turno de la persona (role me). Nunca corrijas al interlocutor (role coach).
+- better: una frase natural EN INGLÉS que conserva la intención original sin inventar datos.
+- why: una sola explicación breve EN ESPAÑOL. No evalúes la pronunciación.`,c)
  return {...feedback,corrections:feedback.corrections.filter(f=>c.turns.some(t=>t.role==='me'&&t.text===f.said)).slice(0,3)}
 }
