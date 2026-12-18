@@ -6,5 +6,11 @@ const auth = createClient(
 ).auth
 export async function identity(bearer: string) {
   if (!bearer?.startsWith('Bearer ')) return
-  return (await auth.getUser(bearer.slice(7))).data.user?.id
+  const { data, error } = await auth.getUser(bearer.slice(7))
+  if (error) {
+    if (!error.status || error.status === 429 || error.status >= 500)
+      throw new Error('Identity provider unavailable')
+    return
+  }
+  return data.user?.id
 }

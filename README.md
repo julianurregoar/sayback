@@ -60,6 +60,14 @@ cp .env.example .env.local
 4. For the interactive map, enable Maps JavaScript API in a billing-enabled Google Cloud project. Set `NEXT_PUBLIC_GOOGLE_MAPS_KEY` to a browser key restricted to that API and the exact local website, such as `http://localhost:3003/*`. Use a separate restricted production key. Without a key, use the place list and external Maps links. Map loads can incur charges.
 5. Run `pnpm dev`. This generates Prisma and starts [Next.js](http://localhost:3003) and [NestJS](http://localhost:4000/graphql). Next.js proxies GraphQL locally. A GET checks API health. Send operations by authenticated POST.
 
+## Request security
+
+Send one GraphQL operation per POST with a Supabase bearer token and uncompressed `application/json` up to 100 KiB. The API accepts a single root field with an optional alias, at most 24 fields total and four levels including the root. Fragments, nested aliases, introspection and subscriptions are disabled. Keep conversation content in variables.
+
+Each API instance allows 600 identity checks per minute across callers and 60 operations per verified learner per minute. The counters reset on restart. A busy instance can return HTTP 429 to any caller, and separate instances have independent counters. Use an edge rate limit for deployment-wide protection. Database-backed AI allowances remain shared across instances.
+
+Run `pnpm audit` and `pnpm check` after dependency changes. Review the scoped overrides in `pnpm-workspace.yaml` when upgrading NestJS or Prisma. The offline HTTP tests use a local listener and a stub identity provider. The landing tests check browser headers on the running web app.
+
 ## Verification and deployment
 
 - `pnpm check` runs ESLint, Prettier verification, unit tests and both builds. Use `pnpm format` or `pnpm lint:fix` to apply fixes.

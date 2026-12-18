@@ -8,6 +8,24 @@ const path = resolve(process.cwd(), '../../.env.local')
 const local = existsSync(path) ? parseEnv(readFileSync(path, 'utf8')) : {}
 const config: NextConfig = {
   devIndicators: false,
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'",
+          },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'strict-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), geolocation=(self), microphone=(self)' },
+        ],
+      },
+    ]
+  },
   env: {
     NEXT_PUBLIC_GOOGLE_MAPS_KEY:
       process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY || local.NEXT_PUBLIC_GOOGLE_MAPS_KEY,
