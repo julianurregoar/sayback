@@ -11,7 +11,8 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
-import { json, type RequestHandler, type ErrorRequestHandler } from 'express'
+import type { RequestHandler, ErrorRequestHandler } from 'express'
+import type { NestExpressApplication } from '@nestjs/platform-express'
 import { requestLimits } from './limits.js'
 import helmet from 'helmet'
 
@@ -55,10 +56,10 @@ export async function createApp(
   }
   @Module({ controllers: [Coach] })
   class App {}
-  const app = await NestFactory.create(App, { bodyParser: false })
+  const app = await NestFactory.create<NestExpressApplication>(App, { bodyParser: false })
   app.use(helmet({ frameguard: { action: 'deny' } }))
   app.use(guard)
-  app.use(json({ limit: '100kb', inflate: false }))
+  app.useBodyParser('json', { limit: '100kb', inflate: false })
   app.use(parseError)
   return app
 }
