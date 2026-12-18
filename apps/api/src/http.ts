@@ -1,5 +1,6 @@
 import 'reflect-metadata'
 import {
+  HttpException,
   Module,
   Controller,
   Get,
@@ -11,6 +12,7 @@ import {
 } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { json, type RequestHandler, type ErrorRequestHandler } from 'express'
+import { requestLimits } from './limits.js'
 import helmet from 'helmet'
 
 const guard: RequestHandler = (req, res, next) => {
@@ -35,13 +37,16 @@ export async function createApp(
   identity: (token: string) => Promise<string | undefined>,
   execute: (owner: string, body: unknown) => Promise<unknown>,
 ) {
+  const limits = requestLimits()
   @Controller('graphql')
   class Coach {
     @Post() async run(@Headers('authorization') token: string, @Body() body: unknown) {
+      if (!limits.verify()) throw new HttpException('Too many requests', 429)
       const owner = await identity(token).catch(() => {
         throw new ServiceUnavailableException()
       })
       if (!owner) throw new UnauthorizedException()
+      if (!limits.run(owner)) throw new HttpException('Too many requests', 429)
       return execute(owner, body)
     }
     @Get() health() {
