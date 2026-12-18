@@ -641,3 +641,20 @@ h3 {
     font-size: 13px;
   }
 }
+
+.shell:has(h1) header .logo svg {
+  color: #6846c8;
+}
+@media (max-width: 600px) {
+  .shell:has(h1) header {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 12px 0;
+  }
+  .shell:has(h1) header > button:nth-child(2) {
+    order: 4;
+    width: 100%;
+    font-size: 13px;
+    padding: 4px;
+  }
+}

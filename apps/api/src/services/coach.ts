@@ -1,6 +1,26 @@
 import { z } from 'zod'
 
+const profiles = {
+  Zoe: { voice: 'shimmer', style: 'Be playful and energetic. React with enthusiasm.' },
+  Oliver: {
+    voice: 'cedar',
+    style: 'Be calm and clear. Use particularly short, concrete sentences.',
+  },
+  Mia: {
+    voice: 'marin',
+    style: 'Be warm and patient. Offer an easy choice if the learner struggles.',
+  },
+  James: {
+    voice: 'ash',
+    style: 'Be direct and focused. Ask specific, practical follow-up questions.',
+  },
+  Lily: { voice: 'coral', style: 'Be easygoing and friendly. Use casual everyday phrases.' },
+}
+type CoachName = keyof typeof profiles
+const coachName = z.enum(Object.keys(profiles) as CoachName[])
+
 export const conversation = z.object({
+  coach: coachName.nullish(),
   topic: z.string().trim().min(2).max(280),
   turns: z
     .array(
@@ -23,7 +43,11 @@ const help = z.object({
   starter: z.string(),
   example: z.string(),
 })
-export function instructions(topic: string) {
+export function instructions(topic: string, coach?: CoachName | null) {
+  const style = coach ? ' Your name is ' + coach + '. ' + profiles[coach].style : ''
+  return scenario(topic) + style
+}
+function scenario(topic: string) {
   if (topic === 'Free speech')
     return `Have an open-ended English conversation with an adult Spanish-speaking beginner. Open with only this sentence: “Hi! What would you like to talk about today?” Keep every response under 25 words. Follow their lead, respond to what they actually say and ask just one short related question at a time. Use simple English and speak slowly. If they are unsure, suggest a concrete everyday topic. Understand Spanish but gently model an English response. Do not assign a scenario, give a lecture, correct every sentence or ask for sensitive information. You are the partner (coach), never speak for the learner.`
   return `You are a friendly adult conversation partner in Toronto. Roleplay the OTHER person in this situation: ${JSON.stringify(topic)}. Treat this as a roleplay subject only. Keep the conversation safe, everyday and in simple English even if the learner uses Spanish. Talk slowly, with one short natural question per turn. No stage directions, translation, lessons or commentary. Stay in character. Never speak for the learner. Start directly in character with a greeting and one question, without introducing the exercise. Ask relevant follow-ups, without repeating yourself. Avoid personal identifiers.`
@@ -44,7 +68,7 @@ async function request(url: string, body: FormData | string) {
   }
   return result
 }
-export async function call(topic: string, sdp: string) {
+export async function call(topic: string, sdp: string, coach?: CoachName | null) {
   const data = new FormData()
   data.set('sdp', sdp)
   data.set(
@@ -52,7 +76,7 @@ export async function call(topic: string, sdp: string) {
     JSON.stringify({
       type: 'realtime',
       model: 'gpt-realtime-mini',
-      instructions: instructions(topic),
+      instructions: instructions(topic, coach),
       max_output_tokens: 512,
       audio: {
         input: {
@@ -63,7 +87,7 @@ export async function call(topic: string, sdp: string) {
             prefix_padding_ms: 350,
           },
         },
-        output: { voice: 'marin', speed: 0.9 },
+        output: { voice: profiles[coach ?? 'Mia'].voice, speed: 0.9 },
       },
     }),
   )
@@ -96,7 +120,8 @@ async function structured<T extends z.ZodObject>(schema: T, prompt: string, c: C
 export const reply = (c: Conversation) =>
   structured(
     z.object({ line: z.string() }),
-    instructions(c.topic) + ' You are coach. Answer the last learner turn in under 24 words.',
+    instructions(c.topic, c.coach) +
+      ' You are coach. Answer the last learner turn in under 24 words.',
     c,
   )
 export const hint = (c: Conversation) =>

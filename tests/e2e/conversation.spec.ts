@@ -11,7 +11,7 @@ test('practice with hints, retry a reply, save a review and remove it from histo
   const first = 'Can I coffee small?'
   const revised = 'Can I have a small coffee, please?'
   await page.goto('/')
-  await button('Start practicing').click()
+  await button(/^Start practicing/).click()
   await page.getByRole('button', { name: 'Skip warm-up' }).click()
   await page.getByLabel('Email', { exact: true }).fill(`practice-${randomUUID()}@example.org`)
   await page.getByLabel('Password', { exact: true }).fill(randomUUID())

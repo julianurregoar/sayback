@@ -97,3 +97,36 @@ test('standalone installation uses the SayBack manifest and home screen icons', 
   await page.getByRole('button', { name: 'Español', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Instalar SayBack' })).toBeVisible()
 })
+
+test('coach selection carries into signup and survives a reload', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'How it works' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Help in Spanish')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Next coach' }).click()
+  await expect(page.getByRole('button', { name: /James/, pressed: true })).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await page.getByRole('button', { name: /^Oliver/, pressed: false }).click()
+  await page.getByRole('button', { name: 'Start practicing with Oliver' }).click()
+  await page.getByRole('button', { name: 'Skip warm-up' }).click()
+  await expect(page.getByRole('heading', { name: 'Practice with Oliver' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Oliver/, pressed: true })).toBeVisible()
+})
+
+test('each coach has a playable voice preview that stops on navigation', async ({ page }) => {
+  await page.goto('/')
+  const audio = page.locator('audio')
+  for (const name of ['Mia', 'James', 'Lily', 'Zoe', 'Oliver']) {
+    await page.getByRole('button', { name: 'Play ' + name + '’s voice' }).click()
+    await expect(audio).toHaveAttribute('src', '/coaches/' + name.toLowerCase() + '.mp3')
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
+      .toBeGreaterThan(0)
+    await page.getByRole('button', { name: 'Pause ' + name + '’s voice' }).click()
+    await expect(audio).toHaveJSProperty('paused', true)
+    await page.getByRole('button', { name: 'Play ' + name + '’s voice' }).click()
+    await page.getByRole('button', { name: 'Next coach' }).click()
+    await expect(audio).toHaveJSProperty('paused', true)
+  }
+})

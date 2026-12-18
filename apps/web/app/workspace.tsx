@@ -71,7 +71,7 @@ function Archive({ open, start }: { open: (entry: Entry) => void; start: () => v
     </section>
   )
 }
-export function Workspace({ stored }: { stored: unknown }) {
+export function Workspace({ coach, stored }: { coach: string; stored: unknown }) {
   const { ui } = useLanguage()
 
   const [topic, start] = useState(''),
@@ -115,6 +115,7 @@ export function Workspace({ stored }: { stored: unknown }) {
       </header>
       {topic ? (
         <Practice
+          coach={coach}
           topic={topic}
           close={home}
           done={(value) => {
@@ -134,7 +135,7 @@ export function Workspace({ stored }: { stored: unknown }) {
       ) : archive ? (
         <Archive open={open} start={home} />
       ) : (
-        <Library stored={stored} start={start} />
+        <Library coach={coach} stored={stored} start={start} />
       )}
     </main>
   )

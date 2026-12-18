@@ -86,14 +86,22 @@ function ReviewPrompt({ start }: { start: (topic: string) => void }) {
     </aside>
   )
 }
-export function Library({ stored, start }: { stored: unknown; start: (topic: string) => void }) {
+export function Library({
+  coach,
+  stored,
+  start,
+}: {
+  coach: string
+  stored: unknown
+  start: (topic: string) => void
+}) {
   const { ui, translate } = useLanguage()
 
   const [custom, write] = useState('')
   return (
     <section className="library">
       <div className="label">
-        <i /> {ui.room}
+        <i /> {ui.room} · {coach}
       </div>
       <h2>
         {ui.what} <em>{ui.rehearse}</em>

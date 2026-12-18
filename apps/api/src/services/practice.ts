@@ -57,11 +57,12 @@ export class PracticeService {
     return this.repository.remove(owner, id)
   }
 
-  async connect(owner: string, topic: string, sdp: string) {
+  async connect(owner: string, topic: string, sdp: string, coach?: string) {
     const offer = z.string().startsWith('v=0').max(22000).parse(sdp)
     const subject = conversation.shape.topic.parse(topic)
+    const selected = conversation.shape.coach.parse(coach)
     await this.reserve(owner, true)
-    return this.coach.call(subject, offer)
+    return this.coach.call(subject, offer, selected)
   }
 
   async answer(owner: string, input: unknown) {
