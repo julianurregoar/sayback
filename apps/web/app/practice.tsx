@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { useLanguage } from './language'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -209,10 +210,20 @@ export function Practice({
     const timer = setTimeout(() => void speak(), 0)
     return () => clearTimeout(timer)
   }, [free, speak])
+  const portrait = (
+    <Image
+      src={'/coaches/' + coach.toLowerCase() + '.webp'}
+      width={504}
+      height={504}
+      alt=""
+      unoptimized
+      className="coach-photo"
+    />
+  )
   if (mode === 'choose' && free)
     return (
       <div className="choose">
-        <Orb />
+        <Orb>{portrait}</Orb>
         {ui.starting}
       </div>
     )
@@ -222,7 +233,7 @@ export function Practice({
         <button className="quiet" onClick={close}>
           <ArrowLeft size={16} /> {ui.all}
         </button>
-        <Orb />
+        <Orb>{portrait}</Orb>
         <div className="label justify-center">
           {ui.practiceWith} {coach}
         </div>
@@ -261,7 +272,7 @@ export function Practice({
       </div>
       <div className="studio">
         <div className="presence">
-          <Orb level={power} />
+          <Orb level={power}>{portrait}</Orb>
           <h2>{topicLabel(topic).split(' · ')[0]}</h2>
           <div role="status" className="label">
             <i />
@@ -293,7 +304,16 @@ export function Practice({
             )}
             {turns.map((t, i) => (
               <div key={i} className={'turn ' + t.role}>
-                <small>{t.role === 'me' ? ui.you : coach + ' · SayBack'}</small>
+                <small>
+                  {t.role === 'me' ? (
+                    ui.you
+                  ) : (
+                    <>
+                      {portrait}
+                      {coach} · SayBack
+                    </>
+                  )}
+                </small>
                 <p lang="en">{t.text}</p>
                 {t.role === 'coach' && (
                   <button className="quiet" onClick={() => replay(t.text)}>

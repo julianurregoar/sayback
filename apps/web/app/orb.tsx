@@ -2,7 +2,13 @@
 import { useEffect, useRef } from 'react'
 
 // A moving stack of translucent contour lines. Low frequencies bend the rim.
-export function Orb({ level }: { level?: React.RefObject<number> }) {
+export function Orb({
+  level,
+  children,
+}: {
+  level?: React.RefObject<number>
+  children: React.ReactNode
+}) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const ctx = canvas.current!.getContext('2d')!
@@ -45,6 +51,7 @@ export function Orb({ level }: { level?: React.RefObject<number> }) {
   return (
     <div className="orb" aria-hidden>
       <canvas ref={canvas} width="720" height="720" />
+      {children}
     </div>
   )
 }

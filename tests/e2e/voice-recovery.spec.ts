@@ -1,11 +1,11 @@
 import { test, expect, type Page } from '@playwright/test'
 
 // Exercise the actual practice UI and session lifecycle without consuming calls.
-async function practice(page: Page) {
+async function practice(page: Page, coach = 'Mia') {
   await page.route('**/auth/v1/**', (route) =>
     route.fulfill({
       json: {
-        user: { id: 'test-learner', user_metadata: {} },
+        user: { id: 'test-learner', user_metadata: { coach } },
         access_token: 'local-test',
         refresh_token: 'test',
         expires_in: 3600,
@@ -197,4 +197,20 @@ test('a small Spanish screen keeps voice controls visible after a drop', async (
   })
   await expect(page.getByRole('button', { name: 'Usar texto' })).toBeInViewport({ ratio: 1 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
+test('the selected coach is visible in the practice header and replies across modes', async ({
+  page,
+}) => {
+  await practice(page, 'Oliver')
+  for (const area of ['.presence', '.turn.coach']) {
+    const photo = page.locator(area + ' img')
+    await expect(photo).toHaveAttribute('src', '/coaches/oliver.webp')
+    await expect(photo).toBeVisible()
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+  }
+  await page.getByRole('button', { name: 'Use text' }).click()
+  await expect(page.getByRole('log').locator('img')).toHaveAttribute('src', '/coaches/oliver.webp')
 })
