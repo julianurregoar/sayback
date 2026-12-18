@@ -35,3 +35,35 @@ test('HTTP protections cover health, rejected bodies and verified requests', asy
   assert.equal(ok.headers.get('cache-control'), 'no-store')
   assert.deepEqual(await ok.json(), { owner: 'learner' })
 })
+
+test('HTTP throttling stops work before calling the next service', async (t) => {
+  let checks = 0
+  let operations = 0
+  const app = await createApp(
+    async (token) => {
+      checks++
+      return token
+    },
+    async () => ++operations,
+  )
+  await app.listen(0, '127.0.0.1')
+  t.after(() => app.close())
+  const url = (await app.getUrl()) + '/graphql'
+  async function post(token: string) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: '{}',
+    })
+    await res.text()
+    return res.status
+  }
+  for (let i = 0; i < 60; i++) assert.equal(await post('one'), 201)
+  assert.equal(await post('one'), 429)
+  assert.equal(operations, 60)
+  assert.equal(await post('two'), 201)
+  for (let i = 62; i < 600; i++) assert.equal(await post('one'), 429)
+  assert.equal(await post('two'), 429)
+  assert.equal(checks, 600)
+  assert.equal(operations, 61)
+})
