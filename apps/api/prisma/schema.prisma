@@ -20,3 +20,9 @@ model Allowance {
  id String @id
  count Int @default(1)
 }
+
+model CityStamp {
+ owner String
+ code String
+ @@id([owner, code])
+}

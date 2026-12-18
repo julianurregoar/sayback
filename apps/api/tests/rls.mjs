@@ -45,6 +45,16 @@ test('database isolates learners even with missing owner predicates', async () =
     assert.equal((await db.query(del, [id])).rowCount, 0)
     await blocked(insert, [randomUUID(), a])
     await scope(a)
+    const visit = 'INSERT INTO "CityStamp" (owner,code) VALUES ($1,$2)'
+    const visits = 'SELECT code FROM "CityStamp"'
+    await db.query(visit, [a, 'coffee'])
+    await blocked(visit, [b, 'coffee'])
+    await scope(b)
+    assert.equal((await db.query(visits)).rowCount, 0)
+    assert.equal((await db.query('DELETE FROM "CityStamp" WHERE owner=$1', [a])).rowCount, 0)
+    await scope(a)
+    assert.deepEqual((await db.query(visits)).rows, [{ code: 'coffee' }])
+    assert.equal((await db.query('DELETE FROM "CityStamp" WHERE code=$1', ['coffee'])).rowCount, 1)
     const counter = 'insert into "Allowance" (id) values ($1)'
     const key = a + ':' + bucket
     await blocked(counter, [key])
