@@ -1,0 +1,39 @@
+.report {
+  max-width: 704px;
+  margin: 34px auto 84px;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.report time { font-size: 13px; color: var(--muted) }
+.report h2 { margin: 32px 0 12px }
+.report h2 em { color: var(--accent) }
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  margin: 26px 0;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+}
+.counts div { display: flex; flex-direction: column-reverse; align-items: center }
+.counts div + div { border-left: 1px solid var(--line) }
+.counts dt { color: var(--muted); font-size: 13px }
+.counts dd { font: 40px 'Instrument Serif',serif }
+.card,.strength,.next {
+  padding: clamp(18px,4vw,28px);
+  border-radius: 22px;
+  margin: 16px 0;
+}
+.card { background: white; border: 1px solid var(--line) }
+.strength { background: #e2ecdf }
+.next { background: #ede9fa }
+.strength span,.next span { color: var(--ink); font-size: 14px; margin-bottom: 9px }
+.original { font-size: 18px; color: var(--muted); margin: 6px 0 14px }
+.improved { font: 32px/1.18 'Instrument Serif',serif; color: #523c98 }
+.why { margin: 16px 0 20px }
+.actions,.feedback { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.feedback { font-size: 14px; margin-block: 12px; color: var(--accent) }
+.transcript { border-block: 1px solid var(--line); margin: 22px 0 }
+.transcript summary { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; cursor: pointer; font-weight: 500 }
+.transcript summary::-webkit-details-marker { display: none }
+.transcript[open] svg { transform: rotate(180deg) }
+.transcript p { margin-bottom: 16px }
