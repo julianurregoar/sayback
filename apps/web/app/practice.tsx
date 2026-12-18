@@ -15,6 +15,14 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  const scroll=useRef<HTMLDivElement>(null)
  const [mode,choose]=useState<'choose'|'voice'|'text'>('choose')
  const [status,state]=useState(''),[muted,pause]=useState(false)
+ const [remaining,clock]=useState(300)
+ const liveCall=mode==='voice'&&status!=='Connecting'
+ useEffect(()=>{
+ if(!liveCall)return
+ const deadline=Date.now()+300000
+ const interval=setInterval(()=>clock(Math.max(0,Math.ceil((deadline-Date.now())/1000))),1000)
+ return ()=>clearInterval(interval)
+ },[liveCall])
  const controller=useRef<AbortController|null>(null)
  const voice=useRef<Awaited<ReturnType<typeof startVoice>>|null>(null)
  const power=useRef(0),hintCount=useRef(0)
@@ -27,7 +35,7 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  if(!turns.length)answer()
  }
  async function speak(){
- choose('voice');state('Connecting');warn('')
+ choose('voice');state('Connecting');warn('');pause(false);clock(300)
  const handle=new AbortController()
  controller.current=handle
  function fallback(message:string){
@@ -50,6 +58,7 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  voice.current?.mute(!muted);pause(!muted)
  }
  const question=turns.at(-1)
+ const cue=muted?'Tap Resume mic when you’re ready.':status==='Connecting'?'Allow microphone access in your browser.':status==='Speaking'?'Listen to your partner.':status==='Thinking'?'Waiting for your partner…':'Your turn. Speak, then pause for a reply.'
  const replies=turns.filter(t=>t.role==='me').length
  const locked=!!busy
  useEffect(()=>{scroll.current?.scrollTo({top:scroll.current.scrollHeight,behavior:'smooth'})},[turns,busy,depth])
@@ -101,6 +110,7 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  <button className="primary" onClick={speak}><Mic size={18}/> Start speaking</button>
  <button className="ghost" onClick={useText}><Keyboard size={18}/> Use text</button>
  </div>
+ <div className="voice-tip"><Mic size={18}/><span>Allow your mic, wait for the first question, then answer out loud. No need to press a button.</span></div>
  <small>Up to five minutes of live voice. OpenAI processes your conversation. SayBack saves the transcript and feedback when you finish. Avoid sharing private details.</small>
  </section>
  return <div className="practice">
@@ -111,7 +121,7 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  <div className="studio">
  <div className="presence">
  <Orb level={power}/>
- <div role="status" className="label"><i/>{busy||(mode==='voice'?status:'Text practice')}</div>
+ <div role="status" className="label"><i/>{busy||(mode==='voice'?status:'Text practice')}{liveCall&&<span className="tabular-nums">· {Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')} left</span>}</div>
  <h2>{topic.split(' · ')[0]}</h2>
  <p>{topic.split(' · ')[1]}</p>
  {mode==='voice'&&<div className="mt-4 flex items-center gap-2">
@@ -121,6 +131,7 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  </div>
  <div className="dialogue">
  <div className="lines" role="log" aria-label="Transcript" ref={scroll}>
+ {mode==='voice'&&!turns.length&&<p className="subtle">{status==='Connecting'?'Connecting your microphone…':'Your partner will speak first. The transcript will appear here.'}</p>}
  {turns.map((t,i)=><div key={i} className={'turn '+t.role}>
  <small>{t.role==='me'?'You':'SayBack'}</small>
  <p>{t.text}</p>
@@ -134,12 +145,12 @@ export function Practice({topic,close,done}:{topic:string,close:()=>void,done:(e
  </section>}
  </div>
  {error&&<p role="alert">{error}</p>}
- {mode==='text'&&!turns.length&&!busy&&<button onClick={answer} className="ghost"><RotateCcw size={15}/> Try again</button>}
+ {mode==='text'&&!turns.length&&!busy&&<div className="row"><button onClick={answer} className="ghost"><Keyboard size={15}/> Start text</button><button onClick={speak} className="ghost"><Mic size={15}/> Retry voice</button></div>}}
  <div className="row">
  <button disabled={locked||question?.role!=='coach'||depth>=3} className="quiet" onClick={stuck}><Lightbulb size={17}/>{["I’m stuck","Give me a start","Show an example","Try it in your own words"][depth]}</button>
  {mode==='text'&&turns.length>=3&&question?.role==='coach'&&<button className="quiet" disabled={locked} onClick={()=>{setTurns(turns.slice(0,-2));write(turns.at(-2)!.text);show(null);reveal(0)}}><RotateCcw size={15}/> Retry</button>}
  </div>
- {mode==='voice'?<p className="subtle text-center">{muted?'Your mic is muted. Resume when ready.':'Speak naturally and pause for a reply.'}</p>:<form className="composer"  onSubmit={e=>{e.preventDefault();answer()}}>
+ {mode==='voice'?<p className="subtle text-center">{cue}</p>:<form className="composer"  onSubmit={e=>{e.preventDefault();answer()}}>
  <input aria-label="Your response" maxLength={600} value={text} disabled={locked||!turns.length||turns.length>=59} onChange={e=>write(e.target.value)} placeholder={turns.length>=59?'Finish to see your review':'Type your reply…'}/>
  <button aria-label="Send" disabled={locked||!text.trim()||!turns.length} className="primary"><ArrowUp size={18}/></button>
  </form>}
